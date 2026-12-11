@@ -39,9 +39,29 @@ function glup(message,pose='idle'){const g=$('#glup');$('#glup-message').textCon
 function focusMain(){document.body.dataset.screen=state.screen;requestAnimationFrame(()=>{$('#main').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});});}
 function crumb(){const toLevels=state.screen==='games';return `<nav class="crumb" aria-label="Back"><button data-action="${toLevels?'home':'games'}"><svg class="crumb-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${toLevels?'Back to Levels':'Games'}</button></nav>`;}
 function heading(eyebrow,title,sub){return `<h1 class="scene-title">${title}</h1>`;}
-function showGrades(){leave();state.screen='grades';state.grade=null;state.category=null;state.game=null;$('.glup-panel').classList.remove('playing');glup("Hi! I'm Glup. Which level shall we explore?");
- $('#main').innerHTML=`<section class="level-panel home-panel"><header class="panel-heading"><svg class="heading-accent" viewBox="0 0 36 34" aria-hidden="true"><path d="M5 29q3-8 12-11" stroke="#f3b63f"/><path d="M21 21q2-9 9-15" stroke="#4aa3dc"/></svg><h1 class="scene-title">Choose your level</h1><p class="panel-note">Big adventures for<br>bright little learners! <svg class="doodle-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7.2 2 4.3 4.3 2 7.1 2c2 0 3.8 1.1 4.9 2.8C13.1 3.1 14.9 2 16.9 2 19.7 2 22 4.3 22 7.2 22 11 19 15 12 20z"/></svg></p></header><div class="tiles grade-tiles">${C.grades.map(g=>`<button class="tile ${g.color}" data-action="grade" data-grade="${g.id}" aria-label="${g.name}">${sprite(g.art)}<span class="tile-title"><span class="tile-name">${g.name}</span><span class="dot-words" aria-hidden="true">${g.words.map((w,i)=>i?`<span><i></i>${w}</span>`:`<span>${w}</span>`).join('')}</span></span></button>`).join('')}</div></section>`+window.MiniColoring.card()+window.MiniStory.card()+`<p class="home-tagline"><span class="tagline-swoosh" aria-hidden="true"></span><svg class="doodle-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7.2 2 4.3 4.3 2 7.1 2c2 0 3.8 1.1 4.9 2.8C13.1 3.1 14.9 2 16.9 2 19.7 2 22 4.3 22 7.2 22 11 19 15 12 20z"/></svg><span>Small steps. Brighter tomorrows.</span><span class="tagline-swoosh" aria-hidden="true"></span></p>`;
- focusMain();startMusic();}
+function showGrades(){
+ leave();
+ state.screen='grades';state.grade=null;state.category=null;state.game=null;
+ $('.glup-panel').classList.remove('playing');
+ glup("Hi! I'm Glup. Which level shall we explore?");
+ $('#main').innerHTML=`<section class="home-hero" aria-labelledby="home-title">
+   <div class="home-hero-copy">
+    <h1 id="home-title">Hi, I’m Glup!</h1>
+    <p>Ready to play, color, or read?</p>
+   </div>
+   <button class="home-mascot" data-action="hello" aria-label="Say hello to Glup">
+    <span class="sprite" style="--x:0%;--y:100%" aria-hidden="true"></span>
+   </button>
+ </section>
+ <section class="home-levels" aria-labelledby="levels-title">
+  <h2 class="home-section-title" id="levels-title" tabindex="-1">Choose your level</h2>
+  <div class="home-levels-grid">${C.grades.map(grade=>`<button class="home-level ${grade.color}" data-action="grade" data-grade="${grade.id}">
+   ${sprite(grade.art)}<span class="home-level-name">${grade.name}</span><span class="home-card-arrow" aria-hidden="true">›</span>
+  </button>`).join('')}</div>
+ </section>
+ <div class="home-shelves">${window.MiniColoring.card()}${window.MiniStory.card()}</div>`;
+ focusMain();startMusic();
+}
 function showGames(){leave();state.screen='games';state.category='all';$('.glup-panel').classList.remove('playing');const list=C.games[state.grade];const level=C.grades.find(g=>g.id===state.grade),name=level.name;glup('Pick a game. I’ll be right here with you!');
  $('#main').innerHTML=crumb()+`<section class="home-panel games-panel"><header class="panel-heading"><svg class="heading-accent" viewBox="0 0 36 34" aria-hidden="true"><path d="M5 29q3-8 12-11" stroke="#f3b63f"/><path d="M21 21q2-9 9-15" stroke="#4aa3dc"/></svg><div class="panel-title"><h1 class="scene-title">${name}</h1><p class="panel-motto">${level.motto}</p></div><p class="panel-note">${level.note[0]}<br>${level.note[1]} <svg class="doodle-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7.2 2 4.3 4.3 2 7.1 2c2 0 3.8 1.1 4.9 2.8C13.1 3.1 14.9 2 16.9 2 19.7 2 22 4.3 22 7.2 22 11 19 15 12 20z"/></svg></p></header><div class="tiles game-tiles">${list.map(g=>{const cat=C.categories.find(c=>c.id===g.category);return `<button class="tile game-tile ${cat.color}" data-action="start" data-game="${g.id}">${state.completed[state.grade+':'+g.id]?'<span class="check-mark" aria-label="Played">✓</span>':''}${sprite(g.art)}<span class="tile-title"><span class="tile-name">${g.name}</span></span></button>`;}).join('')}</div></section><p class="home-tagline"><span class="tagline-swoosh" aria-hidden="true"></span><svg class="doodle-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7.2 2 4.3 4.3 2 7.1 2c2 0 3.8 1.1 4.9 2.8C13.1 3.1 14.9 2 16.9 2 19.7 2 22 4.3 22 7.2 22 11 19 15 12 20z"/></svg><span>Small steps. Brighter tomorrows.</span><span class="tagline-swoosh" aria-hidden="true"></span></p>`;
  recording('glup-selectgame','Pick a game.');focusMain();}
@@ -119,3 +139,5 @@ document.addEventListener('click',event=>{const button=event.target.closest('but
 }});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();audioContext?.suspend();backgroundMusic.pause();musicContext?.suspend().catch(()=>{});}else{if(state.sound)audioContext?.resume();startMusic();}});
 soundUI();musicUI();showGrades();
+const openingSection=document.getElementById(location.hash.slice(1));
+if(openingSection)requestAnimationFrame(()=>openingSection.scrollIntoView());

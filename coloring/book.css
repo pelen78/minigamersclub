@@ -15,7 +15,6 @@
   object-fit:contain;border-radius:12px;background:white;padding:5px
 }
 .coloring-cover-title{font:700 clamp(18px,2.1vw,25px)/1.1 var(--display)}
-.coloring-cover-open{margin-left:auto;font:700 32px/1 var(--body)}
 .coloring-cover:hover{background:#ffead7}
 
 .coloring-book{

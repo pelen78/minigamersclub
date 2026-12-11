@@ -19,11 +19,13 @@ window.MiniColoring = (() => {
 
   function card() {
     return `<section class="coloring-library" aria-labelledby="coloring-library-title">
-      <h2 id="coloring-library-title">Coloring Books</h2>
+      <h2 class="home-section-title" id="coloring-library-title" tabindex="-1">Coloring Books</h2>
       <button class="coloring-cover" data-action="coloring" aria-label="Color The Plant Shop">
         <img src="${artwork}" width="1254" height="1254" alt="" loading="lazy" decoding="async">
-        <span class="coloring-cover-title">${title}</span>
-        <span class="coloring-cover-open" aria-hidden="true">›</span>
+        <span class="coloring-cover-copy">
+          <span class="coloring-cover-title">${title}</span>
+          <span class="coloring-cover-cta" aria-hidden="true">Color now</span>
+        </span>
       </button>
     </section>`;
   }
