@@ -60,12 +60,30 @@ function isShapeFinder(){return state.grade==='prek'&&state.game?.kind==='shapes
 function shapeClip(q){return encodeURI(`prek shape match/find ${String(q.answer).replace('-',' ').toLowerCase()}`);}
 /* Recorded voice for Pre-K Count It!; every round uses the same prompt. */
 function isCountIt(){return state.grade==='prek'&&state.game?.kind==='count';}
-function sayPrompt(){const q=state.question;if(isColorMatch()&&colorClips.has(q.answer))recording(encodeURI(`prek_color match/find ${q.answer.toLowerCase()}`),q.prompt);else if(isShapeFinder())recording(shapeClip(q),q.prompt);else if(isCountIt())recording(encodeURI('prek how many/how many buttons'),q.prompt);else speak(q.prompt);}
+function prekPromptClip(kind,answer){
+ switch(kind){
+  case 'letters':return `letter twins/matching ${answer.toLowerCase()}`;
+  case 'feelings':return `prek prompts/find ${answer}`;
+  case 'animals':return `prek prompts/${answer.toLowerCase()}`;
+  case 'size':return `prek prompts/${answer}`;
+  case 'memory':return 'prek prompts/turn over two cards';
+  case 'patterns':return 'prek prompts/which color comes next';
+ }
+}
+function sayPrompt(){
+ const q=state.question;
+ if(isColorMatch()&&colorClips.has(q.answer))return recording(encodeURI(`prek_color match/find ${q.answer.toLowerCase()}`),q.prompt);
+ if(isShapeFinder())return recording(shapeClip(q),q.prompt);
+ if(isCountIt())return recording(encodeURI('prek how many/how many buttons'),q.prompt);
+ const clip=state.grade==='prek'&&prekPromptClip(state.game.kind,q.answer);
+ if(clip)return recording(encodeURI(clip),q.prompt);
+ speak(q.prompt);
+}
 function nextQuestion(){state.locked=false;state.question=freshQuestion(state.grade,state.game.kind);const q=state.question;progress(state.round);$('#question').textContent=q.prompt;$('#question').classList.toggle('long',q.prompt.length>30);$('#question-visual').innerHTML=q.visual;$('#answers').className=`answers ${q.options.length===2?'two':''}`;$('#answers').innerHTML=q.options.map((o,i)=>`<button class="answer" data-action="answer" data-option="${i}" aria-label="${escapeHtml(o.label)}">${o.visual||''}<span class="answer-label">${escapeHtml(o.label)}</span></button>`).join('');$('#feedback').textContent='';sayPrompt();}
 function answer(index,button){if(state.locked)return;const option=state.question.options[index];if(!option)return;
  if(option.key===state.question.answer){state.locked=true;$('#answers').querySelectorAll('button').forEach(b=>b.disabled=true);button.classList.add('correct');$('#feedback').textContent='You found it!';glup('You found it! Nice thinking.','cheer');chime();state.round++;progress(state.round);later(()=>{if(state.round===total)win();else{glup('Ready for the next one?');nextQuestion();}},1250);}
  else{state.locked=true;button.classList.add('wrong');$('#feedback').textContent='Let’s try another one. You can do it!';glup('Take another look. You can do it!','think');if(isColorMatch()||isShapeFinder())recording(encodeURI('prek_color match/try agian'),'Try another one.');else if(isCountIt())recording(encodeURI('prek how many/try another one'),'Try another one.');else speak('Try another one.');later(()=>{button.classList.remove('wrong');state.locked=false;},700);}}
-function startMemory(){const pairs=C.generate(state.grade,'memory').pairs;state.question={prompt:'Turn over two cards. Can you find the matching pictures?'};state.deck=C.shuffle(Array.from({length:pairs},(_,i)=>[i,i]).flat());state.pairs=pairs;progress(0,pairs);$('#question').textContent=state.question.prompt;$('#question-visual').innerHTML='';$('#answers').className='memory-grid';renderMemory();speak(state.question.prompt);}
+function startMemory(){const pairs=C.generate(state.grade,'memory').pairs;state.question={prompt:'Turn over two cards. Can you find the matching pictures?'};state.deck=C.shuffle(Array.from({length:pairs},(_,i)=>[i,i]).flat());state.pairs=pairs;progress(0,pairs);$('#question').textContent=state.question.prompt;$('#question-visual').innerHTML='';$('#answers').className='memory-grid';renderMemory();sayPrompt();}
 function renderMemory(){const focusIndex=document.activeElement?.dataset?.card;$('#answers').innerHTML=state.deck.map((art,i)=>{const matched=state.matched.includes(art),open=state.flipped.includes(i)||matched;return `<button class="memory-card ${open?'open':''} ${matched?'matched':''}" data-action="flip" data-card="${i}" ${matched?'disabled':''} aria-label="${open?C.categories[art].name+(matched?', matched':''):'Turn over card '+(i+1)}">${open?sprite(art,'memory-art'):'★'}</button>`;}).join('');if(focusIndex!==undefined)$('#answers').querySelector(`[data-card="${focusIndex}"]:not(:disabled)`)?.focus({preventScroll:true});}
 function flip(index){if(state.locked||state.flipped.includes(index)||state.matched.includes(state.deck[index]))return;state.flipped.push(index);renderMemory();if(state.flipped.length<2)return;state.locked=true;const [a,b]=state.flipped;
  if(state.deck[a]===state.deck[b]){state.matched.push(state.deck[a]);$('#feedback').textContent='A matching pair!';glup('Two of a kind!','cheer');chime();progress(state.matched.length,state.pairs);later(()=>{state.flipped=[];state.locked=false;if(state.matched.length===state.pairs)win();else renderMemory();},900);}
@@ -81,7 +99,7 @@ document.addEventListener('click',event=>{const button=event.target.closest('but
  case 'start':play(button.dataset.game);break;
  case 'answer':answer(Number(button.dataset.option),button);break;
  case 'flip':flip(Number(button.dataset.card));break;
- case 'listen':if(state.question?.options)sayPrompt();else speak(state.question.prompt);break;
+ case 'listen':sayPrompt();break;
  case 'music':toggleMusic();break;
  case 'sound':state.sound=!state.sound;stopAudio();if(!state.sound)audioContext?.suspend();else audioContext?.resume();try{localStorage.setItem('mini-playroom-sound',state.sound?'on':'off');}catch{}soundUI();break;
  case 'hello':if(state.sound)document.body.classList.add('glup-greeted');glup('Hi, friend! Let’s discover something together.','cheer');recording('glup-welcome','Hi, friend! Let’s discover something together.');break;
