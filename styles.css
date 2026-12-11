@@ -10,3 +10,34 @@ button svg,button svg *{pointer-events:none}
 .glup{clip-path:none}
 @media(max-width:760px){.sound-cue{font-size:52px}.question-visual:has(.sound-cue){margin:8px 0;min-height:55px}.play-panel:has(.animal-art) .question{margin:15px auto}.play-panel:has(.animal-art) .progress{margin:18px 0}}
 .paint-dot.paint-white{box-shadow:inset 0 0 0 3px #cfc7b6,inset -4px -6px 8px #8a7f6a1f,0 4px 0 #00000014}
+
+.face.angry{background:#ed9f91}
+.face.scared{background:#c9b9ed}
+.face.cold{background:#a8deef}
+.face.hot{background:#f8ad75}
+.face.tired{background:#bdcdb4}
+.face.confused{background:#efcc9e}
+
+.face.angry i::before,.face.scared i::before,.face.confused i:first-child::before{
+  content:'';position:absolute;left:-4px;top:-6px;width:16px;height:3px;
+  border-radius:4px;background:#614a35
+}
+.face.angry i:first-child::before,.face.scared i:nth-child(2)::before{transform:rotate(22deg)}
+.face.angry i:nth-child(2)::before,.face.scared i:first-child::before{transform:rotate(-22deg)}
+.face.angry b{top:51px;height:10px;border-radius:30px 30px 0 0}
+.face.scared i{width:9px;height:13px}
+.face.scared b{top:49px;left:27px;width:31px;height:12px;border-radius:45%}
+
+.face.cold b{
+  top:48px;left:27px;width:31px;height:13px;border:2px solid #684944;border-radius:5px;
+  background:repeating-linear-gradient(90deg,#fffdf1 0 7px,#a48d80 7px 8px)
+}
+.face.hot i,.face.tired i{height:5px;top:33px}
+.face.hot b{top:47px;left:25px;width:35px;height:17px;border-radius:50%}
+.face.hot::after{
+  content:'';position:absolute;right:9px;top:22px;width:10px;height:13px;
+  border-radius:1px 7px 7px;transform:rotate(42deg);background:#2c8fb8
+}
+.face.tired b{top:45px;left:33px;width:20px;height:23px;border-radius:50%}
+.face.confused i:first-child::before{top:-9px;transform:rotate(-12deg)}
+.face.confused b{top:50px;left:33px;width:22px;height:5px;border-radius:5px;transform:rotate(-16deg)}

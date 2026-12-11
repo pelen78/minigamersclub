@@ -10,7 +10,7 @@ const grades=[{id:'prek',name:'Pre-K',tag:'Little discoveries',desc:'Match, noti
  {id:'kinder',name:'Kindergarten',tag:'Growing explorers',desc:'Build patterns, count and connect.',words:['Build','Think','Discover'],motto:'Build, think, and discover!',note:['Growing minds.','Big ideas!'],art:1,color:'mint'},
  {id:'grade1',name:'1st Grade',tag:'Ready for a challenge',desc:'Solve, spell and discover more.',words:['Learn','Solve','Grow'],motto:'Learn, solve, and grow!',note:['Bright minds.','Bright futures!'],art:3,color:'lilac'}];
 const entries={
- prek:[['colors','Color Match','Find a color','colors'],['shapes','Shape Finder','Find shapes and colors','shapes'],['count','Count It!','Count from 1 to 5','numbers'],['letters','Letter Twins','Match capital letters','letters'],['feelings','How Do I Feel?','Happy, sad or surprised?','feelings'],['animals','Animal Sounds','Who says woof?','animals'],['size','Big & Small','Compare two shapes','shapes'],['memory','First Pairs','Find 2 matching pairs','shapes'],['patterns','What Comes Next?','Try a simple pattern','shapes']],
+ prek:[['colors','Color Match','Find a color','colors'],['shapes','Shape Finder','Find shapes and colors','shapes'],['count','Count It!','Count from 1 to 5','numbers'],['letters','Letter Twins','Match capital letters','letters'],['feelings','How Do I Feel?','Match faces to feelings','feelings'],['animals','Animal Sounds','Who says woof?','animals'],['size','Big & Small','Compare two shapes','shapes'],['memory','First Pairs','Find 2 matching pairs','shapes'],['patterns','What Comes Next?','Try a simple pattern','shapes']],
  kinder:[['mix','Color Mix','Discover new colors','colors'],['shapes','Shape Detective','Count the sides','shapes'],['numbers','Number Neighbors','Numbers up to 20','numbers'],['letters','Letter Partners','Match big and small letters','letters'],['feelings','Feeling Stories','Listen to a little story','feelings'],['animals','Animal Homes','Discover where animals live','animals'],['count','Count & Add','Put two groups together','numbers'],['memory','Memory Match','Find 3 matching pairs','shapes'],['patterns','Pattern Builder','Look for a repeating pattern','shapes']],
  grade1:[['math','Math Blast','Add within 20','numbers'],['subtract','Take Away','Subtract within 20','numbers'],['letters','Spell It!','Complete a familiar word','letters'],['feelings','Kind Choices','Think about helping others','feelings'],['animals','Animal Detective','Listen for the clues','animals'],['count','Groups of Ten','Count tens and ones','numbers'],['memory','Memory Challenge','Find 4 matching pairs','shapes'],['patterns','Pattern Puzzles','Discover the missing piece','shapes'],['mix','Color Lab','Explore color combinations','colors']]
 };
@@ -27,6 +27,17 @@ function animalChoice(name){const i=animalNames.indexOf(name);return choice(name
 const shape=(s,color='#55b7bd',size=64)=>`<span class="shape ${s}" style="--shape-color:${color};--shape-size:${size}px" aria-hidden="true"></span>`;
 const blob=(color,size=66)=>`<span class="paint-dot${color==='#fffdf8'?' paint-white':''}" style="--paint:${color};--dot-size:${size}px" aria-hidden="true"></span>`;
 const face=(feeling)=>`<span class="face ${feeling}" aria-hidden="true"><i></i><i></i><b></b></span>`;
+const feelingStories={
+ happy:'Sam is playing a favorite game with friends. How might Sam feel?',
+ sad:'Leo lost his favorite toy. How might he feel?',
+ surprised:'A friend gives Mia a lovely surprise. How might she feel?',
+ angry:'Mia clenches her fists when someone knocks over her tower on purpose. How might she feel?',
+ scared:'Thunder booms and Leo hides under his blanket. How might he feel?',
+ cold:'Sam forgot a coat and is shivering in the snow. How might Sam feel?',
+ hot:'Mia has been running in the sun, and sweat is dripping down her face. How might she feel?',
+ tired:'It is past bedtime, and Leo keeps yawning. How might he feel?',
+ confused:'Two friends point in opposite directions and both say, “Go this way.” How might Sam feel?'
+};
 function choice(label,key=label,visual=''){return {label,key,visual};}
 function q(prompt,visual,options,answer){return{prompt,visual,options:shuffle(options),answer};}
 function numberOptions(n,min=0,max=40){const pool=Array.from({length:max-min+1},(_,i)=>i+min).filter(v=>v!==n);return shuffle([n,...shuffle(pool).slice(0,3)]).map(n=>choice(String(n),n));}
@@ -100,9 +111,13 @@ function generate(grade,kind){
   return q('Which color comes next?',`<div class="pattern">${pattern.map(i=>blob(items[i][1],42)).join('')}<span>?</span></div>`,items.map(v=>choice(v[0],v[0],blob(v[1],50))),items[next][0]);
  }
  if(kind==='feelings'){
-  const opts=['happy','sad','surprised'];
-  if(difficulty===0){const answer=pick(opts);return q(`Find the ${answer} face.`,'',opts.map(v=>choice(cap(v),v,face(v))),answer);}
-  if(difficulty===1){const stories=[['A friend gives Mia a lovely surprise. How might she feel?','surprised'],['Leo lost his favorite toy. How might he feel?','sad'],['Sam is playing a favorite game with friends. How might Sam feel?','happy']];const [prompt,answer]=pick(stories);return q(prompt,'',opts.map(v=>choice(cap(v),v,face(v))),answer);}
+  if(difficulty<2){
+   const feelings=Object.keys(feelingStories);
+   const answer=pick(feelings);
+   const options=[answer,...shuffle(feelings.filter(feeling=>feeling!==answer)).slice(0,2)];
+   const prompt=difficulty===0?`Find the ${answer} face.`:feelingStories[answer];
+   return q(prompt,'',options.map(feeling=>choice(cap(feeling),feeling,face(feeling))),answer);
+  }
   const stories=[['A friend feels left out. What could you do?','Invite them to play',['Walk away','Hide the toys']],['Your friend drops their crayons. What could you do?','Help pick them up',['Kick them away','Laugh at them']],['Someone is speaking. What is a kind choice?','Listen to them',['Shout over them','Take their book']]];
   const [prompt,answer,wrong]=pick(stories);return q(prompt,face('happy'),[answer,...wrong].map(v=>choice(v)),answer);
  }

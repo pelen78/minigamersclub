@@ -75,6 +75,7 @@ function sayPrompt(){
  if(isColorMatch()&&colorClips.has(q.answer))return recording(encodeURI(`prek_color match/find ${q.answer.toLowerCase()}`),q.prompt);
  if(isShapeFinder())return recording(shapeClip(q),q.prompt);
  if(isCountIt())return recording(encodeURI('prek how many/how many buttons'),q.prompt);
+ if(state.grade==='kinder'&&state.game.kind==='feelings')return recording(encodeURI(`feeling stories/${q.answer}`),q.prompt);
  const clip=state.grade==='prek'&&prekPromptClip(state.game.kind,q.answer);
  if(clip)return recording(encodeURI(clip),q.prompt);
  speak(q.prompt);
