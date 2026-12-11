@@ -17,6 +17,32 @@
 .coloring-cover-title{font:700 clamp(18px,2.1vw,25px)/1.1 var(--display)}
 .coloring-cover:hover{background:#ffead7}
 
+body:is([data-screen=coloring-library],[data-screen=coloring]){
+  --display:'Fredoka','Nunito',sans-serif
+}
+.coloring-gallery h1{margin-bottom:5px}
+.coloring-gallery-intro{
+  margin:0 0 16px;font:600 clamp(16px,1.8vw,21px)/1.2 var(--display)
+}
+.coloring-gallery-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,1.25vw,18px)
+}
+.coloring-page-card{
+  display:flex;flex-direction:column;gap:8px;min-width:0;
+  padding:clamp(7px,.9vw,12px);border:2px solid #fff;border-radius:19px;
+  background:#fbe6d4;box-shadow:0 3px 0 #d8b7a36b;text-align:left;
+  font:700 clamp(16px,1.7vw,22px)/1.12 var(--display)
+}
+.coloring-page-card:nth-child(2){background:#fff0c9;box-shadow:0 3px 0 #d5b27565}
+.coloring-page-card:nth-child(3){background:#e2f1df;box-shadow:0 3px 0 #9dc3a15d}
+.coloring-page-card:nth-child(4){background:#ede2f5;box-shadow:0 3px 0 #baa0ce59}
+.coloring-page-card:hover{border-color:#94bbb4}
+.coloring-page-card img{
+  display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;
+  border-radius:10px;background:#fff
+}
+.coloring-page-card span{padding:1px 3px 3px}
+
 .coloring-book{
   --paper-edge:#dedec9;
   padding:clamp(14px,2.5vw,28px);border:3px solid #fff;border-radius:30px;
@@ -59,10 +85,11 @@
 .coloring-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
 .coloring-actions button{
   min-width:44px;min-height:44px;padding:0 11px;border:1px solid #ccdcd0;
-  border-radius:12px;background:#fffdf6;font-size:15px
+  border-radius:12px;background:#fffdf6;font:600 15px/1.2 var(--display)
 }
 .coloring-actions button:disabled{opacity:.48}
-.coloring-status{min-height:1.35em;margin:10px 0 0;color:#486663;font-size:13px}
+.coloring-status{min-height:1.4em;margin:10px 0 0;color:#486663;font:500 13px/1.4 var(--display)}
+body[data-screen=coloring]{overflow-anchor:none}
 .coloring-paper{
   position:relative;width:min(100%,650px);justify-self:center;
   overflow:hidden;padding:0;border:2px solid var(--paper-edge);
@@ -70,7 +97,7 @@
 }
 .coloring-paper canvas{
   display:block;width:100%;height:auto;aspect-ratio:1;cursor:crosshair;
-  touch-action:manipulation
+  touch-action:none;user-select:none
 }
 .coloring-paper canvas:focus-visible{outline-offset:-5px}
 .coloring-cursor{
@@ -84,6 +111,9 @@
   clip-path:inset(50%);white-space:nowrap;border:0
 }
 
+@media(max-width:1040px){
+  .coloring-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:900px){
   .coloring-workspace{grid-template-columns:minmax(0,1fr)}
   .coloring-instructions{margin-bottom:6px}

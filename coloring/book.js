@@ -1,9 +1,24 @@
 'use strict';
 
 window.MiniColoring = (() => {
-  const title = 'The Plant Shop';
-  const artwork = 'assets/coloring/plant-shop.png';
-  const description = 'A little plant shop with a striped awning, potted plants, a sunny sky, and Glup watering a tulip.';
+  const drawings = [
+    {
+      id: 'plant-shop', title: 'The Plant Shop', artwork: 'assets/coloring/plant-shop.png',
+      description: 'A little plant shop with a striped awning, potted plants, a sunny sky, and Glup watering a tulip.',
+    },
+    {
+      id: 'bakery', title: 'The Bakery', artwork: 'assets/coloring/bakery.webp',
+      description: 'A little bakery with croissants in the window, a bread basket outside, and Glup holding a bun.',
+    },
+    {
+      id: 'toy-shop', title: 'The Toy Shop', artwork: 'assets/coloring/toy-shop.webp',
+      description: 'A toy shop with a teddy bear and a train in the window, and Glup pulling a toy duck.',
+    },
+    {
+      id: 'ice-cream-shop', title: 'The Ice Cream Shop', artwork: 'assets/coloring/ice-cream-shop.webp',
+      description: 'An ice cream shop with a big cone sign, cups in the window, and Glup holding an ice cream cone.',
+    },
+  ].map(drawing => ({...drawing, colors: new Map(), history: []}));
   const palette = [
     ['Red', '#ed6267'], ['Orange', '#f59a50'], ['Yellow', '#f7cd51'], ['Lime', '#9bc655'],
     ['Green', '#57ae77'], ['Teal', '#58bdbe'], ['Blue', '#59a2dd'], ['Purple', '#a88add'],
@@ -13,20 +28,34 @@ window.MiniColoring = (() => {
     hex,
     rgb: hex.slice(1).match(/../g).map(channel => Number.parseInt(channel, 16)),
   }));
-  const history = [];
-  let colors = new Map();
   let selectedColor = 4;
 
   function card() {
+    const {artwork, title} = drawings[0];
     return `<section class="coloring-library" aria-labelledby="coloring-library-title">
       <h2 class="home-section-title" id="coloring-library-title" tabindex="-1">Coloring Books</h2>
-      <button class="coloring-cover" data-action="coloring" aria-label="Color The Plant Shop">
+      <button class="coloring-cover" data-action="coloring-library" aria-label="Choose a coloring page">
         <img src="${artwork}" width="1254" height="1254" alt="" loading="lazy" decoding="async">
         <span class="coloring-cover-copy">
           <span class="coloring-cover-title">${title}</span>
-          <span class="coloring-cover-cta" aria-hidden="true">Color now</span>
+          <span class="coloring-cover-cta" aria-hidden="true">Choose a page</span>
         </span>
       </button>
+    </section>`;
+  }
+
+  function gallery(root) {
+    root.innerHTML = `<section class="coloring-book coloring-gallery" aria-labelledby="coloring-gallery-title">
+      <button type="button" class="book-home coloring-home" data-action="coloring-home" aria-label="Back to home"><span aria-hidden="true">‹</span> Back</button>
+      <h1 id="coloring-gallery-title">Coloring Books</h1>
+      <p class="coloring-gallery-intro">Choose a picture to color.</p>
+      <div class="coloring-gallery-grid">
+        ${drawings.map(({id, title, artwork}) => `<button type="button" class="coloring-page-card" id="coloring-page-${id}"
+          data-action="coloring" data-drawing="${id}" aria-label="Color ${title}">
+          <img src="${artwork}" width="1254" height="1254" alt="" loading="lazy" decoding="async">
+          <span>${title}</span>
+        </button>`).join('')}
+      </div>
     </section>`;
   }
 
@@ -88,9 +117,11 @@ window.MiniColoring = (() => {
     return {labels, areas};
   }
 
-  async function open(root) {
+  async function open(root, id) {
+    const drawing = drawings.find(page => page.id === id) || drawings[0];
+    const {title, artwork, description, history} = drawing;
     root.innerHTML = `<section class="coloring-book" aria-labelledby="coloring-title">
-      <button class="book-home coloring-home" data-action="coloring-back" aria-label="Back to Coloring Books"><span aria-hidden="true">‹</span> Back</button>
+      <button type="button" class="book-home coloring-home" data-action="coloring-library" data-drawing="${drawing.id}" aria-label="Back to Coloring Books"><span aria-hidden="true">‹</span> Back</button>
       <h1 id="coloring-title">${title}</h1>
       <div class="coloring-workspace">
         <div class="coloring-tools">
@@ -138,7 +169,7 @@ window.MiniColoring = (() => {
     } catch (error) {
       status.textContent = error.name === 'SecurityError'
         ? 'Open Mini Gamers Club in a web preview to color this page.'
-        : 'This page could not open. Go Home and try again.';
+        : 'This page could not open. Go back and try again.';
       return;
     }
 
@@ -152,9 +183,9 @@ window.MiniColoring = (() => {
 
     function draw() {
       frame.data.set(original.data);
-      if (colors.size) {
+      if (drawing.colors.size) {
         const paint = [];
-        for (const [id, color] of colors) paint[id] = palette[color].rgb;
+        for (const [id, color] of drawing.colors) paint[id] = palette[color].rgb;
         for (let pixel = 0; pixel < labels.length; pixel++) {
           const color = paint[labels[pixel]];
           if (!color) continue;
@@ -167,19 +198,19 @@ window.MiniColoring = (() => {
       }
       context.putImageData(frame, 0, 0);
       undo.disabled = history.length === 0;
-      clear.disabled = colors.size === 0;
+      clear.disabled = drawing.colors.size === 0;
     }
 
     function remember() {
       if (history.length === 60) history.shift();
-      history.push(new Map(colors));
+      history.push(new Map(drawing.colors));
     }
 
     function fill(id) {
-      if (id <= 0 || (colors.get(id) ?? palette.length - 1) === selectedColor) return;
+      if (id <= 0 || (drawing.colors.get(id) ?? palette.length - 1) === selectedColor) return;
       remember();
-      if (selectedColor === palette.length - 1) colors.delete(id);
-      else colors.set(id, selectedColor);
+      if (selectedColor === palette.length - 1) drawing.colors.delete(id);
+      else drawing.colors.set(id, selectedColor);
       draw();
       status.textContent = `Painted ${palette[selectedColor].name.toLowerCase()}.`;
     }
@@ -197,7 +228,29 @@ window.MiniColoring = (() => {
       status.textContent = `${palette[index].name} selected.`;
     }));
 
-    canvas.addEventListener('click', event => {
+    // Keep the viewport steady and only fill on a tap, never on a drag.
+    let pointerStart = null;
+    canvas.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      event.preventDefault();
+      pointerStart = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    });
+    function moved(event) {
+      return Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 8;
+    }
+    canvas.addEventListener('pointermove', event => {
+      if (pointerStart?.id === event.pointerId && moved(event)) pointerStart = null;
+    });
+    for (const name of ['pointercancel', 'pointerleave']) {
+      canvas.addEventListener(name, event => {
+        if (pointerStart?.id === event.pointerId) pointerStart = null;
+      });
+    }
+    canvas.addEventListener('pointerup', event => {
+      if (pointerStart?.id !== event.pointerId) return;
+      const tap = !moved(event);
+      pointerStart = null;
+      if (!tap) return;
       const rect = canvas.getBoundingClientRect();
       const x = Math.floor((event.clientX - rect.left) / rect.width * canvas.width);
       const y = Math.floor((event.clientY - rect.top) / rect.height * canvas.height);
@@ -218,13 +271,13 @@ window.MiniColoring = (() => {
     });
 
     undo.addEventListener('click', () => {
-      colors = history.pop();
+      drawing.colors = history.pop();
       draw();
       status.textContent = 'Undone.';
     });
     clear.addEventListener('click', () => {
       remember();
-      colors.clear();
+      drawing.colors.clear();
       draw();
       status.textContent = 'Page cleared.';
     });
@@ -234,5 +287,5 @@ window.MiniColoring = (() => {
     status.textContent = `${palette[selectedColor].name} selected.`;
   }
 
-  return {card, open};
+  return {card, gallery, open};
 })();

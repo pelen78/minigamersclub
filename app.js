@@ -62,6 +62,14 @@ function showGrades(){
  <div class="home-shelves">${window.MiniColoring.card()}${window.MiniStory.card()}</div>`;
  focusMain();startMusic();
 }
+function showColoringLibrary(drawing){
+ leave();
+ state.screen='coloring-library';
+ glup('Pick a picture to color!');
+ window.MiniColoring.gallery($('#main'));
+ focusMain();
+ if(drawing)requestAnimationFrame(()=>document.getElementById(`coloring-page-${drawing}`)?.focus());
+}
 function showGames(){leave();state.screen='games';state.category='all';$('.glup-panel').classList.remove('playing');const list=C.games[state.grade];const level=C.grades.find(g=>g.id===state.grade),name=level.name;glup('Pick a game. I’ll be right here with you!');
  $('#main').innerHTML=crumb()+`<section class="home-panel games-panel"><header class="panel-heading"><svg class="heading-accent" viewBox="0 0 36 34" aria-hidden="true"><path d="M5 29q3-8 12-11" stroke="#f3b63f"/><path d="M21 21q2-9 9-15" stroke="#4aa3dc"/></svg><div class="panel-title"><h1 class="scene-title">${name}</h1><p class="panel-motto">${level.motto}</p></div><p class="panel-note">${level.note[0]}<br>${level.note[1]} <svg class="doodle-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7.2 2 4.3 4.3 2 7.1 2c2 0 3.8 1.1 4.9 2.8C13.1 3.1 14.9 2 16.9 2 19.7 2 22 4.3 22 7.2 22 11 19 15 12 20z"/></svg></p></header><div class="tiles game-tiles">${list.map(g=>{const cat=C.categories.find(c=>c.id===g.category);return `<button class="tile game-tile ${cat.color}" data-action="start" data-game="${g.id}">${state.completed[state.grade+':'+g.id]?'<span class="check-mark" aria-label="Played">✓</span>':''}${sprite(g.art)}<span class="tile-title"><span class="tile-name">${g.name}</span></span></button>`;}).join('')}</div></section><p class="home-tagline"><span class="tagline-swoosh" aria-hidden="true"></span><svg class="doodle-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7.2 2 4.3 4.3 2 7.1 2c2 0 3.8 1.1 4.9 2.8C13.1 3.1 14.9 2 16.9 2 19.7 2 22 4.3 22 7.2 22 11 19 15 12 20z"/></svg><span>Small steps. Brighter tomorrows.</span><span class="tagline-swoosh" aria-hidden="true"></span></p>`;
  recording('glup-selectgame','Pick a game.');focusMain();}
@@ -120,10 +128,11 @@ function flip(index){if(state.locked||state.flipped.includes(index)||state.match
  else{const feedback='Remember those pictures. Try another pair.';$('#feedback').textContent=feedback;glup('Let’s remember where those pictures are.','think');if(state.grade==='prek')recording(encodeURI('prek feedback/try another pair'),feedback);later(()=>{state.flipped=[];state.locked=false;renderMemory();},1250);}}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<22;i++){const e=document.createElement('span');e.className='confetti';e.style.cssText=`--left:${Math.random()*100}%;--delay:${Math.random()*.4}s;--confetti:${C.colors[i%6][1]}`;$('#celebration').append(e);setTimeout(()=>e.remove(),2200);}}
 function win(){stopAudio();state.screen='win';state.locked=true;state.completed[state.grade+':'+state.game.id]=true;try{localStorage.setItem('mini-playroom-completed',JSON.stringify(state.completed));}catch{}glup('Look what you discovered! I’m proud of you.','cheer');$('#main').innerHTML=crumb()+`<section class="play-panel"><div class="win-star" aria-hidden="true">★</div><h1>You did it!</h1><p class="win-copy">${state.game.name} complete.</p><p class="subtitle">A little practice makes a big difference.</p><div class="play-actions"><button class="primary" data-action="start" data-game="${state.game.id}">Play again</button><button class="secondary" data-action="games" data-category="${state.category||'all'}">More games →</button></div></section>`;confetti();const feedback='You did it! Great exploring!';if(state.grade==='prek')recording(encodeURI('prek feedback/you did it'),feedback);else speak(feedback);focusMain();}
-document.addEventListener('click',event=>{const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;switch(button.dataset.action){
+document.addEventListener('click',event=>{const button=event.target.closest('button[data-action],a[data-action]');if(!button||button.disabled)return;switch(button.dataset.action){
  case 'home':showGrades();break;
- case 'coloring':leave();state.screen='coloring';glup('Pick a color and make it yours!');window.MiniColoring.open($('#main'));focusMain();break;
- case 'coloring-back':showGrades();requestAnimationFrame(()=>$('.coloring-cover')?.focus());break;
+ case 'coloring-library':event.preventDefault();showColoringLibrary(button.dataset.drawing);break;
+ case 'coloring':leave();state.screen='coloring';glup('Pick a color and make it yours!');window.MiniColoring.open($('#main'),button.dataset.drawing);focusMain();break;
+ case 'coloring-home':showGrades();requestAnimationFrame(()=>$('.coloring-cover')?.focus());break;
  case 'story':leave();state.screen='story';backgroundMusic.pause();musicContext?.suspend().catch(()=>{});focusMain();window.MiniStory.open($('#main'),format=>{showGrades();requestAnimationFrame(()=>{const section=document.getElementById('stories-library');section?.scrollIntoView({block:'start'});section?.querySelector('h2')?.focus({preventScroll:true});});},button.dataset.story);break;
  case 'story-filter':window.MiniStory.filter(button.dataset.filter);break;
  case 'grade':state.grade=button.dataset.grade;showGames();break;
