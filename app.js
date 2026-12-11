@@ -82,7 +82,16 @@ function sayPrompt(){
 }
 function nextQuestion(){state.locked=false;state.question=freshQuestion(state.grade,state.game.kind);const q=state.question;progress(state.round);$('#question').textContent=q.prompt;$('#question').classList.toggle('long',q.prompt.length>30);$('#question-visual').innerHTML=q.visual;$('#answers').className=`answers ${q.options.length===2?'two':''}`;$('#answers').innerHTML=q.options.map((o,i)=>`<button class="answer" data-action="answer" data-option="${i}" aria-label="${escapeHtml(o.label)}">${o.visual||''}<span class="answer-label">${escapeHtml(o.label)}</span></button>`).join('');$('#feedback').textContent='';sayPrompt();}
 function answer(index,button){if(state.locked)return;const option=state.question.options[index];if(!option)return;
- if(option.key===state.question.answer){state.locked=true;$('#answers').querySelectorAll('button').forEach(b=>b.disabled=true);button.classList.add('correct');$('#feedback').textContent='You found it!';glup('You found it! Nice thinking.','cheer');chime();state.round++;progress(state.round);later(()=>{if(state.round===total)win();else{glup('Ready for the next one?');nextQuestion();}},1250);}
+ if(option.key===state.question.answer){
+  state.locked=true;
+  $('#answers').querySelectorAll('button').forEach(b=>b.disabled=true);
+  button.classList.add('correct');
+  if(state.question.completedVisual)$('#question-visual').innerHTML=state.question.completedVisual;
+  $('#feedback').textContent='You found it!';
+  glup('You found it! Nice thinking.','cheer');
+  chime();state.round++;progress(state.round);
+  later(()=>{if(state.round===total)win();else{glup('Ready for the next one?');nextQuestion();}},1250);
+ }
  else{state.locked=true;button.classList.add('wrong');$('#feedback').textContent='Let’s try another one. You can do it!';glup('Take another look. You can do it!','think');if(state.grade==='prek')recording(encodeURI('prek feedback/try another one'),'Try another one. You can do it!');else speak('Try another one.');later(()=>{button.classList.remove('wrong');state.locked=false;},700);}}
 function startMemory(){const pairs=C.generate(state.grade,'memory').pairs;state.question={prompt:'Turn over two cards. Can you find the matching pictures?'};state.deck=C.shuffle(Array.from({length:pairs},(_,i)=>[i,i]).flat());state.pairs=pairs;progress(0,pairs);$('#question').textContent=state.question.prompt;$('#question-visual').innerHTML='';$('#answers').className='memory-grid';renderMemory();sayPrompt();}
 function renderMemory(){const focusIndex=document.activeElement?.dataset?.card;$('#answers').innerHTML=state.deck.map((art,i)=>{const matched=state.matched.includes(art),open=state.flipped.includes(i)||matched;return `<button class="memory-card ${open?'open':''} ${matched?'matched':''}" data-action="flip" data-card="${i}" ${matched?'disabled':''} aria-label="${open?C.categories[art].name+(matched?', matched':''):'Turn over card '+(i+1)}">${open?sprite(art,'memory-art'):'★'}</button>`;}).join('');if(focusIndex!==undefined)$('#answers').querySelector(`[data-card="${focusIndex}"]:not(:disabled)`)?.focus({preventScroll:true});}

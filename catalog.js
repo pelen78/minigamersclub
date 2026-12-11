@@ -111,7 +111,10 @@ function generate(grade,kind){
  if(kind==='patterns'){
   const items=shuffle(colors).slice(0,3),pattern=difficulty===0?[0,1,0,1]:difficulty===1?pick([[0,0,1,0,0],[0,1,2,0,1]]):pick([[0,1,1,0,1],[0,0,1,1,0]]);
   const next=difficulty===0?0:difficulty===1?(pattern[1]===0?1:2):(pattern[1]===1?1:0);
-  return q('Which color comes next?',`<div class="pattern">${pattern.map(i=>blob(items[i][1],42)).join('')}<span>?</span></div>`,items.map(v=>choice(v[0],v[0],blob(v[1],50))),items[next][0]);
+  const swatches=pattern.map(i=>blob(items[i][1],42)).join('');
+  const question=q('Which color comes next?',`<div class="pattern">${swatches}<span>?</span></div>`,items.map(v=>choice(v[0],v[0],blob(v[1],50))),items[next][0]);
+  if(difficulty===0)question.completedVisual=`<div class="pattern">${swatches}${blob(items[next][1],42)}</div>`;
+  return question;
  }
  if(kind==='feelings'){
   if(difficulty<2){
