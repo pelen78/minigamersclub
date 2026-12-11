@@ -88,7 +88,7 @@ window.MiniColoring = (() => {
 
   async function open(root) {
     root.innerHTML = `<section class="coloring-book" aria-labelledby="coloring-title">
-      <button class="book-home coloring-home" data-action="home"><span aria-hidden="true">‹</span> Home</button>
+      <button class="book-home coloring-home" data-action="coloring-back" aria-label="Back to Coloring Books"><span aria-hidden="true">‹</span> Back</button>
       <h1 id="coloring-title">${title}</h1>
       <div class="coloring-workspace">
         <div class="coloring-tools">

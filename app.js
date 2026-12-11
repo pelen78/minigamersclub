@@ -103,6 +103,7 @@ function win(){stopAudio();state.screen='win';state.locked=true;state.completed[
 document.addEventListener('click',event=>{const button=event.target.closest('button[data-action]');if(!button||button.disabled)return;switch(button.dataset.action){
  case 'home':showGrades();break;
  case 'coloring':leave();state.screen='coloring';glup('Pick a color and make it yours!');window.MiniColoring.open($('#main'));focusMain();break;
+ case 'coloring-back':showGrades();requestAnimationFrame(()=>$('.coloring-cover')?.focus());break;
  case 'story':leave();state.screen='story';backgroundMusic.pause();musicContext?.suspend().catch(()=>{});focusMain();window.MiniStory.open($('#main'),format=>{showGrades();requestAnimationFrame(()=>{const section=document.getElementById('stories-library');section?.scrollIntoView({block:'start'});section?.querySelector('h2')?.focus({preventScroll:true});});},button.dataset.story);break;
  case 'story-filter':window.MiniStory.filter(button.dataset.filter);break;
  case 'grade':state.grade=button.dataset.grade;showGames();break;
