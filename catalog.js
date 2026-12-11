@@ -82,7 +82,10 @@ function generate(grade,kind){
   return q(prompt,'',shapes.map((v,i)=>choice(cap(v),v,shape(v,colors[i][1]))),s);
  }
  if(kind==='size'){
-  const big=Math.random()>.5;return q(`Which circle is ${big?'bigger':'smaller'}?`,'',[choice('This one','small',shape('circle','#56b9ba',40)),choice('This one','big',shape('circle','#56b9ba',90))],big?'big':'small');
+  const figure=pick(prekShapes);
+  const big=Math.random()>.5;
+  const options=[choice('This one','small',shape(figure,'#56b9ba',40)),choice('This one','big',shape(figure,'#56b9ba',90))];
+  return {...q(`Which ${figure} is ${big?'bigger':'smaller'}?`,'',options,big?'big':'small'),figure};
  }
  if(kind==='count'){
   if(difficulty===0){const n=rnd(1,5);return q('How many buttons can you count?',counters(n),numberOptions(n,1,5),n);}
