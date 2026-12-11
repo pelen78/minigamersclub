@@ -142,6 +142,19 @@ body[data-screen=play] .answer.correct{border-color:#6cc38a;background:#effaf0}
 body[data-screen=play] .answer.wrong{border-color:#f0c27a;background:#fff6e6}
 body[data-screen=play] .answer-label{font:inherit}
 body[data-screen=play] .answer .paint-dot{width:clamp(44px,9vh,84px);height:clamp(44px,9vh,84px)}body[data-screen=play] .mixing .paint-dot{width:clamp(40px,7vh,66px);height:clamp(40px,7vh,66px)}
+.play-panel[data-activity="prek:patterns"] .answers{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  column-gap:clamp(6px,1.6vw,22px)
+}
+.play-panel[data-activity="prek:patterns"] .answer{
+  padding-inline:clamp(4px,1.2vw,14px);
+  border-radius:clamp(14px,3vw,24px);
+  font-size:clamp(15px,4.1vw,24px)
+}
+.play-panel[data-activity="prek:patterns"] .answer .paint-dot{
+  width:clamp(34px,11vw,70px);
+  height:clamp(34px,11vw,70px)
+}
 body[data-screen=play] .play-actions{gap:16px;margin-top:4px}
 body[data-screen=play] .play-actions button{display:inline-flex;align-items:center;gap:10px;min-height:0;padding:clamp(9px,1.5vh,13px) 26px;border-radius:999px;font:600 clamp(15px,1.2vw,19px) var(--display);color:var(--ink)}
 body[data-screen=play] .play-actions .listen{background:linear-gradient(#cdf3ec,#b3ebe1);border:2px solid #fff;box-shadow:0 4px 0 #8fcfc2,0 8px 16px #2b7a6e1f}
