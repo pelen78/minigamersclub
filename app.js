@@ -39,6 +39,10 @@ function glup(message,pose='idle'){const g=$('#glup');$('#glup-message').textCon
 function focusMain(){document.body.dataset.screen=state.screen;requestAnimationFrame(()=>{$('#main').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});});}
 function crumb(){const toLevels=state.screen==='games';return `<nav class="crumb" aria-label="Back"><button data-action="${toLevels?'home':'games'}"><svg class="crumb-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${toLevels?'Back to Levels':'Games'}</button></nav>`;}
 function heading(eyebrow,title,sub){return `<h1 class="scene-title">${title}</h1>`;}
+const levelIcons=[
+'<circle cx="18" cy="44" r="12"/><rect x="35" y="33" width="23" height="23" rx="5"/><path d="M32 6 19 26h26Z"/>',
+'<rect x="4" y="31" width="26" height="26" rx="4"/><rect x="34" y="31" width="26" height="26" rx="4"/><rect x="19" y="3" width="26" height="25" rx="4"/><path stroke-width="2.8" d="M27 21l5-11 5 11m-8-4h6M14 38v12h5c5 0 5-6 0-6h-5 4c5 0 5-6 0-6Zm38 2a6 6 0 1 0 0 8"/>',
+'<path d="M32 16Q19 8 5 12v39q14-4 27 4 13-8 27-4V12q-14-4-27 4v39M13 23l10 2m-10 8 10 2m18-10 10-2m-10 12 10-2"/>'];
 let homeGlup;
 function setupHomeGlup(auto){
  const button=$('.home-mascot');
@@ -46,7 +50,14 @@ function setupHomeGlup(auto){
  clip.volume=.8;
  const motion=animateHomeGlup(button,clip);
  let pending=auto, attempt=0;
+ const jump=auto ? jumpIntoClassroom(button) : null;
+ if(jump){
+  jump.pause();
+  motion.ready.then(()=>{if(button.isConnected)jump.play();});
+  jump.onfinish=()=>{if(pending&&!document.hidden)greet();};
+ }
  function greet(){
+  if(jump && jump.playState!=='finished'){pending=true;return;}
   pending=false;
   motion.wave();
   button.classList.remove('needs-tap');
@@ -63,13 +74,25 @@ function setupHomeGlup(auto){
    }else speak('Hi, friend! Let’s discover something together.');
   });
  }
- if(auto&&!document.hidden)greet();
- return {greet, retry(){if(pending)greet();},stop:motion.stop, mute(){pending=false;button.classList.remove('needs-tap');}};
+ if(auto&&!jump&&!document.hidden)greet();
+ return {greet, retry(){if(pending)greet();},stop(){jump?.cancel();motion.stop();}, mute(){pending=false;button.classList.remove('needs-tap');}};
 }
 document.addEventListener('click',event=>{
  if(!event.target.closest('button,a'))homeGlup?.retry();
 });
-function showGrades(auto=false){
+function selectHomeSection(hash){
+ const nav=$('.home-navigation');
+ const current=Array.from(nav.querySelectorAll('a')).find(link=>link.hash===hash);
+ nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
+ (current || nav.querySelector('a')).setAttribute('aria-current','location');
+}
+$('.home-navigation').addEventListener('click',event=>{
+ const link=event.target.closest('a');
+ if(link)selectHomeSection(link.hash);
+});
+window.addEventListener('hashchange',()=>selectHomeSection(location.hash));
+function showGrades(auto=false,section='#levels-title'){
+ selectHomeSection(section);
  leave();
  state.screen='grades';state.grade=null;state.category=null;state.game=null;
  $('.glup-panel').classList.remove('playing');
@@ -86,8 +109,8 @@ function showGrades(auto=false){
  </section>
  <section class="home-levels" aria-labelledby="levels-title">
   <h2 class="home-section-title" id="levels-title" tabindex="-1">Choose your level</h2>
-  <div class="home-levels-grid">${C.grades.map(grade=>`<button class="home-level ${grade.color}" data-action="grade" data-grade="${grade.id}">
-   ${sprite(grade.art)}<span class="home-level-name">${grade.name}</span><span class="home-card-arrow" aria-hidden="true">›</span>
+  <div class="home-levels-grid">${C.grades.map((grade,index)=>`<button class="home-level ${grade.color}" data-action="grade" data-grade="${grade.id}">
+   <svg class="level-icon" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${levelIcons[index]}</svg><span class="home-level-name">${grade.name}</span><span class="home-card-arrow" aria-hidden="true">›</span>
   </button>`).join('')}</div>
  </section>
  <div class="home-shelves">${window.MiniColoring.card()}${window.MiniStory.card()}</div>`;
@@ -164,9 +187,9 @@ document.addEventListener('click',event=>{const button=event.target.closest('but
  case 'home':showGrades();break;
  case 'coloring-library':event.preventDefault();showColoringLibrary(button.dataset.drawing);break;
  case 'coloring':leave();state.screen='coloring';glup('Pick a color and make it yours!');window.MiniColoring.open($('#main'),button.dataset.drawing);focusMain();break;
- case 'coloring-home':showGrades();requestAnimationFrame(()=>$('.coloring-cover')?.focus());break;
- case 'story':leave();state.screen='story';backgroundMusic.pause();musicContext?.suspend().catch(()=>{});focusMain();window.MiniStory.open($('#main'),format=>{showGrades();requestAnimationFrame(()=>{const section=document.getElementById('stories-library');section?.scrollIntoView({block:'start'});section?.querySelector('h2')?.focus({preventScroll:true});});},button.dataset.story);break;
- case 'story-filter':window.MiniStory.filter(button.dataset.filter);break;
+ case 'coloring-home':showGrades(false,'#coloring-library-title');requestAnimationFrame(()=>$('.coloring-cover')?.focus());break;
+ case 'story':leave();state.screen='story';backgroundMusic.pause();musicContext?.suspend().catch(()=>{});focusMain();window.MiniStory.open($('#main'),format=>{showGrades(false,'#stories-title');requestAnimationFrame(()=>{const section=document.getElementById('stories-library');section?.scrollIntoView({block:'start'});section?.querySelector('h2')?.focus({preventScroll:true});});},button.dataset.story);break;
+ case 'story-filter':selectHomeSection('#stories-title');window.MiniStory.filter(button.dataset.filter);break;
  case 'grade':state.grade=button.dataset.grade;showGames();break;
  case 'games':showGames();break;
  case 'start':play(button.dataset.game);break;
@@ -180,6 +203,6 @@ document.addEventListener('click',event=>{const button=event.target.closest('but
  case 'welcome':glup('Pick your level. Let’s have some fun!','cheer');recording('glup-welcome2','Pick your level.');break;
 }});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();audioContext?.suspend();backgroundMusic.pause();musicContext?.suspend().catch(()=>{});}else{if(state.sound)audioContext?.resume();startMusic();homeGlup?.retry();}});
-soundUI();musicUI();showGrades(true);
+soundUI();musicUI();showGrades(true,location.hash);
 const openingSection=document.getElementById(location.hash.slice(1));
 if(openingSection)requestAnimationFrame(()=>openingSection.scrollIntoView());

@@ -4,7 +4,7 @@ function animateHomeGlup(button, clip) {
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const atlas=new Image();
  atlas.src='assets/playroom-atlas.png';
- let frame, start=performance.now();
+ let frame, start=performance.now()-2300;
  // RMS of glup-welcome.mp3 sampled every 40 ms, quantized to 4 bits.
  const levels=Array.from('8bcb87532100006eb97288c49c99baaaa6599776653110010000bdb9767525aca850110002c9ca87600001accbabdaa9226558dcb686ba876531000000001389763ba6caa3ec7300089acbb1101dfa87432100',x=>parseInt(x,16)/15);
  function drawAtlas(){ctx.drawImage(atlas,0,836,418,418,0,0,418,418);}
@@ -73,7 +73,33 @@ function animateHomeGlup(button, clip) {
  atlas.onload=refresh;
  reduced.addEventListener('change',refresh);
  return {
+  ready:atlas.decode().catch(()=>{}),
   wave(){start=performance.now();},
   stop(){cancelAnimationFrame(frame);reduced.removeEventListener('change',refresh);}
  };
+}
+
+// Anchor the jump at Glup's feet. The last 15% of the atlas cell is transparent.
+function jumpIntoClassroom(button){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
+ const box=button.getBoundingClientRect();
+ const card=document.querySelector('.home-level:last-child').getBoundingClientRect();
+ const feet=box.top+box.height*.85;
+ const sideBySide=card.top<feet;
+ const dx=(sideBySide ? card.left+card.width*.5 : card.right-Math.min(card.width*.41,box.width*.62))-box.left-box.width/2;
+ const dy=sideBySide ? card.top-feet : card.top-feet;
+ const height=sideBySide ? box.height*.22 : Math.min(box.height*.46,box.top*.72);
+ const pose=(offset,x,y,angle,sx,sy)=>({
+  offset,transform:`translate(${x}px,${y}px) rotate(${angle}deg) scale(${sx},${sy})`
+ });
+ const frames=[pose(0,dx,dy,4,.82,.82),pose(.23,dx,dy,4,.82,.82),
+  pose(.35,dx,dy,-7,.94,.65)];
+ // Uniform horizontal motion and a parabolic arc, then a soft landing.
+ for(let i=0;i<=32;i++){
+  const t=i/32, scale=.83+.17*t;
+  frames.push(pose(.41+.43*t,dx*(1-t),dy*(1-t)+4*(height+dy*.46)*t*(t-1),
+   -11+15*t,scale,scale+.11*(1-t)));
+ }
+ frames.push(pose(.89,0,0,1,1.11,.83),pose(.955,0,0,-1,.98,1.035),pose(1,0,0,0,1,1));
+ return button.animate(frames,{duration:1240});
 }
