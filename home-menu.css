@@ -235,6 +235,14 @@ body[data-screen=play] [data-activity="prek:count"] .answer{
 [data-activity="kinder:memory"] .memory-card{min-width:0;padding:0}
 [data-activity="kinder:memory"] .memory-art{max-width:96%}
 
+body[data-screen=play] [data-activity="kinder:count"] .answer{
+  font-size:clamp(29px,4.8svh,40px);
+  padding-block:clamp(8px,1.2svh,13px)
+}
+.play-panel[data-activity="kinder:animals"] .animal-art{
+  width:min(24vw,clamp(78px,12svh,126px))
+}
+
 /* Keep the missing color in the same place while the child tries an answer. */
 .play-panel[data-activity="kinder:patterns"] .pattern{
   width:100%;
@@ -255,8 +263,14 @@ body[data-screen=play] [data-activity="prek:count"] .answer{
   background:var(--mint)
 }
 [data-activity="kinder:animals"] .wild-art{
-  background-image:url("assets/animal-homes.png");
-  background-size:200% 200%;
+  background-image:url("assets/animal-homes.png?v=2");
+  background-size:300% 200%;
+  clip-path:inset(0 3%)
+}
+
+/* The bat's wings extend slightly past its cell in the lower-left corner. */
+[data-activity="kinder:animals"] [aria-label="Bat"] .wild-art{
+  background-size:285% 190%;
   clip-path:none
 }
 

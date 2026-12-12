@@ -24,33 +24,40 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const animalNames=['Dog','Cat','Cow','Duck','Dolphin','Bird','Bee','Fish','Butterfly'];
 const animalSounds={Dog:'woof',Cat:'meow',Cow:'moo',Duck:'quack',Rooster:'cock-a-doodle-doo',Pig:'oink'};
-const wildAnimals=['Beaver','Camel','Polar Bear','Bat'];
+const wildAnimals=['Beaver','Camel','Bear','Bat','Horse','Penguin'];
 const animalHomes=[
  ['Which animal lives in the ocean?','Dolphin',['Dog','Camel','Cow']],
  ['Which animal builds a nest for its eggs?','Bird',['Bat','Cat','Cow']],
  ['Which animal lives in a hive?','Bee',['Duck','Beaver','Fish']],
  ['Which animal builds a lodge with sticks in a pond?','Beaver',['Bat','Cow','Bee']],
- ['Which animal has a hump and lives in the desert?','Camel',['Polar Bear','Cat','Dolphin']],
- ['Which animal hunts on the sea ice in the Arctic?','Polar Bear',['Camel','Beaver','Dog']],
+ ['Which animal has a hump and lives in the desert?','Camel',['Bear','Cat','Dolphin']],
+ ['Which animal spends the winter in a den in the forest?','Bear',['Camel','Horse','Dolphin']],
+ ['Which animal has a mane and can sleep in a stable?','Horse',['Beaver','Bear','Penguin']],
+ ['Which animal waddles on the ice in Antarctica?','Penguin',['Bat','Camel','Horse']],
  ['Which animal sleeps upside down in a cave?','Bat',['Bird','Cow','Beaver']]
 ];
 const animalSheets=[
  {names:animalNames,columns:3,art:''},
  {names:['Rooster','Pig'],columns:2,art:' farm-art'},
- {names:wildAnimals,columns:2,art:' wild-art'}
+ {names:wildAnimals,columns:3,art:' wild-art'}
 ];
 function animalChoice(name){
  const sheet=animalSheets.find(s=>s.names.includes(name));
  if(!sheet)return choice(name);
  const {names,columns,art}=sheet,i=names.indexOf(name);
- const step=100/(columns-1),x=i%columns*step,y=Math.floor(i/columns)*step;
+ const rows=Math.ceil(names.length/columns);
+ const x=i%columns*100/(columns-1),y=rows===1?0:Math.floor(i/columns)*100/(rows-1);
  return choice(name,name,`<span class="sprite animal-art${art}" style="--x:${x}%;--y:${y}%" aria-hidden="true"></span>`);
 }
 function animalQuestion([prompt,answer,wrong]){
  return q(prompt,'',[answer,...wrong].map(animalChoice),answer);
 }
-function animalHomesDeck(rounds){
- return shuffle(animalHomes).slice(0,rounds).map(animalQuestion);
+function animalHomesDeck(rounds,previous=[]){
+ // Include the animals missed last time, then randomize the order of this game.
+ const pool=shuffle(animalHomes);
+ const unseen=pool.filter(([,name])=>!previous.includes(name));
+ const seen=pool.filter(([,name])=>previous.includes(name));
+ return shuffle([...unseen,...seen].slice(0,rounds)).map(animalQuestion);
 }
 function animalSoundRound(name){
  return q(`Who says ${animalSounds[name]}?`,'<span class="sound-cue" aria-hidden="true">♪</span>',Object.keys(animalSounds).map(animalChoice),name);
