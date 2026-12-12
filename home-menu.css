@@ -186,7 +186,7 @@ body[data-screen=games] .crumb-arrow{width:24px;height:24px;stroke:var(--ink);st
   flex:0 1 clamp(48px,9svh,82px);min-width:0;height:auto;aspect-ratio:1;
   border-width:clamp(3px,.55svh,5px);position:relative
 }
-[data-activity="prek:count"] .counter::after{
+:is([data-activity="prek:count"],[data-activity="kinder:count"]) .counter::after{
   content:"";position:absolute;inset:0;
   background:radial-gradient(circle at 34% 50%,#a37835 11%,transparent 12%),
              radial-gradient(circle at 66% 50%,#a37835 11%,transparent 12%)
@@ -208,6 +208,56 @@ body[data-screen=play] [data-activity="prek:count"] .answer{
   body[data-screen=play] [data-activity="prek:count"] .secondary{
     font-size:13px;padding:6px 2px;gap:3px;min-height:44px;min-width:0
   }
+}
+
+/* Kindergarten: two equally wide groups, with up to three buttons per row. */
+[data-activity="kinder:count"] .groups{
+  --button-size:clamp(56px,9svh,82px);
+  --button-gap:clamp(4px,1vw,12px);
+  width:100%;
+  flex-wrap:nowrap;
+  gap:clamp(5px,1.8vw,22px);
+  font-size:clamp(24px,4vw,44px)
+}
+[data-activity="kinder:count"] .groups .counters{
+  flex:1 1 0;
+  min-width:0;
+  max-width:calc(3 * var(--button-size) + 2 * var(--button-gap));
+  gap:var(--button-gap)
+}
+[data-activity="kinder:count"] .counter{
+  flex:0 0 calc((100% - 2 * var(--button-gap)) / 3);
+  height:auto;
+  aspect-ratio:1;
+  border-width:clamp(3px,.55svh,5px);
+  position:relative
+}
+[data-activity="kinder:memory"] .memory-card{min-width:0;padding:0}
+[data-activity="kinder:memory"] .memory-art{max-width:96%}
+
+/* Keep the missing color in the same place while the child tries an answer. */
+.play-panel[data-activity="kinder:patterns"] .pattern{
+  width:100%;
+  gap:clamp(5px,1.5vw,14px);
+  flex-wrap:nowrap;
+  container-type:inline-size
+}
+[data-activity="kinder:patterns"] .pattern :is(.paint-dot,.pattern-slot){
+  width:min(13cqi,clamp(42px,7svh,64px));
+  height:auto;
+  aspect-ratio:1
+}
+[data-activity="kinder:patterns"] .pattern-slot{
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  color:var(--ink);
+  background:var(--mint)
+}
+[data-activity="kinder:animals"] .wild-art{
+  background-image:url("assets/animal-homes.png");
+  background-size:200% 200%;
+  clip-path:none
 }
 
 /* Big & Small: keep the 4:9 ratio even when the rectangle needs to fit a narrow card. */

@@ -161,7 +161,11 @@ function play(id){leave();state.screen='play';state.game=C.games[state.grade].fi
  $('#main').innerHTML=crumb()+`<section class="play-panel" data-activity="${state.grade}:${id}" aria-label="${state.game.name}"><div class="play-header"><h1>${state.game.name}</h1><span id="round-label" class="round-label"></span></div><div class="progress" id="progress" aria-label="Activity progress"></div><div class="question-row"><div class="question" id="question"></div></div><div class="question-visual" id="question-visual"></div><div id="answers"></div><p id="feedback" class="feedback" role="status"></p><div id="play-actions" class="play-actions"><button class="secondary listen" data-action="listen">${speaker} Listen again</button><button class="secondary back-games" data-action="games" data-category="${state.category||'all'}"><svg class="back-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>Back to games</button></div></section>`;
  if(id==='memory')startMemory();
  else{
-  state.deck=state.grade==='prek'&&id==='animals'?C.animalSoundDeck():[];
+  state.deck=[];
+  if(id==='animals'){
+   if(state.grade==='prek')state.deck=C.animalSoundDeck();
+   if(state.grade==='kinder')state.deck=C.animalHomesDeck(total);
+  }
   nextQuestion();
  }
  focusMain();}
@@ -190,7 +194,7 @@ function prekPromptClip(kind,{answer,figure}){
 function kinderPromptClip(kind,q){
  switch(kind){
   case 'shapes':
-  case 'animals':return 'kinder/'+q.answer.toLowerCase();
+  case 'animals':return 'kinder/'+q.answer.toLowerCase().replaceAll(' ','-');
   case 'letters':return 'kinder/letter-'+q.answer;
   case 'numbers':return 'kinder/'+q.numberCue;
   case 'count':return 'kinder/altogether';
@@ -211,6 +215,8 @@ function sayPrompt(){
 }
 function nextQuestion(){state.locked=false;state.question=state.deck[state.round]??freshQuestion(state.grade,state.game.kind);const q=state.question;progress(state.round);$('#question').textContent=q.prompt;$('#question').classList.toggle('long',q.prompt.length>30);$('#question-visual').innerHTML=q.visual;$('#answers').className=`answers ${q.options.length===2?'two':''}`;$('#answers').innerHTML=q.options.map((o,i)=>`<button class="answer" data-action="answer" data-option="${i}" aria-label="${escapeHtml(o.label)}">${o.visual||''}<span class="answer-label">${escapeHtml(o.label)}</span></button>`).join('');$('#feedback').textContent='';sayPrompt();}
 function answer(index,button){if(state.locked)return;const option=state.question.options[index];if(!option)return;
+ const slot=state.grade==='kinder'&&state.game.kind==='patterns' && $('#question-visual .pattern-slot');
+ if(slot)slot.innerHTML=option.visual;
  if(option.key===state.question.answer){
   state.locked=true;
   $('#answers').querySelectorAll('button').forEach(b=>b.disabled=true);
@@ -221,7 +227,7 @@ function answer(index,button){if(state.locked)return;const option=state.question
   chime();state.round++;progress(state.round);
   later(()=>{if(state.round===total)win();else{glup('Ready for the next one?');nextQuestion();}},1250);
  }
- else{state.locked=true;button.classList.add('wrong');$('#feedback').textContent='Let’s try another one. You can do it!';glup('Take another look. You can do it!','think');if(hasGlupFeedback())recording(encodeURI('prek feedback/try another one'),'Try another one. You can do it!');else speak('Try another one.');later(()=>{button.classList.remove('wrong');state.locked=false;},700);}}
+ else{state.locked=true;button.classList.add('wrong');$('#feedback').textContent='Let’s try another one. You can do it!';glup('Take another look. You can do it!','think');if(hasGlupFeedback())recording(encodeURI('prek feedback/try another one'),'Try another one. You can do it!');else speak('Try another one.');later(()=>{if(slot)slot.textContent='?';button.classList.remove('wrong');state.locked=false;},slot?1100:700);}}
 function startMemory(){
  state.pairs=C.generate(state.grade,'memory').pairs;
  state.question={prompt:'Turn over two cards. Can you find the matching pictures?'};

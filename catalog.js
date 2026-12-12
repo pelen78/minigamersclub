@@ -11,7 +11,7 @@ const grades=[{id:'prek',name:'Pre-K',tag:'Little discoveries',desc:'Match, noti
  {id:'grade1',name:'1st Grade',tag:'Ready for a challenge',desc:'Solve, spell and discover more.',words:['Learn','Solve','Grow'],motto:'Learn, solve, and grow!',note:['Bright minds.','Bright futures!'],art:3,color:'lilac'}];
 const entries={
  prek:[['colors','Color Match','Find a color','colors'],['shapes','Shape Finder','Find shapes and colors','shapes'],['count','Count It!','Count from 1 to 5','numbers'],['letters','Letter Twins','Match capital letters','letters'],['feelings','How Do I Feel?','Match faces to feelings','feelings'],['animals','Animal Sounds','Who says woof?','animals'],['size','Big & Small','Compare two shapes','shapes'],['memory','First Pairs','Find 3 matching pairs','shapes'],['patterns','What Comes Next?','Try a simple pattern','shapes']],
- kinder:[['shapes','Shape Detective','Count the sides','shapes'],['numbers','Number Neighbors','Numbers up to 20','numbers'],['letters','Letter Partners','Match big and small letters','letters'],['feelings','Feeling Stories','Listen to a little story','feelings'],['animals','Animal Homes','Discover where animals live','animals'],['count','Count & Add','Put two groups together','numbers'],['memory','Memory Match','Find 3 matching pairs','shapes'],['patterns','Pattern Builder','Look for a repeating pattern','shapes']],
+ kinder:[['shapes','Shape Detective','Count the sides','shapes'],['numbers','Number Neighbors','Numbers up to 20','numbers'],['letters','Letter Partners','Match big and small letters','letters'],['feelings','Feeling Stories','Listen to a little story','feelings'],['animals','Animal Homes','Discover where animals live','animals'],['count','Count & Add','Put two groups together','numbers'],['memory','Memory Match','Find 4 matching pairs','shapes'],['patterns','Pattern Builder','Look for a repeating pattern','shapes']],
  grade1:[['math','Math Blast','Add within 20','numbers'],['subtract','Take Away','Subtract within 20','numbers'],['letters','Spell It!','Complete a familiar word','letters'],['feelings','Kind Choices','Think about helping others','feelings'],['animals','Animal Detective','Listen for the clues','animals'],['count','Groups of Ten','Count tens and ones','numbers'],['memory','Memory Challenge','Find 4 matching pairs','shapes'],['patterns','Pattern Puzzles','Discover the missing piece','shapes'],['mix','Color Lab','Explore color combinations','colors']]
 };
 const games=Object.fromEntries(Object.entries(entries).map(([grade,items])=>[grade,items.map(([kind,name,desc,category])=>({id:kind,kind,name,desc,category,art:categories.find(c=>c.id===category).art}))]));
@@ -24,12 +24,33 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const animalNames=['Dog','Cat','Cow','Duck','Dolphin','Bird','Bee','Fish','Butterfly'];
 const animalSounds={Dog:'woof',Cat:'meow',Cow:'moo',Duck:'quack',Rooster:'cock-a-doodle-doo',Pig:'oink'};
+const wildAnimals=['Beaver','Camel','Polar Bear','Bat'];
+const animalHomes=[
+ ['Which animal lives in the ocean?','Dolphin',['Dog','Camel','Cow']],
+ ['Which animal builds a nest for its eggs?','Bird',['Bat','Cat','Cow']],
+ ['Which animal lives in a hive?','Bee',['Duck','Beaver','Fish']],
+ ['Which animal builds a lodge with sticks in a pond?','Beaver',['Bat','Cow','Bee']],
+ ['Which animal has a hump and lives in the desert?','Camel',['Polar Bear','Cat','Dolphin']],
+ ['Which animal hunts on the sea ice in the Arctic?','Polar Bear',['Camel','Beaver','Dog']],
+ ['Which animal sleeps upside down in a cave?','Bat',['Bird','Cow','Beaver']]
+];
+const animalSheets=[
+ {names:animalNames,columns:3,art:''},
+ {names:['Rooster','Pig'],columns:2,art:' farm-art'},
+ {names:wildAnimals,columns:2,art:' wild-art'}
+];
 function animalChoice(name){
- const farm=name==='Rooster'||name==='Pig';
- const i=farm?(name==='Pig'?1:0):animalNames.indexOf(name);
- if(i<0)return choice(name);
- const x=farm?i*100:i%3*50,y=farm?0:Math.floor(i/3)*50;
- return choice(name,name,`<span class="sprite animal-art${farm?' farm-art':''}" style="--x:${x}%;--y:${y}%" aria-hidden="true"></span>`);
+ const sheet=animalSheets.find(s=>s.names.includes(name));
+ if(!sheet)return choice(name);
+ const {names,columns,art}=sheet,i=names.indexOf(name);
+ const step=100/(columns-1),x=i%columns*step,y=Math.floor(i/columns)*step;
+ return choice(name,name,`<span class="sprite animal-art${art}" style="--x:${x}%;--y:${y}%" aria-hidden="true"></span>`);
+}
+function animalQuestion([prompt,answer,wrong]){
+ return q(prompt,'',[answer,...wrong].map(animalChoice),answer);
+}
+function animalHomesDeck(rounds){
+ return shuffle(animalHomes).slice(0,rounds).map(animalQuestion);
 }
 function animalSoundRound(name){
  return q(`Who says ${animalSounds[name]}?`,'<span class="sound-cue" aria-hidden="true">♪</span>',Object.keys(animalSounds).map(animalChoice),name);
@@ -126,7 +147,7 @@ function generate(grade,kind){
   const items=shuffle(colors).slice(0,3),pattern=difficulty===0?[0,1,0,1]:difficulty===1?pick([[0,0,1,0,0],[0,1,2,0,1]]):pick([[0,1,1,0,1],[0,0,1,1,0]]);
   const next=difficulty===0?0:difficulty===1?(pattern[1]===0?1:2):(pattern[1]===1?1:0);
   const swatches=pattern.map(i=>blob(items[i][1],42)).join('');
-  const question=q('Which color comes next?',`<div class="pattern">${swatches}<span>?</span></div>`,items.map(v=>choice(v[0],v[0],blob(v[1],50))),items[next][0]);
+  const question=q('Which color comes next?',`<div class="pattern">${swatches}<span class="pattern-slot">?</span></div>`,items.map(v=>choice(v[0],v[0],blob(v[1],50))),items[next][0]);
   if(difficulty===0)question.completedVisual=`<div class="pattern">${swatches}${blob(items[next][1],42)}</div>`;
   return question;
  }
@@ -143,12 +164,12 @@ function generate(grade,kind){
  }
  if(kind==='animals'){
   if(difficulty===0)return animalSoundRound(pick(Object.keys(animalSounds)));
-  const facts=difficulty===1?[['Which animal lives in the ocean?','Dolphin',['Dog','Cat','Cow']],['Which animal builds a nest for its eggs?','Bird',['Dog','Cat','Cow']],['Which animal lives in a hive?','Bee',['Duck','Cat','Fish']]]:[['I have feathers, wings and a beak. What am I?','Bird',['Cat','Fish','Dolphin']],['I have fins and breathe through gills. What am I?','Fish',['Dog','Bird','Butterfly']],['I have six legs and colorful wings. What am I?','Butterfly',['Cat','Fish','Duck']]];
-  const [prompt,answer,wrong]=pick(facts);return q(prompt,'',[answer,...wrong].map(v=>animalChoice(v)),answer);
+  const facts=difficulty===1?animalHomes:[['I have feathers, wings and a beak. What am I?','Bird',['Cat','Fish','Dolphin']],['I have fins and breathe through gills. What am I?','Fish',['Dog','Bird','Butterfly']],['I have six legs and colorful wings. What am I?','Butterfly',['Cat','Fish','Duck']]];
+  return animalQuestion(pick(facts));
  }
- if(kind==='memory')return {memory:true,pairs:grade==='grade1'?4:3};
+ if(kind==='memory')return {memory:true,pairs:grade==='prek'?3:4};
  throw new Error(`Unknown game ${kind}`);
 }
-const api={categories,grades,games,colors,generate,animalSoundDeck,shuffle,shape,blob};
+const api={categories,grades,games,colors,generate,animalSoundDeck,animalHomesDeck,shuffle,shape,blob};
 if(typeof module!=='undefined')module.exports=api;else root.MiniCatalog=api;
 })(typeof window!=='undefined'?window:this);
