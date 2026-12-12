@@ -207,3 +207,8 @@ body[data-screen=play] [data-activity="prek:count"] .answer{
 [data-activity="prek:size"] .answer-label{display:none}
 [data-activity="prek:size"] .shape{--big-size:min(135px,96cqi,21svh)}
 [data-activity="prek:size"] .shape.rectangle{--big-size:min(135px,80cqi,21svh)}
+
+/* Shape Finder: leave room for the widest rectangle in each card. */
+[data-activity="prek:shapes"] .answer{container-type:inline-size;padding-inline:6px}
+[data-activity="prek:shapes"] .answer-label{display:none}
+[data-activity="prek:shapes"] .shape{--shape-size:min(80cqi,clamp(76px,14svh,108px)) !important}
