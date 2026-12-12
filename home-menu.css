@@ -162,6 +162,7 @@ body[data-screen=play] .play-actions .listen{background:linear-gradient(#cdf3ec,
 body[data-screen=play] .play-actions .listen svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-width:1.5}
 body[data-screen=play] .play-actions .back-games{background:#fff;border:2px solid #e6ebe2;box-shadow:0 4px 0 #d9e2d5,0 8px 16px #44584412}
 .back-arrow{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){.play-panel[data-activity="prek:memory"] .play-header{justify-content:flex-start}}
 @media(max-width:760px){body[data-screen=play] .crumb{display:none}body[data-screen=play] .play-panel{border-radius:26px;padding:16px 14px}body[data-screen=play] .play-actions button{padding:9px 16px;font-size:15px}}
 /* Level page details closer to the mockup */
 body[data-screen=games] .heading-accent{width:clamp(34px,3vw,50px)}

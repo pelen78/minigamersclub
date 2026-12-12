@@ -157,7 +157,7 @@ function showColoringLibrary(drawing){
 function showGames(){leave();state.screen='games';state.category='all';$('.glup-panel').classList.remove('playing');const list=C.games[state.grade];const level=C.grades.find(g=>g.id===state.grade),name=level.name;glup('Pick a game. I’ll be right here with you!');
  $('#main').innerHTML=crumb()+`<section class="home-panel games-panel"><header class="panel-heading"><svg class="heading-accent" viewBox="0 0 36 34" aria-hidden="true"><path d="M5 29q3-8 12-11" stroke="#f3b63f"/><path d="M21 21q2-9 9-15" stroke="#4aa3dc"/></svg><div class="panel-title"><h1 class="scene-title">${name}</h1><p class="panel-motto">${level.motto}</p></div><p class="panel-note">${level.note[0]}<br>${level.note[1]} <svg class="doodle-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7.2 2 4.3 4.3 2 7.1 2c2 0 3.8 1.1 4.9 2.8C13.1 3.1 14.9 2 16.9 2 19.7 2 22 4.3 22 7.2 22 11 19 15 12 20z"/></svg></p></header><div class="tiles game-tiles">${list.map(g=>{const cat=C.categories.find(c=>c.id===g.category);return `<button class="tile game-tile ${cat.color}" data-action="start" data-game="${g.id}">${state.completed[state.grade+':'+g.id]?'<span class="check-mark" aria-label="Played">✓</span>':''}${gameSprite(g)}<span class="tile-title"><span class="tile-name">${g.name}</span></span></button>`;}).join('')}</div></section><p class="home-tagline"><span class="tagline-swoosh" aria-hidden="true"></span><svg class="doodle-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 20C5 15 2 11 2 7.2 2 4.3 4.3 2 7.1 2c2 0 3.8 1.1 4.9 2.8C13.1 3.1 14.9 2 16.9 2 19.7 2 22 4.3 22 7.2 22 11 19 15 12 20z"/></svg><span>Small steps. Brighter tomorrows.</span><span class="tagline-swoosh" aria-hidden="true"></span></p>`;
  recording('glup-selectgame','Pick a game.');focusMain();}
-function play(id){leave();state.screen='play';state.game=C.games[state.grade].find(g=>g.id===id);state.round=0;state.matched=[];state.flipped=[];$('.glup-panel').classList.add('playing');glup('Let’s give it a try!');
+function play(id){leave();state.screen='play';state.game=C.games[state.grade].find(g=>g.id===id);state.round=0;$('.glup-panel').classList.add('playing');glup('Let’s give it a try!');
  $('#main').innerHTML=crumb()+`<section class="play-panel" data-activity="${state.grade}:${id}" aria-label="${state.game.name}"><div class="play-header"><h1>${state.game.name}</h1><span id="round-label" class="round-label"></span></div><div class="progress" id="progress" aria-label="Activity progress"></div><div class="question-row"><div class="question" id="question"></div></div><div class="question-visual" id="question-visual"></div><div id="answers"></div><p id="feedback" class="feedback" role="status"></p><div id="play-actions" class="play-actions"><button class="secondary listen" data-action="listen">${speaker} Listen again</button><button class="secondary back-games" data-action="games" data-category="${state.category||'all'}"><svg class="back-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>Back to games</button></div></section>`;
  if(id==='memory')startMemory();else nextQuestion();focusMain();}
 function progress(n,max=total){$('#round-label').textContent=`${Math.min(n+1,max)} of ${max}`;$('#progress').innerHTML=Array.from({length:max},(_,i)=>`<span class="${i<n?'done':i===n?'current':''}"></span>`).join('');$('#progress').setAttribute('aria-label',`${n} of ${max} completed`);}
@@ -205,10 +205,56 @@ function answer(index,button){if(state.locked)return;const option=state.question
   later(()=>{if(state.round===total)win();else{glup('Ready for the next one?');nextQuestion();}},1250);
  }
  else{state.locked=true;button.classList.add('wrong');$('#feedback').textContent='Let’s try another one. You can do it!';glup('Take another look. You can do it!','think');if(state.grade==='prek')recording(encodeURI('prek feedback/try another one'),'Try another one. You can do it!');else speak('Try another one.');later(()=>{button.classList.remove('wrong');state.locked=false;},700);}}
-function startMemory(){const pairs=C.generate(state.grade,'memory').pairs;state.question={prompt:'Turn over two cards. Can you find the matching pictures?'};state.deck=C.shuffle(Array.from({length:pairs},(_,i)=>[i,i]).flat());state.pairs=pairs;progress(0,pairs);$('#question').textContent=state.question.prompt;$('#question-visual').innerHTML='';$('#answers').className='memory-grid';renderMemory();sayPrompt();}
+function startMemory(){
+ state.pairs=C.generate(state.grade,'memory').pairs;
+ state.question={prompt:'Turn over two cards. Can you find the matching pictures?'};
+ $('#question').textContent=state.question.prompt;
+ $('#question-visual').innerHTML='';
+ $('#answers').className='memory-grid';
+ if(state.grade==='prek')state.memoryArt=C.shuffle(C.categories.map(c=>c.art));
+ dealMemory();
+}
+function dealMemory(){
+ state.matched=[];
+ state.flipped=[];
+ state.locked=false;
+ $('#feedback').textContent='';
+ let pictures;
+ if(state.grade==='prek'){
+  // Stepping two places apart gives six distinct boards with no pictures shared by consecutive rounds.
+  const art=state.memoryArt;
+  pictures=[art[state.round%art.length],art[(state.round+2)%art.length]];
+  progress(state.round);
+ }else{
+  pictures=Array.from({length:state.pairs},(_,i)=>i);
+  progress(0,state.pairs);
+ }
+ state.deck=C.shuffle(pictures.flatMap(art=>[art,art]));
+ renderMemory();
+ sayPrompt();
+}
 function renderMemory(){const focusIndex=document.activeElement?.dataset?.card;$('#answers').innerHTML=state.deck.map((art,i)=>{const matched=state.matched.includes(art),open=state.flipped.includes(i)||matched;return `<button class="memory-card ${open?'open':''} ${matched?'matched':''}" data-action="flip" data-card="${i}" ${matched?'disabled':''} aria-label="${open?C.categories[art].name+(matched?', matched':''):'Turn over card '+(i+1)}">${open?sprite(art,'memory-art'):'★'}</button>`;}).join('');if(focusIndex!==undefined)$('#answers').querySelector(`[data-card="${focusIndex}"]:not(:disabled)`)?.focus({preventScroll:true});}
 function flip(index){if(state.locked||state.flipped.includes(index)||state.matched.includes(state.deck[index]))return;state.flipped.push(index);renderMemory();if(state.flipped.length<2)return;state.locked=true;const [a,b]=state.flipped;
- if(state.deck[a]===state.deck[b]){state.matched.push(state.deck[a]);$('#feedback').textContent='A matching pair!';glup('Two of a kind!','cheer');chime();progress(state.matched.length,state.pairs);later(()=>{state.flipped=[];state.locked=false;if(state.matched.length===state.pairs)win();else renderMemory();},900);}
+ if(state.deck[a]===state.deck[b]){
+  state.matched.push(state.deck[a]);
+  $('#feedback').textContent='A matching pair!';
+  glup('Two of a kind!','cheer');
+  chime();
+  const boardComplete=state.matched.length===state.pairs;
+  const firstPairs=state.grade==='prek';
+  if(!firstPairs)progress(state.matched.length,state.pairs);
+  else if(boardComplete)progress(++state.round);
+  later(()=>{
+   if(!boardComplete){
+    state.flipped=[];
+    state.locked=false;
+    renderMemory();
+   }else if(firstPairs&&state.round<total){
+    glup('Ready for the next one?');
+    dealMemory();
+   }else win();
+  },900);
+ }
  else{const feedback='Remember those pictures. Try another pair.';$('#feedback').textContent=feedback;glup('Let’s remember where those pictures are.','think');if(state.grade==='prek')recording(encodeURI('prek feedback/try another pair'),feedback);later(()=>{state.flipped=[];state.locked=false;renderMemory();},1250);}}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<22;i++){const e=document.createElement('span');e.className='confetti';e.style.cssText=`--left:${Math.random()*100}%;--delay:${Math.random()*.4}s;--confetti:${C.colors[i%6][1]}`;$('#celebration').append(e);setTimeout(()=>e.remove(),2200);}}
 function win(){stopAudio();state.screen='win';state.locked=true;state.completed[state.grade+':'+state.game.id]=true;try{localStorage.setItem('mini-playroom-completed',JSON.stringify(state.completed));}catch{}glup('Look what you discovered! I’m proud of you.','cheer');$('#main').innerHTML=crumb()+`<section class="play-panel"><div class="win-star" aria-hidden="true">★</div><h1>You did it!</h1><p class="win-copy">${state.game.name} complete.</p><p class="subtitle">A little practice makes a big difference.</p><div class="play-actions"><button class="primary" data-action="start" data-game="${state.game.id}">Play again</button><button class="secondary" data-action="games" data-category="${state.category||'all'}">More games →</button></div></section>`;confetti();const feedback='You did it! Great exploring!';if(state.grade==='prek')recording(encodeURI('prek feedback/you did it'),feedback);else speak(feedback);focusMain();}
