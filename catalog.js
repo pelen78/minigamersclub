@@ -24,7 +24,7 @@ function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const animalNames=['Dog','Cat','Cow','Duck','Dolphin','Bird','Bee','Fish','Butterfly'];
 function animalChoice(name){const i=animalNames.indexOf(name);return choice(name,name,i<0?'':`<span class="sprite animal-art" style="--x:${i%3*50}%;--y:${Math.floor(i/3)*50}%" aria-hidden="true"></span>`);}
-const shape=(s,color='#55b7bd',size=64)=>`<span class="shape ${s}" style="--shape-color:${color};--shape-size:${size}px" aria-hidden="true"></span>`;
+const shape=(s,color='#55b7bd',size='64px')=>`<span class="shape ${s}" style="--shape-color:${color};--shape-size:${size}" aria-hidden="true"></span>`;
 const blob=(color,size=66)=>`<span class="paint-dot${color==='#fffdf8'?' paint-white':''}" style="--paint:${color};--dot-size:${size}px" aria-hidden="true"></span>`;
 const face=(feeling)=>`<span class="face ${feeling}" aria-hidden="true"><i></i><i></i><b></b></span>`;
 const feelingStories={
@@ -84,7 +84,7 @@ function generate(grade,kind){
  if(kind==='size'){
   const figure=pick(prekShapes);
   const big=Math.random()>.5;
-  const options=[choice('This one','small',shape(figure,'#56b9ba',40)),choice('This one','big',shape(figure,'#56b9ba',90))];
+  const options=[choice(`Small ${figure}`,'small',shape(figure,'#56b9ba','calc(var(--big-size) * 4 / 9)')),choice(`Big ${figure}`,'big',shape(figure,'#56b9ba','var(--big-size)'))];
   return {...q(`Which ${figure} is ${big?'bigger':'smaller'}?`,'',options,big?'big':'small'),figure};
  }
  if(kind==='count'){

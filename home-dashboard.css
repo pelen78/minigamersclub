@@ -1,8 +1,14 @@
 .home-navigation{display:none}
 
 html:has(body[data-screen=grades]){background:#f1f2ef}
-body[data-screen=grades]{
+body:is([data-screen=grades],[data-screen=games],[data-screen=play],[data-screen=win]){
   --display:'Fredoka','Nunito',sans-serif;
+}
+body:is([data-screen=games],[data-screen=play],[data-screen=win]){
+  --body:var(--display);
+  font-family:var(--display)
+}
+body[data-screen=grades]{
   width:min(calc(100% - 24px),1540px);min-height:0;margin:clamp(7px,1.3svh,16px) auto;
   padding:0 clamp(14px,2.1vw,32px) clamp(8px,1.45svh,18px);
   border:1px solid #eae4da;border-radius:32px;background:#fcf6eb;

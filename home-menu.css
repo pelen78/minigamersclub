@@ -34,7 +34,7 @@ body:is([data-screen=grades],[data-screen=games]) .scene-title:before{content:no
 .heading-book .book-page{fill:#fff8e6;stroke:#ebc47c;stroke-width:1.5;stroke-linejoin:round}
 .heading-book .book-spine{stroke:#e29a2d;stroke-width:2;stroke-linecap:round}
 .panel-sub{margin:4px 0 0;color:#6e929b;font:600 clamp(13px,1vw,16px) var(--body);font-style:italic}
-.panel-note{margin:0 4px 0 auto;padding-left:12px;text-align:right;color:#6d9aa2;font:600 clamp(17px,1.45vw,24px)/1 'Caveat',cursive;transform:rotate(-4deg);white-space:nowrap}
+.panel-note{margin:0 4px 0 auto;padding-left:12px;text-align:right;color:#6d9aa2;font:600 clamp(17px,1.45vw,24px)/1 var(--display);transform:rotate(-4deg);white-space:nowrap}
 .doodle-heart{display:inline-block;width:.8em;height:.8em;vertical-align:-.05em;fill:#8fd6c9}
 .home-stories .doodle-heart{fill:#f6b47a}
 
@@ -100,7 +100,7 @@ body:is([data-screen=grades],[data-screen=games],[data-screen=play]) .top-action
 /* Level pages: same panel as the home screen */
 body[data-screen=games] main{padding-top:0}
 .panel-title{display:flex;flex-direction:column;align-items:flex-start;min-width:0}body[data-screen=games] .panel-title .scene-title{align-self:flex-start;text-align:left;font-size:clamp(28px,3vw,46px);line-height:1}
-.panel-motto{margin:3px 0 0;color:#5f8c95;font:600 clamp(18px,1.5vw,25px)/1 'Caveat',cursive}
+.panel-motto{margin:3px 0 0;color:#5f8c95;font:600 clamp(18px,1.5vw,25px)/1 var(--display)}
 body[data-screen=games] .game-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.8vh,18px);margin:0}
 body[data-screen=games] .game-tile{border:3px solid #fffffff0;border-radius:24px;box-shadow:inset 0 2px 5px #fff8,0 4px 0 #8f9f8a2b,0 12px 22px #44584419}
 body[data-screen=games] .game-tile .tile-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;text-align:left;min-height:0;padding:clamp(6px,1.1vh,11px) 12px clamp(7px,1.2vh,12px) 16px;background:#fffdf8;border-top:0;box-shadow:none;font-size:clamp(17px,1.45vw,24px);letter-spacing:-.4px}
@@ -125,11 +125,9 @@ body[data-screen=play] .progress{gap:clamp(6px,.8vw,12px)}
 body[data-screen=play] .progress span{height:clamp(9px,1.4vh,13px);border-radius:99px;background:#e2ebe3;box-shadow:inset 0 1px 2px #5d7d6a14}
 body[data-screen=play] .progress span.done{background:linear-gradient(#82d58e,#5dbd72)}
 body[data-screen=play] .progress span.current{background:linear-gradient(#a8e3b1,#86d193)}
-.question-row{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6vw,26px)}
+.question-row{display:flex;align-items:center;justify-content:center}
 body[data-screen=play] .question{margin-left:0;margin-right:0;font:700 clamp(22px,min(2.5vw,4.8vh),40px)/1.2 var(--display);letter-spacing:-.6px;color:var(--ink)}
 .question-row .question{flex:0 1 auto;max-width:700px}body[data-screen=play] .play-panel .question-row .question{margin-left:0;margin-right:0}body[data-screen=play] .question.long{font-size:clamp(20px,min(2vw,3.9vh),32px)}
-.q-spark{flex-shrink:0;width:clamp(18px,1.8vw,28px);aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f6c33b' d='M12 1c1 6 5 10 11 11-6 1-10 5-11 11-1-6-5-10-11-11 6-1 10-5 11-11z'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 0 #e2a52b55)}
-.q-spark-a{transform:translateY(-10px) rotate(-8deg)}.q-spark-b{transform:translateY(8px) rotate(10deg);width:clamp(15px,1.5vw,24px)}
 body[data-screen=play] .question-symbol{position:relative;display:inline-block;color:#f5b72c;text-shadow:0 3px 0 #dd961d66}
 body[data-screen=play] .question-symbol:before,body[data-screen=play] .question-symbol:after{content:'';position:absolute;top:14%;width:.3em;height:.66em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30' fill='none' stroke='%23f5b72c' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M3 3l8 5M3 27l8-5'/%3E%3C/svg%3E") center/contain no-repeat}
 body[data-screen=play] .question-symbol:before{right:100%;margin-right:.14em}
@@ -161,7 +159,7 @@ body[data-screen=play] .play-actions .listen{background:linear-gradient(#cdf3ec,
 body[data-screen=play] .play-actions .listen svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-width:1.5}
 body[data-screen=play] .play-actions .back-games{background:#fff;border:2px solid #e6ebe2;box-shadow:0 4px 0 #d9e2d5,0 8px 16px #44584412}
 .back-arrow{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:760px){body[data-screen=play] .crumb{display:none}.q-spark{display:none}body[data-screen=play] .play-panel{border-radius:26px;padding:16px 14px}body[data-screen=play] .play-actions button{padding:9px 16px;font-size:15px}}
+@media(max-width:760px){body[data-screen=play] .crumb{display:none}body[data-screen=play] .play-panel{border-radius:26px;padding:16px 14px}body[data-screen=play] .play-actions button{padding:9px 16px;font-size:15px}}
 /* Level page details closer to the mockup */
 body[data-screen=games] .heading-accent{width:clamp(34px,3vw,50px)}
 body[data-screen=games] .panel-heading{margin-bottom:clamp(8px,1.6vh,16px)}
@@ -203,3 +201,8 @@ body[data-screen=play] [data-activity="prek:count"] .answer{
     font-size:13px;padding:6px 2px;gap:3px;min-height:44px;min-width:0
   }
 }
+
+/* Big & Small: keep the 4:9 ratio even when the rectangle needs to fit a narrow card. */
+[data-activity="prek:size"] .answer{container-type:inline-size}
+[data-activity="prek:size"] .answer-label{display:none}
+[data-activity="prek:size"] .shape{--big-size:min(135px,80cqi,19svh)}
