@@ -203,6 +203,7 @@ body[data-screen=play] [data-activity="prek:count"] .answer{
 }
 
 /* Big & Small: keep the 4:9 ratio even when the rectangle needs to fit a narrow card. */
-[data-activity="prek:size"] .answer{container-type:inline-size}
+[data-activity="prek:size"] .answer{container-type:inline-size;padding-inline:4px}
 [data-activity="prek:size"] .answer-label{display:none}
-[data-activity="prek:size"] .shape{--big-size:min(135px,80cqi,19svh)}
+[data-activity="prek:size"] .shape{--big-size:min(135px,96cqi,21svh)}
+[data-activity="prek:size"] .shape.rectangle{--big-size:min(135px,80cqi,21svh)}
