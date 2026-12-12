@@ -257,3 +257,10 @@ body[data-screen=grades] .home-shelves .home-stories,
 @media(prefers-reduced-motion:reduce){
   .home-mascot .sprite,.home-level,.home-shelves .coloring-cover{transition:none}
 }
+.home-mascot .tap-hint{display:none}
+.home-mascot.needs-tap .tap-hint{
+ position:absolute;right:2%;bottom:16%;display:grid;place-items:center;
+ width:24%;min-width:24px;aspect-ratio:1;border-radius:50%;background:white;
+ color:#246457;box-shadow:0 2px 5px #244e4133
+}
+.home-mascot .tap-hint svg{width:70%;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}

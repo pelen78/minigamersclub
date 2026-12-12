@@ -30,7 +30,7 @@ const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 function sprite(art,extra=''){return `<span class="sprite category-art ${extra}" style="--x:${art%3*50}%;--y:${Math.floor(art/3)*100}%" aria-hidden="true"></span>`;}
 function later(fn,ms){const session=state.session;const timer=setTimeout(()=>{timers.delete(timer);if(session===state.session)fn();},ms);timers.add(timer);}
 function stopAudio(){if(voice){voice.pause();voice.currentTime=0;voice=null;}window.speechSynthesis?.cancel();}
-function leave(){window.MiniStory?.close();state.session++;for(const timer of timers)clearTimeout(timer);timers.clear();stopAudio();state.locked=false;}
+function leave(){homeGlup?.stop();homeGlup=null;window.MiniStory?.close();state.session++;for(const timer of timers)clearTimeout(timer);timers.clear();stopAudio();state.locked=false;}
 function speak(text){stopAudio();if(!state.sound||!('speechSynthesis' in window))return;const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-US';utterance.rate=.86;utterance.pitch=1.04;const english=window.speechSynthesis.getVoices().find(v=>v.lang==='en-US');if(english)utterance.voice=english;window.speechSynthesis.speak(utterance);}
 function recording(file,fallback){stopAudio();if(!state.sound)return;const clip=new Audio(`audio/${file}.mp3?v=${voiceRevision}`);voice=clip;clip.volume=.8;clip.play().catch(()=>{if(voice===clip)speak(fallback);});}
 function chime(){if(!state.sound)return;try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const now=audioContext.currentTime;[523,659,784].forEach((frequency,i)=>{const o=audioContext.createOscillator(),g=audioContext.createGain();o.frequency.value=frequency;g.gain.setValueAtTime(.0001,now+i*.085);g.gain.exponentialRampToValueAtTime(.06,now+i*.085+.02);g.gain.exponentialRampToValueAtTime(.0001,now+i*.085+.3);o.connect(g);g.connect(audioContext.destination);o.start(now+i*.085);o.stop(now+i*.085+.31);});}catch{}}
@@ -39,7 +39,37 @@ function glup(message,pose='idle'){const g=$('#glup');$('#glup-message').textCon
 function focusMain(){document.body.dataset.screen=state.screen;requestAnimationFrame(()=>{$('#main').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});});}
 function crumb(){const toLevels=state.screen==='games';return `<nav class="crumb" aria-label="Back"><button data-action="${toLevels?'home':'games'}"><svg class="crumb-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${toLevels?'Back to Levels':'Games'}</button></nav>`;}
 function heading(eyebrow,title,sub){return `<h1 class="scene-title">${title}</h1>`;}
-function showGrades(){
+let homeGlup;
+function setupHomeGlup(auto){
+ const button=$('.home-mascot');
+ const clip=new Audio(`audio/glup-welcome.mp3?v=${voiceRevision}`);
+ clip.volume=.8;
+ const motion=animateHomeGlup(button,clip);
+ let pending=auto, attempt=0;
+ function greet(){
+  pending=false;
+  motion.wave();
+  button.classList.remove('needs-tap');
+  if(!state.sound||document.hidden)return;
+  stopAudio();
+  voice=clip;
+  const id=++attempt;
+  clip.play().catch(error=>{
+   if(voice!==clip||id!==attempt)return;
+   voice=null;
+   if(error.name==='NotAllowedError'){
+    pending=true;
+    button.classList.add('needs-tap');
+   }else speak('Hi, friend! Let’s discover something together.');
+  });
+ }
+ if(auto&&!document.hidden)greet();
+ return {greet, retry(){if(pending)greet();},stop:motion.stop, mute(){pending=false;button.classList.remove('needs-tap');}};
+}
+document.addEventListener('click',event=>{
+ if(!event.target.closest('button,a'))homeGlup?.retry();
+});
+function showGrades(auto=false){
  leave();
  state.screen='grades';state.grade=null;state.category=null;state.game=null;
  $('.glup-panel').classList.remove('playing');
@@ -49,8 +79,9 @@ function showGrades(){
     <h1 id="home-title">Hi, I’m Glup!</h1>
     <p>Ready to play, color, or read?</p>
    </div>
-   <button class="home-mascot" data-action="hello" aria-label="Say hello to Glup">
-    <span class="sprite" style="--x:0%;--y:100%" aria-hidden="true"></span>
+   <button class="home-mascot" data-action="home-hello" aria-label="Say hello to Glup">
+    <canvas class="sprite" width="418" height="418" style="--x:0%;--y:100%" aria-hidden="true"></canvas>
+    <span class="tap-hint" aria-hidden="true">${speaker}</span>
    </button>
  </section>
  <section class="home-levels" aria-labelledby="levels-title">
@@ -61,6 +92,7 @@ function showGrades(){
  </section>
  <div class="home-shelves">${window.MiniColoring.card()}${window.MiniStory.card()}</div>`;
  focusMain();startMusic();
+ homeGlup=setupHomeGlup(auto);
 }
 function showColoringLibrary(drawing){
  leave();
@@ -142,11 +174,12 @@ document.addEventListener('click',event=>{const button=event.target.closest('but
  case 'flip':flip(Number(button.dataset.card));break;
  case 'listen':sayPrompt();break;
  case 'music':toggleMusic();break;
- case 'sound':state.sound=!state.sound;stopAudio();if(!state.sound)audioContext?.suspend();else audioContext?.resume();try{localStorage.setItem('mini-playroom-sound',state.sound?'on':'off');}catch{}soundUI();break;
+ case 'sound':state.sound=!state.sound;stopAudio();if(!state.sound)audioContext?.suspend();else audioContext?.resume();try{localStorage.setItem('mini-playroom-sound',state.sound?'on':'off');}catch{}soundUI();if(state.sound)homeGlup?.greet();else homeGlup?.mute();break;
+ case 'home-hello':homeGlup.greet();break;
  case 'hello':if(state.sound)document.body.classList.add('glup-greeted');glup('Hi, friend! Let’s discover something together.','cheer');recording('glup-welcome','Hi, friend! Let’s discover something together.');break;
  case 'welcome':glup('Pick your level. Let’s have some fun!','cheer');recording('glup-welcome2','Pick your level.');break;
 }});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();audioContext?.suspend();backgroundMusic.pause();musicContext?.suspend().catch(()=>{});}else{if(state.sound)audioContext?.resume();startMusic();}});
-soundUI();musicUI();showGrades();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();audioContext?.suspend();backgroundMusic.pause();musicContext?.suspend().catch(()=>{});}else{if(state.sound)audioContext?.resume();startMusic();homeGlup?.retry();}});
+soundUI();musicUI();showGrades(true);
 const openingSection=document.getElementById(location.hash.slice(1));
 if(openingSection)requestAnimationFrame(()=>openingSection.scrollIntoView());

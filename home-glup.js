@@ -1,0 +1,79 @@
+// The waving pose occupies the bottom-left 418px square of the playroom atlas.
+function animateHomeGlup(button, clip) {
+ const canvas=button.querySelector('canvas'), ctx=canvas.getContext('2d');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const atlas=new Image();
+ atlas.src='assets/playroom-atlas.png';
+ let frame, start=performance.now();
+ // RMS of glup-welcome.mp3 sampled every 40 ms, quantized to 4 bits.
+ const levels=Array.from('8bcb87532100006eb97288c49c99baaaa6599776653110010000bdb9767525aca850110002c9ca87600001accbabdaa9226558dcb686ba876531000000001389763ba6caa3ec7300089acbb1101dfa87432100',x=>parseInt(x,16)/15);
+ function drawAtlas(){ctx.drawImage(atlas,0,836,418,418,0,0,418,418);}
+ function part(path){
+  ctx.save();ctx.clip(path);drawAtlas();ctx.restore();
+ }
+ const hand=new Path2D('M40 158 L94 151 Q99 156 107 175 Q123 166 131 182 C133 194 119 200 125 211 Q143 240 132 253 Q111 258 80 242 L40 214Z');
+ const feet=new Path2D('M110 275 Q211 304 304 265 L340 370 H110Z');
+ const body=new Path2D('M68 0 H400 V305 H315 V262 Q278 303 214 302 Q149 302 104 248 L102 211 L94 159 Z');
+ function patch(x,y,w,h,color){
+  ctx.save();ctx.translate(x,y);ctx.scale(w,h);
+  const g=ctx.createRadialGradient(0,0,.73,0,0,1);
+  g.addColorStop(0,color);g.addColorStop(1,color+'00');
+  ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+ }
+ function feature(x,y,w,h,scale){
+  ctx.save();ctx.translate(x,y);ctx.scale(1,scale);ctx.translate(-x,-y);
+  const path=new Path2D();path.ellipse(x,y,w,h,0,0,Math.PI*2);
+  part(path);ctx.restore();
+ }
+ function draw(now){
+  if(!button.isConnected)return;
+  const t=(now-start)/1000, talking=!clip.paused&&!clip.ended;
+  const pos=clip.currentTime*25, i=Math.floor(pos);
+  const level=(levels[i]||0)*(1-pos+i)+(levels[i+1]||0)*(pos-i);
+  const wave=Math.min(1,Math.max(0,2.2-t))*Math.sin(t*10);
+  const blink=Math.max(0,1-Math.abs((t+1.8)%3.65-3.3)/.135);
+  ctx.clearRect(0,0,418,418);
+  part(feet);
+  ctx.save();ctx.translate(211,296);
+  ctx.rotate(.024*Math.sin(t*2)+.035*wave);
+  ctx.scale(1, .967+.009*Math.sin(t*2.7)+(talking ? .008*Math.sin(t*6) : 0));
+  ctx.translate(-211,-296);
+  part(body);
+  // Fill behind the raised hand as it swings away from the cheek.
+  patch(117,207,32,51,'#efb640');
+  if(blink>0){
+   for(const [x,y] of [[176,166],[276,153]]){
+    patch(x,y,36,36,'#ffe082');
+    if(blink<.8)feature(x,y,29,30,1-blink);
+    else{
+     ctx.beginPath();ctx.moveTo(x-19,y+5);ctx.quadraticCurveTo(x,y-13,x+18,y+2);
+     ctx.strokeStyle='#623312';ctx.lineCap='round';ctx.lineWidth=5;ctx.stroke();
+    }
+   }
+  }
+  if(talking){
+   patch(232,204,40,30,'#ffdf79');
+   patch(253,194,15,16,'#ffdf79');
+   if(level<.09){
+    ctx.beginPath();ctx.moveTo(211,197);ctx.quadraticCurveTo(231,207,254,193);
+    ctx.strokeStyle='#613012';ctx.lineWidth=4;ctx.lineCap='round';ctx.stroke();
+   }else feature(232,198,31,27,.12+Math.min(1,level*1.42));
+  }
+  ctx.translate(124,240);ctx.rotate(.23*wave+.035*Math.sin(t*3));ctx.translate(-124,-240);
+  part(hand);ctx.restore();
+  frame=requestAnimationFrame(draw);
+ }
+ function refresh(){
+  cancelAnimationFrame(frame);
+  if(!button.isConnected||!atlas.naturalWidth)return;
+  if(reduced.matches){ctx.clearRect(0,0,418,418);drawAtlas();}
+  else draw(performance.now());
+  canvas.style.background='none';
+ }
+ atlas.onload=refresh;
+ reduced.addEventListener('change',refresh);
+ return {
+  wave(){start=performance.now();},
+  stop(){cancelAnimationFrame(frame);reduced.removeEventListener('change',refresh);}
+ };
+}
