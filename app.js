@@ -47,14 +47,24 @@ let homeGlup;
 function setupHomeGlup(auto){
  const button=$('.home-mascot');
  const clip=new Audio(`audio/glup-welcome.mp3?v=${voiceRevision}`);
+ clip.preload='auto';
  clip.volume=.8;
  const motion=animateHomeGlup(button,clip);
  let pending=auto, attempt=0;
  const jump=auto ? jumpIntoClassroom(button) : null;
  if(jump){
   jump.pause();
-  motion.ready.then(()=>{if(button.isConnected)jump.play();});
-  jump.onfinish=()=>{if(pending&&!document.hidden)greet();};
+  // Don't spend the jump in a background tab. Start the greeting on landing.
+  motion.ready.then(()=>{
+   if(!button.isConnected)return;
+   if(document.hidden)document.addEventListener('visibilitychange',startJump,{once:true});
+   else startJump();
+  });
+  jump.onfinish=retry;
+ }
+ function startJump(){if(button.isConnected)jump.play();}
+ function retry(){
+  if(pending && !document.hidden && (!jump || jump.playState==='finished'))greet();
  }
  function greet(){
   if(jump && jump.playState!=='finished'){pending=true;return;}
@@ -74,11 +84,24 @@ function setupHomeGlup(auto){
    }else speak('Hi, friend! Let’s discover something together.');
   });
  }
- if(auto&&!jump&&!document.hidden)greet();
- return {greet, retry(){if(pending)greet();},stop(){jump?.cancel();motion.stop();}, mute(){pending=false;button.classList.remove('needs-tap');}};
+ if(!jump)retry();
+ return {
+  greet,retry,
+  stop(){
+   pending=false;
+   document.removeEventListener('visibilitychange',startJump);
+   jump?.cancel();
+   motion.stop();
+  },
+  mute(){pending=false;button.classList.remove('needs-tap');}
+ };
 }
-document.addEventListener('click',event=>{
- if(!event.target.closest('button,a'))homeGlup?.retry();
+// Retry blocked autoplay on any interaction that keeps the welcome screen open.
+// Run after the controls so navigating away or muting can cancel the greeting.
+document.addEventListener('click',()=>homeGlup?.retry());
+document.addEventListener('keydown',event=>{
+ if(!event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey &&
+    !['Enter',' ','Escape'].includes(event.key))homeGlup?.retry();
 });
 function selectHomeSection(hash){
  const nav=$('.home-navigation');
