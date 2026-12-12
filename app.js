@@ -159,7 +159,12 @@ function showGames(){leave();state.screen='games';state.category='all';$('.glup-
  recording('glup-selectgame','Pick a game.');focusMain();}
 function play(id){leave();state.screen='play';state.game=C.games[state.grade].find(g=>g.id===id);state.round=0;$('.glup-panel').classList.add('playing');glup('Let’s give it a try!');
  $('#main').innerHTML=crumb()+`<section class="play-panel" data-activity="${state.grade}:${id}" aria-label="${state.game.name}"><div class="play-header"><h1>${state.game.name}</h1><span id="round-label" class="round-label"></span></div><div class="progress" id="progress" aria-label="Activity progress"></div><div class="question-row"><div class="question" id="question"></div></div><div class="question-visual" id="question-visual"></div><div id="answers"></div><p id="feedback" class="feedback" role="status"></p><div id="play-actions" class="play-actions"><button class="secondary listen" data-action="listen">${speaker} Listen again</button><button class="secondary back-games" data-action="games" data-category="${state.category||'all'}"><svg class="back-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>Back to games</button></div></section>`;
- if(id==='memory')startMemory();else nextQuestion();focusMain();}
+ if(id==='memory')startMemory();
+ else{
+  state.deck=state.grade==='prek'&&id==='animals'?C.animalSoundDeck():[];
+  nextQuestion();
+ }
+ focusMain();}
 function progress(n,max=total){$('#round-label').textContent=`${Math.min(n+1,max)} of ${max}`;$('#progress').innerHTML=Array.from({length:max},(_,i)=>`<span class="${i<n?'done':i===n?'current':''}"></span>`).join('');$('#progress').setAttribute('aria-label',`${n} of ${max} completed`);}
 /* Avoid repeats: remember recent questions per game (also across visits) and prefer the least recently asked. */
 let recentQuestions={};try{recentQuestions=JSON.parse(localStorage.getItem('mini-playroom-recent')||'{}')||{};}catch{}
@@ -192,7 +197,7 @@ function sayPrompt(){
  if(clip)return recording(encodeURI(clip),q.prompt);
  speak(q.prompt);
 }
-function nextQuestion(){state.locked=false;state.question=freshQuestion(state.grade,state.game.kind);const q=state.question;progress(state.round);$('#question').textContent=q.prompt;$('#question').classList.toggle('long',q.prompt.length>30);$('#question-visual').innerHTML=q.visual;$('#answers').className=`answers ${q.options.length===2?'two':''}`;$('#answers').innerHTML=q.options.map((o,i)=>`<button class="answer" data-action="answer" data-option="${i}" aria-label="${escapeHtml(o.label)}">${o.visual||''}<span class="answer-label">${escapeHtml(o.label)}</span></button>`).join('');$('#feedback').textContent='';sayPrompt();}
+function nextQuestion(){state.locked=false;state.question=state.deck[state.round]??freshQuestion(state.grade,state.game.kind);const q=state.question;progress(state.round);$('#question').textContent=q.prompt;$('#question').classList.toggle('long',q.prompt.length>30);$('#question-visual').innerHTML=q.visual;$('#answers').className=`answers ${q.options.length===2?'two':''}`;$('#answers').innerHTML=q.options.map((o,i)=>`<button class="answer" data-action="answer" data-option="${i}" aria-label="${escapeHtml(o.label)}">${o.visual||''}<span class="answer-label">${escapeHtml(o.label)}</span></button>`).join('');$('#feedback').textContent='';sayPrompt();}
 function answer(index,button){if(state.locked)return;const option=state.question.options[index];if(!option)return;
  if(option.key===state.question.answer){
   state.locked=true;

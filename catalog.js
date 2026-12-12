@@ -23,7 +23,20 @@ const pick=a=>a[rnd(0,a.length-1)];
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const animalNames=['Dog','Cat','Cow','Duck','Dolphin','Bird','Bee','Fish','Butterfly'];
-function animalChoice(name){const i=animalNames.indexOf(name);return choice(name,name,i<0?'':`<span class="sprite animal-art" style="--x:${i%3*50}%;--y:${Math.floor(i/3)*50}%" aria-hidden="true"></span>`);}
+const animalSounds={Dog:'woof',Cat:'meow',Cow:'moo',Duck:'quack',Rooster:'cock-a-doodle-doo',Pig:'oink'};
+function animalChoice(name){
+ const farm=name==='Rooster'||name==='Pig';
+ const i=farm?(name==='Pig'?1:0):animalNames.indexOf(name);
+ if(i<0)return choice(name);
+ const x=farm?i*100:i%3*50,y=farm?0:Math.floor(i/3)*50;
+ return choice(name,name,`<span class="sprite animal-art${farm?' farm-art':''}" style="--x:${x}%;--y:${y}%" aria-hidden="true"></span>`);
+}
+function animalSoundRound(name){
+ return q(`Who says ${animalSounds[name]}?`,'<span class="sound-cue" aria-hidden="true">♪</span>',Object.keys(animalSounds).map(animalChoice),name);
+}
+function animalSoundDeck(){
+ return shuffle(Object.keys(animalSounds)).map(animalSoundRound);
+}
 const shape=(s,color='#55b7bd',size='64px')=>`<span class="shape ${s}" style="--shape-color:${color};--shape-size:${size}" aria-hidden="true"></span>`;
 const blob=(color,size=66)=>`<span class="paint-dot${color==='#fffdf8'?' paint-white':''}" style="--paint:${color};--dot-size:${size}px" aria-hidden="true"></span>`;
 const face=(feeling)=>`<span class="face ${feeling}" aria-hidden="true"><i></i><i></i><b></b></span>`;
@@ -128,14 +141,13 @@ function generate(grade,kind){
   const [prompt,answer,wrong]=pick(stories);return q(prompt,face('happy'),[answer,...wrong].map(v=>choice(v)),answer);
  }
  if(kind==='animals'){
-  const animals=[['Dog','woof','a dog'],['Cat','meow','a cat'],['Cow','moo','a cow'],['Duck','quack','a duck']];
-  if(difficulty===0){const a=pick(animals);return q(`Who says ${a[1]}?`,'<span class="sound-cue" aria-hidden="true">♪</span>',animals.map(v=>animalChoice(v[0])),a[0]);}
+  if(difficulty===0)return animalSoundRound(pick(Object.keys(animalSounds)));
   const facts=difficulty===1?[['Which animal lives in the ocean?','Dolphin',['Dog','Cat','Cow']],['Which animal builds a nest for its eggs?','Bird',['Dog','Cat','Cow']],['Which animal lives in a hive?','Bee',['Duck','Cat','Fish']]]:[['I have feathers, wings and a beak. What am I?','Bird',['Cat','Fish','Dolphin']],['I have fins and breathe through gills. What am I?','Fish',['Dog','Bird','Butterfly']],['I have six legs and colorful wings. What am I?','Butterfly',['Cat','Fish','Duck']]];
   const [prompt,answer,wrong]=pick(facts);return q(prompt,'',[answer,...wrong].map(v=>animalChoice(v)),answer);
  }
  if(kind==='memory')return {memory:true,pairs:grade==='grade1'?4:3};
  throw new Error(`Unknown game ${kind}`);
 }
-const api={categories,grades,games,colors,generate,shuffle,shape,blob};
+const api={categories,grades,games,colors,generate,animalSoundDeck,shuffle,shape,blob};
 if(typeof module!=='undefined')module.exports=api;else root.MiniCatalog=api;
 })(typeof window!=='undefined'?window:this);
