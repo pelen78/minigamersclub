@@ -6,7 +6,7 @@ function animateHomeGlup(button, clip) {
  atlas.src='assets/playroom-atlas.png';
  let frame, start=performance.now()-2300;
  // RMS of glup-welcome.mp3 sampled every 40 ms, quantized to 4 bits.
- const levels=Array.from('8bcb87532100006eb97288c49c99baaaa6599776653110010000bdb9767525aca850110002c9ca87600001accbabdaa9226558dcb686ba876531000000001389763ba6caa3ec7300089acbb1101dfa87432100',x=>parseInt(x,16)/15);
+ const levels=Array.from('8bcb8753210000bdb9767525aca850110002c9ca87600001accbabdaa9226558dcb686ba876531000000001389763ba6caa3ec7300089acbb1101dfa87432100',x=>parseInt(x,16)/15);
  function drawAtlas(){ctx.drawImage(atlas,0,836,418,418,0,0,418,418);}
  function part(path){
   ctx.save();ctx.clip(path);drawAtlas();ctx.restore();

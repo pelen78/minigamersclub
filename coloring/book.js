@@ -168,7 +168,7 @@ window.MiniColoring = (() => {
       original = context.getImageData(0, 0, canvas.width, canvas.height);
     } catch (error) {
       status.textContent = error.name === 'SecurityError'
-        ? 'Open Mini Gamers Club in a web preview to color this page.'
+        ? 'Open Glup Games in a web preview to color this page.'
         : 'This page could not open. Go back and try again.';
       return;
     }
