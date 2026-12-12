@@ -221,9 +221,9 @@ function dealMemory(){
  $('#feedback').textContent='';
  let pictures;
  if(state.grade==='prek'){
-  // Stepping two places apart gives six distinct boards with no pictures shared by consecutive rounds.
+  // Rotate three pictures through six distinct boards, changing two pictures each round.
   const art=state.memoryArt;
-  pictures=[art[state.round%art.length],art[(state.round+2)%art.length]];
+  pictures=[0,1,3].map(offset=>art[(state.round+offset)%art.length]);
   progress(state.round);
  }else{
   pictures=Array.from({length:state.pairs},(_,i)=>i);
