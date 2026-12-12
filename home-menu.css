@@ -216,6 +216,48 @@ body[data-screen=play] [data-activity="prek:count"] .answer{
 [data-activity="prek:size"] .shape{--big-size:min(135px,96cqi,21svh)}
 [data-activity="prek:size"] .shape.rectangle{--big-size:min(135px,80cqi,21svh)}
 
+/* Pre-K picture choices keep the button's accessible name. */
+:is([data-activity="prek:colors"],[data-activity="prek:feelings"]) .answer{
+  container-type:inline-size;
+  padding-inline:6px
+}
+:is([data-activity="prek:colors"],[data-activity="prek:feelings"]) .answer-label{display:none}
+.play-panel[data-activity="prek:colors"] .answer .paint-dot{
+  width:min(94cqi,clamp(72px,14svh,128px));
+  height:auto;
+  aspect-ratio:1
+}
+
+/* The eyes, brows and mouth use pixel coordinates on an 85px face. */
+@container (min-width:103px){
+  [data-activity="prek:feelings"] .face{zoom:1.16}
+}
+@container (min-width:112px){
+  [data-activity="prek:feelings"] .face{zoom:1.25}
+}
+@media (min-height:700px){
+  @container (min-width:130px){
+    [data-activity="prek:feelings"] .face{zoom:1.45}
+  }
+}
+
+@media (max-width:760px){
+  .play-panel:is([data-activity="prek:colors"],[data-activity="prek:feelings"]){
+    & .progress{margin-block:clamp(8px,1.5svh,14px)}
+    & .question{margin-block:6px}
+    & .question-visual{min-height:0;margin-block:4px}
+    & .question-symbol{font-size:clamp(36px,6svh,56px);line-height:1}
+    & .answers{margin-block:12px}
+    & .answer{padding-block:clamp(8px,1.4svh,14px)}
+    & .feedback{margin-block:4px}
+  }
+}
+@media (max-width:360px){
+  body[data-screen=play] :is([data-activity="prek:colors"],[data-activity="prek:feelings"]) .play-actions button{
+    padding-inline:4px;font-size:15px;gap:3px
+  }
+}
+
 /* Shape Finder: leave room for the widest rectangle in each card. */
 [data-activity="prek:shapes"] .answer{container-type:inline-size;padding-inline:6px}
 [data-activity="prek:shapes"] .answer-label{display:none}
