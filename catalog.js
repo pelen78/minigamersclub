@@ -107,7 +107,8 @@ function generate(grade,kind){
   return q('How many? Each long block is ten.',`<div class="tens">${Array.from({length:tens},()=>'<span class="ten-block">10</span>').join('')}${counters(ones)}</div>`,numberOptions(n,10,39),n);
  }
  if(kind==='numbers'){
-  const n=rnd(2,19),before=Math.random()>.5;return q(`What comes ${before?'before':'after'} ${n}?`,`<div class="letter-block">${n}</div>`,numberOptions(before?n-1:n+1,1,20),before?n-1:n+1);
+  const n=rnd(2,19),before=Math.random()>.5,direction=before?'before':'after',answer=before?n-1:n+1;
+  return {...q(`What comes ${direction} ${n}?`,`<div class="letter-block">${n}</div>`,numberOptions(answer,1,20),answer),numberCue:`${direction}-${n}`};
  }
  if(kind==='math'||kind==='subtract'){
   const a=kind==='subtract'?rnd(3,20):rnd(1,10),b=kind==='subtract'?rnd(1,a):rnd(1,10),result=kind==='subtract'?a-b:a+b;

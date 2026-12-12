@@ -187,13 +187,25 @@ function prekPromptClip(kind,{answer,figure}){
   case 'patterns':return 'prek prompts/which color comes next';
  }
 }
+function kinderPromptClip(kind,q){
+ switch(kind){
+  case 'shapes':
+  case 'animals':return 'kinder/'+q.answer.toLowerCase();
+  case 'letters':return 'kinder/letter-'+q.answer;
+  case 'numbers':return 'kinder/'+q.numberCue;
+  case 'count':return 'kinder/altogether';
+  case 'feelings':return 'feeling stories/'+q.answer;
+  case 'memory':
+  case 'patterns':return prekPromptClip(kind,q);
+ }
+}
+function hasGlupFeedback(){return state.grade==='prek'||state.grade==='kinder';}
 function sayPrompt(){
  const q=state.question;
  if(isColorMatch()&&colorClips.has(q.answer))return recording(encodeURI(`prek_color match/find ${q.answer.toLowerCase()}`),q.prompt);
  if(isShapeFinder())return recording(shapeClip(q),q.prompt);
  if(isCountIt())return recording(encodeURI('prek how many/how many buttons'),q.prompt);
- if(state.grade==='kinder'&&state.game.kind==='feelings')return recording(encodeURI(`feeling stories/${q.answer}`),q.prompt);
- const clip=state.grade==='prek'&&prekPromptClip(state.game.kind,q);
+ const clip=state.grade==='kinder'?kinderPromptClip(state.game.kind,q):state.grade==='prek'&&prekPromptClip(state.game.kind,q);
  if(clip)return recording(encodeURI(clip),q.prompt);
  speak(q.prompt);
 }
@@ -209,7 +221,7 @@ function answer(index,button){if(state.locked)return;const option=state.question
   chime();state.round++;progress(state.round);
   later(()=>{if(state.round===total)win();else{glup('Ready for the next one?');nextQuestion();}},1250);
  }
- else{state.locked=true;button.classList.add('wrong');$('#feedback').textContent='Let’s try another one. You can do it!';glup('Take another look. You can do it!','think');if(state.grade==='prek')recording(encodeURI('prek feedback/try another one'),'Try another one. You can do it!');else speak('Try another one.');later(()=>{button.classList.remove('wrong');state.locked=false;},700);}}
+ else{state.locked=true;button.classList.add('wrong');$('#feedback').textContent='Let’s try another one. You can do it!';glup('Take another look. You can do it!','think');if(hasGlupFeedback())recording(encodeURI('prek feedback/try another one'),'Try another one. You can do it!');else speak('Try another one.');later(()=>{button.classList.remove('wrong');state.locked=false;},700);}}
 function startMemory(){
  state.pairs=C.generate(state.grade,'memory').pairs;
  state.question={prompt:'Turn over two cards. Can you find the matching pictures?'};
@@ -260,9 +272,9 @@ function flip(index){if(state.locked||state.flipped.includes(index)||state.match
    }else win();
   },900);
  }
- else{const feedback='Remember those pictures. Try another pair.';$('#feedback').textContent=feedback;glup('Let’s remember where those pictures are.','think');if(state.grade==='prek')recording(encodeURI('prek feedback/try another pair'),feedback);later(()=>{state.flipped=[];state.locked=false;renderMemory();},1250);}}
+ else{const feedback='Remember those pictures. Try another pair.';$('#feedback').textContent=feedback;glup('Let’s remember where those pictures are.','think');if(hasGlupFeedback())recording(encodeURI('prek feedback/try another pair'),feedback);later(()=>{state.flipped=[];state.locked=false;renderMemory();},1250);}}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<22;i++){const e=document.createElement('span');e.className='confetti';e.style.cssText=`--left:${Math.random()*100}%;--delay:${Math.random()*.4}s;--confetti:${C.colors[i%6][1]}`;$('#celebration').append(e);setTimeout(()=>e.remove(),2200);}}
-function win(){stopAudio();state.screen='win';state.locked=true;state.completed[state.grade+':'+state.game.id]=true;try{localStorage.setItem('mini-playroom-completed',JSON.stringify(state.completed));}catch{}glup('Look what you discovered! I’m proud of you.','cheer');$('#main').innerHTML=crumb()+`<section class="play-panel"><div class="win-star" aria-hidden="true">★</div><h1>You did it!</h1><p class="win-copy">${state.game.name} complete.</p><p class="subtitle">A little practice makes a big difference.</p><div class="play-actions"><button class="primary" data-action="start" data-game="${state.game.id}">Play again</button><button class="secondary" data-action="games" data-category="${state.category||'all'}">More games →</button></div></section>`;confetti();const feedback='You did it! Great exploring!';if(state.grade==='prek')recording(encodeURI('prek feedback/you did it'),feedback);else speak(feedback);focusMain();}
+function win(){stopAudio();state.screen='win';state.locked=true;state.completed[state.grade+':'+state.game.id]=true;try{localStorage.setItem('mini-playroom-completed',JSON.stringify(state.completed));}catch{}glup('Look what you discovered! I’m proud of you.','cheer');$('#main').innerHTML=crumb()+`<section class="play-panel"><div class="win-star" aria-hidden="true">★</div><h1>You did it!</h1><p class="win-copy">${state.game.name} complete.</p><p class="subtitle">A little practice makes a big difference.</p><div class="play-actions"><button class="primary" data-action="start" data-game="${state.game.id}">Play again</button><button class="secondary" data-action="games" data-category="${state.category||'all'}">More games →</button></div></section>`;confetti();const feedback='You did it! Great exploring!';if(hasGlupFeedback())recording(encodeURI('prek feedback/you did it'),feedback);else speak(feedback);focusMain();}
 document.addEventListener('click',event=>{const button=event.target.closest('button[data-action],a[data-action]');if(!button||button.disabled)return;switch(button.dataset.action){
  case 'home':showGrades();break;
  case 'coloring-library':event.preventDefault();showColoringLibrary(button.dataset.drawing);break;
