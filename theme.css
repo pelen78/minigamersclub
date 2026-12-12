@@ -1,0 +1,66 @@
+/* The interface uses two real font weights. Keep handwriting free of synthetic bold. */
+@font-face {
+  font-family: Fredoka;
+  src: url("assets/fonts/fredoka-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("assets/fonts/patrick-hand-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  --display: Fredoka, "Arial Rounded MT Bold", sans-serif;
+  --body: "Patrick Hand", "Comic Sans MS", cursive;
+  --cream: #FCF5EB;
+  --paper: #FEFCF8;
+  --ink: #054759;
+  --purple: #673799;
+  --teal: #098398;
+  --active: #FEDC80;
+  --mint: #D0EEDE;
+  --peach: #FDE7D9;
+  --prek-bg: #FEF0D5;
+  --prek-ink: #A3570D;
+  --kinder-bg: #E3EFE0;
+  --kinder-ink: #13644F;
+  --grade1-bg: #EEE1F8;
+  --grade1-ink: var(--purple);
+  --orange: #AC4A0B;
+  --muted: #40656B;
+  --line: #cedfd4;
+  --action-fill: linear-gradient(150deg,#20b9bd,var(--teal) 72%);
+  font-synthesis: none;
+}
+[data-grade="prek"] { --level-bg:var(--prek-bg); --level-ink:var(--prek-ink) }
+[data-grade="kinder"] { --level-bg:var(--kinder-bg); --level-ink:var(--kinder-ink) }
+[data-grade="grade1"] { --level-bg:var(--grade1-bg); --level-ink:var(--grade1-ink) }
+
+/* One responsive wordmark across the dashboard, activity menus and readers. */
+.brand-image {
+  container-type:inline-size;
+  width:100%;
+  display:grid;
+  grid-template-columns:38% 62%;
+  align-items:center;
+  letter-spacing:normal;
+}
+.brand-image img { display:block; width:100%; height:auto; transform:translateY(6%) }
+.brand-copy { display:grid; justify-items:center; padding-bottom:1cqi }
+.brand-glup, .hero-name {
+  color:var(--purple);
+  paint-order:stroke fill;
+  -webkit-text-stroke:.06em var(--paper);
+}
+.brand-glup {
+  font:700 28.5cqi/.99 var(--display);
+  letter-spacing:-.035em;
+  padding-right:.035em;
+  text-shadow:.018em .035em 0 var(--active);
+}
+.brand-games { color:var(--teal); font:400 23cqi/.94 var(--body); paint-order:stroke fill; -webkit-text-stroke:.055em var(--paper) }
+.hero-play { color:var(--kinder-ink) }
+.hero-color { color:var(--orange) }
+.hero-read { color:var(--purple) }
