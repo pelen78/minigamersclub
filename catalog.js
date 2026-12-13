@@ -12,7 +12,7 @@ const grades=[{id:'prek',name:'Pre-K',tag:'Little discoveries',desc:'Match, noti
 const entries={
  prek:[['colors','Color Match','Find a color','colors'],['shapes','Shape Finder','Find shapes and colors','shapes'],['count','Count It!','Count from 1 to 5','numbers'],['letters','Letter Twins','Match capital letters','letters'],['feelings','How Do I Feel?','Match faces to feelings','feelings'],['animals','Animal Sounds','Who says woof?','animals'],['size','Big & Small','Compare two shapes','shapes'],['memory','First Pairs','Find 3 matching pairs','shapes'],['patterns','What Comes Next?','Try a simple pattern','shapes']],
  kinder:[['shapes','Shape Detective','Count the sides','shapes'],['numbers','Number Neighbors','Numbers up to 20','numbers'],['letters','Letter Partners','Match big and small letters','letters'],['feelings','Feeling Stories','Listen to a little story','feelings'],['animals','Animal Homes','Discover where animals live','animals'],['count','Count & Add','Put two groups together','numbers'],['memory','Memory Match','Find 4 matching pairs','shapes'],['patterns','Pattern Builder','Look for a repeating pattern','shapes']],
- grade1:[['math','Math Blast','Add within 20','numbers'],['subtract','Take Away','Subtract within 20','numbers'],['letters','Spell It!','Complete a familiar word','letters'],['feelings','Kind Choices','Think about helping others','feelings'],['animals','Animal Detective','Listen for the clues','animals'],['count','Groups of Ten','Count tens and ones','numbers'],['memory','Memory Challenge','Find 4 matching pairs','shapes'],['patterns','Pattern Puzzles','Discover the missing piece','shapes'],['mix','Color Lab','Explore color combinations','colors']]
+ grade1:[['math','Math Blast','Add within 20','numbers'],['subtract','Take Away','Subtract within 20','numbers'],['letters','Spell It!','Complete a familiar word','letters'],['feelings','Kind Choices','Think about helping others','feelings'],['animals','Animal Habitats','Match animals to their habitats','animals'],['count','Groups of Ten','Count tens and ones','numbers'],['memory','Memory Challenge','Find 6 matching pairs','shapes'],['patterns','Pattern Puzzles','Discover the missing piece','shapes']]
 };
 const games=Object.fromEntries(Object.entries(entries).map(([grade,items])=>[grade,items.map(([kind,name,desc,category])=>({id:kind,kind,name,desc,category,art:categories.find(c=>c.id===category).art}))]));
 const colors=[['Red','#eb5859'],['Blue','#489edd'],['Yellow','#f4c84f'],['Green','#67b67f'],['Orange','#f39853'],['Purple','#ae88cc']];
@@ -49,6 +49,21 @@ function animalChoice(name){
  const x=i%columns*100/(columns-1),y=rows===1?0:Math.floor(i/columns)*100/(rows-1);
  return choice(name,name,`<span class="sprite animal-art${art}" style="--x:${x}%;--y:${y}%" aria-hidden="true"></span>`);
 }
+const habitats=[
+ ['Camel','Desert','A camel has wide feet for walking on hot sand. Which habitat is its home?'],
+ ['Dolphin','Ocean','A dolphin swims in deep salt water. Which habitat is its home?'],
+ ['Beaver','Pond','A beaver builds a lodge in still, fresh water. Which habitat is its home?'],
+ ['Bear','Forest','A brown bear finds berries among tall trees. Which habitat is its home?'],
+ ['Penguin','Polar ice','An emperor penguin walks on Antarctic ice. Which habitat is its home?'],
+ ['Bat','Cave','A bat sleeps upside down in a dark, rocky shelter. Where does it rest?']
+];
+function habitatQuestion([animal,answer,prompt]){
+ const others=shuffle(habitats.filter(([,place])=>place!==answer)).slice(0,2);
+ const options=[answer,...others.map(([,place])=>place)].map(place=>
+  choice(place,place,`<span class="habitat" style="--landscape:${habitats.findIndex(([,name])=>name===place)}" aria-hidden="true"></span>`));
+ return {...q(prompt,animalChoice(animal).visual,options,answer),clip:animal.toLowerCase()};
+}
+function habitatDeck(){return shuffle(habitats).map(habitatQuestion);}
 function animalQuestion([prompt,answer,wrong]){
  return q(prompt,'',[answer,...wrong].map(animalChoice),answer);
 }
@@ -111,11 +126,6 @@ function generate(grade,kind){
   const opts=shuffle(difficulty?colors:matchColors).slice(0,4),c=pick(opts);
   return q(`Find ${c[0].toLowerCase()}.`,'<span class="question-symbol">?</span>',opts.map(v=>choice(v[0],v[0],blob(v[1]))),c[0]);
  }
- if(kind==='mix'){
-  const combos=[['Red','Yellow','Orange'],['Blue','Yellow','Green'],['Red','Blue','Purple']];const [a,b,c]=pick(combos),color=n=>colors.find(v=>v[0]===n)[1];
-  if(difficulty===2)return q(`Which paint mixes with ${a.toLowerCase()} to make ${c.toLowerCase()}?`,`<div class="mixing">${blob(color(a))}<span>+</span><span>?</span><span>=</span>${blob(color(c))}</div>`,[colors.find(v=>v[0]===b),...shuffle(colors.filter(v=>v[0]!==b)).slice(0,3)].map(v=>choice(v[0],v[0],blob(v[1],42))),b);
-  return q('What color do these paints make?',`<div class="mixing">${blob(color(a))}<span>+</span>${blob(color(b))}</div>`,[colors.find(v=>v[0]===c),...shuffle(colors.filter(v=>v[0]!==c)).slice(0,3)].map(v=>choice(v[0],v[0],blob(v[1],42))),c);
- }
  if(kind==='shapes'){
   if(!difficulty)return prekShape();
   const s=pick(['circle','square','triangle']);
@@ -140,15 +150,17 @@ function generate(grade,kind){
  }
  if(kind==='math'||kind==='subtract'){
   const a=kind==='subtract'?rnd(3,20):rnd(1,10),b=kind==='subtract'?rnd(1,a):rnd(1,10),result=kind==='subtract'?a-b:a+b;
-  return q(kind==='subtract'?`What is ${a} minus ${b}?`:`What is ${a} plus ${b}?`,`<div class="equation">${a} ${kind==='subtract'?'−':'+'} ${b} = ?</div>`,numberOptions(result,0,20),result);
+  return q(kind==='subtract'?'Take the second number away from the first. How many are left?':'Add the two numbers. What is the sum?',`<div class="equation">${a} ${kind==='subtract'?'−':'+'} ${b} = ?</div>`,numberOptions(result,0,20),result);
  }
  if(kind==='letters'){
   const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   if(difficulty<2){const upper=pick(alphabet),target=difficulty?upper.toLowerCase():upper;
    const opts=shuffle(alphabet.filter(v=>v!==upper)).slice(0,3).map(v=>difficulty?v.toLowerCase():v);
    return q(difficulty?`Find the small letter for ${upper}.`:`Find the matching letter ${upper}.`,`<div class="letter-block">${upper}</div>`,[target,...opts].map(v=>choice(v)),target);}
-  const word=pick(['CAT','DOG','SUN','HAT','CUP','BED','PIG','MAP']),index=rnd(0,2),letter=word[index];
-  return q(`Complete the word ${word.toLowerCase()}.`,`<div class="word-blocks">${word.split('').map((l,i)=>`<span class="letter-block">${i===index?'_':l}</span>`).join('')}</div>`,[letter,...shuffle(alphabet.filter(v=>v!==letter)).slice(0,3)].map(v=>choice(v)),letter);
+  const word=pick(['cat','dog','sun','hat','cup','bed','pig','map']),index=rnd(0,2),letter=word[index];
+  const blocks=word.split('').map((l,i)=>i===index?'<span class="letter-block letter-slot">_</span>':`<span class="letter-block">${l}</span>`);
+  const others=shuffle(alphabet.map(c=>c.toLowerCase()).filter(c=>c!==letter)).slice(0,3);
+  return {...q(`Complete the word ${word}.`,`<div class="word-blocks">${blocks.join('')}</div>`,[letter,...others].map(v=>choice(v)),letter),clip:word};
  }
  if(kind==='patterns'){
   const items=shuffle(colors).slice(0,3),pattern=difficulty===0?[0,1,0,1]:difficulty===1?pick([[0,0,1,0,0],[0,1,2,0,1]]):pick([[0,1,1,0,1],[0,0,1,1,0]]);
@@ -166,17 +178,16 @@ function generate(grade,kind){
    const prompt=difficulty===0?`Find the ${answer} face.`:feelingStories[answer];
    return q(prompt,'',options.map(feeling=>choice(cap(feeling),feeling,face(feeling))),answer);
   }
-  const stories=[['A friend feels left out. What could you do?','Invite them to play',['Walk away','Hide the toys']],['Your friend drops their crayons. What could you do?','Help pick them up',['Kick them away','Laugh at them']],['Someone is speaking. What is a kind choice?','Listen to them',['Shout over them','Take their book']]];
-  const [prompt,answer,wrong]=pick(stories);return q(prompt,face('happy'),[answer,...wrong].map(v=>choice(v)),answer);
+  const stories=[['invite','A friend feels left out. What could you do?','Invite them to play',['Walk away','Hide the toys']],['crayons','Your friend drops their crayons. What could you do?','Help pick them up',['Kick them away','Laugh at them']],['listen','Someone is speaking. What is a kind choice?','Listen to them',['Shout over them','Take their book']]];
+  const [clip,prompt,answer,wrong]=pick(stories);return {...q(prompt,face('happy'),[answer,...wrong].map(v=>choice(v)),answer),clip};
  }
  if(kind==='animals'){
   if(difficulty===0)return animalSoundRound(pick(Object.keys(animalSounds)));
-  const facts=difficulty===1?animalHomes:[['I have feathers, wings and a beak. What am I?','Bird',['Cat','Fish','Dolphin']],['I have fins and breathe through gills. What am I?','Fish',['Dog','Bird','Butterfly']],['I have six legs and colorful wings. What am I?','Butterfly',['Cat','Fish','Duck']]];
-  return animalQuestion(pick(facts));
+  return difficulty===1?animalQuestion(pick(animalHomes)):habitatQuestion(pick(habitats));
  }
- if(kind==='memory')return {memory:true,pairs:grade==='prek'?3:4};
+ if(kind==='memory')return {memory:true,pairs:grade==='prek'?3:grade==='grade1'?6:4};
  throw new Error(`Unknown game ${kind}`);
 }
-const api={categories,grades,games,colors,generate,animalSoundDeck,animalHomesDeck,shuffle,shape,blob};
+const api={categories,grades,games,colors,generate,animalSoundDeck,animalHomesDeck,habitatDeck,shuffle,shape,blob};
 if(typeof module!=='undefined')module.exports=api;else root.MiniCatalog=api;
 })(typeof window!=='undefined'?window:this);

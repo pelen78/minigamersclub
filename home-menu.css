@@ -371,3 +371,34 @@ body[data-screen=play] .round-label{white-space:nowrap}
   body[data-screen=games] .crumb button{font-size:19px;padding:10px 15px;gap:8px}
   body[data-screen=games] .game-tile .tile-title{min-height:62px}
 }
+
+/* First grade */
+[data-activity="grade1:animals"] .wild-art{background-image:url("assets/animal-homes.png?v=2");background-size:300% 200%;clip-path:inset(0 3%)}
+.play-panel[data-activity="grade1:animals"] .animal-art{width:clamp(72px,13svh,136px)}
+body[data-screen=play] [data-activity="grade1:animals"] .answers{
+ grid-template-columns:repeat(3,minmax(0,1fr));column-gap:clamp(5px,1.3vw,18px)
+}
+body[data-screen=play] [data-activity="grade1:animals"] .answer{
+ padding:clamp(4px,1vw,12px);font-size:clamp(13px,3vw,22px);border-radius:16px
+}
+.habitat{
+ display:block;width:100%;max-width:min(170px,23svh);aspect-ratio:1.6;border-radius:10px;
+ background:url("assets/habitats.svg") calc(var(--landscape)*20%) center/600% 100% no-repeat
+}
+[data-activity="grade1:memory"] .memory-grid{gap:clamp(7px,1.6svh,14px);margin:14px auto}
+[data-activity="grade1:memory"] .memory-card{min-width:0;padding:0;height:clamp(52px,11.5svh,104px)}
+[data-activity="grade1:memory"] .memory-art{max-width:96%;width:clamp(44px,10svh,85px)}
+[data-activity="grade1:letters"] .letter-block{width:clamp(58px,18vw,90px);padding-inline:0;text-align:center}
+.letter-slot.correct{background:#d5efcd;color:#246649;border-color:#86c48b}
+.letter-slot.wrong{background:#ffddd4;color:#973925;border-color:#eea088}
+body[data-screen=play] [data-activity="grade1:letters"] .answer{
+ font:600 clamp(30px,4.6svh,42px)/1.1 var(--display)
+}
+@media(max-height:720px) and (max-width:760px){
+ body[data-screen=play] [data-activity^="grade1:"] .play-actions{
+   display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px
+ }
+ body[data-screen=play] [data-activity^="grade1:"] .play-actions .secondary{
+   font-size:14px;padding:6px 2px;gap:3px;min-width:0;min-height:44px
+ }
+}
