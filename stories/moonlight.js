@@ -45,11 +45,21 @@ window.ReadAlongPlayer=(()=>{
   const src=book.scenes[page].audioNarration;
   if(!src)return;
   stopNarration();
-  if(replay && book.art?.replay){
-   book.art.replay(root);
-   glupMotion?.wave();
+  const audio=narration=new Audio(src);
+  const times=book.scenes[page].wordTimes;
+  talkHint(false);
+  if(times)followWords(audio,times);
+  // Start the first scene and replays on audible playback, after buffering.
+  if((replay||page===0)&&book.art?.replay){
+   audio.addEventListener('playing',()=>{
+    if(audio!==narration)return;
+    book.art.replay(root);
+    glupMotion?.wave();
+   },{once:true});
   }
-  narration=new Audio(src);const audio=narration,times=book.scenes[page].wordTimes;talkHint(false);if(times)followWords(audio,times);audio.addEventListener('ended',()=>{if(audio===narration)talkHint(true);});narration.play().catch(()=>{});}
+  audio.addEventListener('ended',()=>{if(audio===narration)talkHint(true);});
+  audio.play().catch(()=>{});
+ }
  function narrationButton(){return started?'<button class="narration-button" data-read-action="narration"><span aria-hidden="true">↻</span> Repeat</button>':'<button class="narration-button narration-start" data-read-action="start"><span aria-hidden="true">▶</span> Start</button>';}
  function soundOn(){try{return localStorage.getItem('mini-playroom-sound')!=='off';}catch{return true;}}
  // Both music tracks are already attenuated; do not rely on media volume on iOS.
