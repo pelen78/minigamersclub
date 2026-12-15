@@ -1,12 +1,22 @@
+// Glup's Moonlight Wish lines, sampled in the same 40 ms windows as the welcome.
+const storySpeech={
+ light:'00016fcbbaa87a5988bdcc9911000000000acb9dffdf738ffa77986',
+ forest:'000110bfff91dffa2111110000009fffa11febad7fec5db5777b753346a80',
+ hill:'0009cc6cfc1dff98fffff18ffeff6ffa11affffffe710019fdc36fff411ccecbd9501200',
+ home:'0008ffffffffffdd7efc48d91bfb2104feeecba9774100004ffb20fffdda7fffcffaffcffdefdbbb9aa5320',
+};
 // The waving pose occupies the bottom-left 418px square of the playroom atlas.
-function animateHomeGlup(button, clip) {
+function animateHomeGlup(button, clip, sceneId) {
  const canvas=button.querySelector('canvas'), ctx=canvas.getContext('2d');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const atlas=new Image();
  atlas.src='assets/playroom-atlas.png';
- let frame, start=performance.now()-2300;
+ let frame, stopped=false, start=performance.now()-(sceneId?0:2300);
+ const walking=sceneId==='forest'||sceneId==='hill';
+ const lookingUp=['lake','moon','home','goodnight'].includes(sceneId);
+ const curious=sceneId==='light'||sceneId==='lost';
  // RMS of glup-welcome.mp3 sampled every 40 ms, quantized to 4 bits.
- const levels=Array.from('8bcb8753210000bdb9767525aca850110002c9ca87600001accbabdaa9226558dcb686ba876531000000001389763ba6caa3ec7300089acbb1101dfa87432100',x=>parseInt(x,16)/15);
+ const levels=Array.from(sceneId ? (storySpeech[sceneId]||'') : '8bcb8753210000bdb9767525aca850110002c9ca87600001accbabdaa9226558dcb686ba876531000000001389763ba6caa3ec7300089acbb1101dfa87432100',x=>parseInt(x,16)/15);
  function drawAtlas(){ctx.drawImage(atlas,0,836,418,418,0,0,418,418);}
  function part(path){
   ctx.save();ctx.clip(path);drawAtlas();ctx.restore();
@@ -25,18 +35,35 @@ function animateHomeGlup(button, clip) {
   const path=new Path2D();path.ellipse(x,y,w,h,0,0,Math.PI*2);
   part(path);ctx.restore();
  }
+ // Lift alternate feet while keeping the upper edge tucked under the body.
+ function step(x,lift){
+  ctx.save();
+  ctx.translate(0,-12*lift);
+  ctx.beginPath();ctx.rect(x,270,110,104);ctx.clip();
+  part(feet);ctx.restore();
+ }
  function draw(now){
-  if(!button.isConnected)return;
-  const t=(now-start)/1000, talking=!clip.paused&&!clip.ended;
-  const pos=clip.currentTime*25, i=Math.floor(pos);
+  if(stopped||!button.isConnected)return;
+  const t=(now-start)/1000, talking=clip&&!clip.paused&&!clip.ended;
+  const stride=walking&&t<4 ? Math.sin(t*Math.PI*2) : 0;
+  const sway=Math.sin(t*2.4);
+  const lean=curious ? .10+.095*sway : lookingUp ? -.085+.055*sway : .075*stride;
+  const nod=sceneId ? .03*sway+.045*Math.abs(stride) : 0;
+  const pos=clip ? clip.currentTime*25 : 0, i=Math.floor(pos);
   const level=(levels[i]||0)*(1-pos+i)+(levels[i+1]||0)*(pos-i);
-  const wave=Math.min(1,Math.max(0,2.2-t))*Math.sin(t*10);
+  const greeting=sceneId==='goodnight'||sceneId==='home';
+  const wave=sceneId
+   ? (greeting ? .6+.4*Math.cos(t*2) : .32)*Math.sin(t*(greeting?9:5))
+   : Math.min(1,Math.max(0,2.2-t))*Math.sin(t*10);
   const blink=Math.max(0,1-Math.abs((t+1.8)%3.65-3.3)/.135);
   ctx.clearRect(0,0,418,418);
-  part(feet);
+  if(stride){
+   step(110,Math.max(0,stride));
+   step(220,Math.max(0,-stride));
+  }else part(feet);
   ctx.save();ctx.translate(211,296);
-  ctx.rotate(.024*Math.sin(t*2)+.035*wave);
-  ctx.scale(1, .967+.009*Math.sin(t*2.7)+(talking ? .008*Math.sin(t*6) : 0));
+  ctx.rotate(lean+.024*Math.sin(t*2)+.035*wave);
+  ctx.scale(1, .967-nod+.009*Math.sin(t*2.7)+(talking ? .008*Math.sin(t*6) : 0));
   ctx.translate(-211,-296);
   part(body);
   // Fill behind the raised hand as it swings away from the cheek.
@@ -65,17 +92,19 @@ function animateHomeGlup(button, clip) {
  }
  function refresh(){
   cancelAnimationFrame(frame);
-  if(!button.isConnected||!atlas.naturalWidth)return;
+  if(stopped||!button.isConnected||!atlas.naturalWidth)return;
   if(reduced.matches){ctx.clearRect(0,0,418,418);drawAtlas();}
   else draw(performance.now());
   canvas.style.background='none';
+  if(sceneId)button.style.backgroundImage='none';
  }
  atlas.onload=refresh;
  reduced.addEventListener('change',refresh);
  return {
   ready:atlas.decode().catch(()=>{}),
+  speak(audio){clip=audio;},
   wave(){start=performance.now();},
-  stop(){cancelAnimationFrame(frame);reduced.removeEventListener('change',refresh);}
+  stop(){stopped=true;cancelAnimationFrame(frame);reduced.removeEventListener('change',refresh);}
  };
 }
 

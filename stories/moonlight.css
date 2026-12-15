@@ -27,7 +27,7 @@
 .moon-home .moon-little-star{left:59%;bottom:65%;animation:moon-star-rise 4s ease-out both,moon-star-glow 4s 4s ease-in-out infinite}.moon-home .moon-glup{left:31%;bottom:9%}
 .moon-goodnight .moon-little-star{left:60%;bottom:65%;width:65px}.moon-goodnight .moon-glup{left:32%;bottom:-3%}.moon-goodnight .moon-foreground{position:absolute;z-index:3;left:24%;bottom:-19%;width:45%;height:30%;border-radius:50%;background:#53776e}.moon-goodnight .moon-path{display:none}
 .readalong-copy{padding:21px 24px 24px;text-align:center;background:var(--paper)}.readalong-copy h1{font:700 clamp(23px,2.6vw,32px)/1.2 var(--display);margin:0 0 10px}.readalong-copy p{font:400 clamp(21px,2vw,27px)/1.3 var(--body);max-width:760px;margin:0 auto;color:var(--ink)}.readalong-ending{display:flex;align-items:center;gap:10px}.readalong-again{display:flex;align-items:center;gap:8px;min-height:54px;padding:8px 18px;border:2px solid #fff8e8;border-radius:18px;background:var(--teal);color:#fff;font:400 20px/1.1 var(--body)}.readalong-again span{font-size:28px}.readalong-book .book-pager{gap:12px}.readalong-book h1:focus{outline:none}
-@keyframes moon-twinkle{50%{opacity:.35}}@keyframes moon-star-glow{50%{filter:drop-shadow(0 0 28px #ffe9ae99)}}@keyframes moon-cloud-drift{to{translate:35px 0}}@keyframes moon-firefly-float{50%{translate:12px -10px}}@keyframes moon-water{50%{scale:1.15;opacity:.45}}@keyframes moon-star-rise{from{translate:0 150px;scale:.8}to{translate:0 0;scale:1}}
+@keyframes moon-twinkle{50%{opacity:.35}}@keyframes moon-star-glow{50%{filter:drop-shadow(0 0 28px #ffe9ae99)}}@keyframes moon-cloud-drift{to{translate:35px 0}}@keyframes moon-firefly-float{25%{translate:8cqw -13cqh;rotate:22deg}55%{translate:15cqw 2cqh;rotate:-12deg}80%{translate:5cqw 8cqh;rotate:-26deg}}@keyframes moon-water{50%{scale:1.15;opacity:.45}}@keyframes moon-star-rise{from{translate:var(--launch-x,5cqw) 33cqh;scale:.8;rotate:-16deg}45%{translate:12cqw 20cqh;rotate:13deg}to{translate:0 0;scale:1}}
 @media(max-width:760px){.moon-scene{height:300px}.moon-glup{width:190px;left:13%;bottom:4%}.moon-disc{right:14%;width:70px}.moon-little-star{left:60%;width:66px}.moon-lost .moon-glup{left:13%}.moon-lost .moon-little-star{left:65%;width:73px}.moon-forest .moon-little-star,.moon-firefly .moon-little-star{left:54%;bottom:25%}.moon-lake .moon-glup{left:0;width:170px}.moon-scene.moon-lake>.moon-little-star{left:38%;bottom:24%}.moon-hill .moon-glup,.moon-moon .moon-glup{left:15%;bottom:10%}.moon-hill .moon-little-star,.moon-moon .moon-little-star{left:56%;bottom:32%}.moon-moon .moon-disc{width:90px}.moon-home .moon-glup,.moon-goodnight .moon-glup{left:19%}.moon-goodnight .moon-little-star{width:52px}.readalong-copy{padding:20px 18px;min-height:164px;align-content:center}.readalong-copy p{font-size:20px}.narration-replay{width:45px;height:46px}.readalong-book .story-book-name{max-width:160px}.readalong-ending{gap:6px}.readalong-again{font-size:13px;min-height:48px;padding:5px 9px;gap:4px}.readalong-ending .book-home{min-height:48px}.readalong-book .book-pager:has(.readalong-ending){flex-wrap:wrap}.readalong-book .book-pager:has(.readalong-ending)>.story-page-number{flex:1;text-align:right}.readalong-ending{width:100%;justify-content:flex-end}.readalong-ending .book-home span{display:inline;font-size:13px}.readalong-book .book-pager{padding:12px}}
 @media(prefers-reduced-motion:reduce){.moon-scene *{animation:none!important;transition:none!important}}
 .narration-button{display:inline-flex;align-items:center;gap:8px;min-height:50px;margin-top:14px;padding:8px 20px;border:2px solid #dfddcb;border-radius:18px;background:var(--mint);color:var(--ink);font:400 20px/1.1 var(--body);cursor:pointer}.narration-button span{font-size:22px;line-height:1}.narration-start{min-height:58px;padding:10px 28px;border-color:#fff8e8;background:var(--teal);color:#fff;font-size:19px;box-shadow:0 6px 16px rgba(75,142,137,.3)}
@@ -90,3 +90,56 @@ body[data-screen=story]:has(.readalong-book) main{height:100%;min-height:0;paddi
 @keyframes talk-hint-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}
 @keyframes talk-hop{0%,100%{translate:0 0}40%{translate:0 -12px}}
 @media(prefers-reduced-motion:reduce){.talk-ready .talk-hint{animation:none}.talk-speaking,.moon-little-star.talk-speaking{animation:none}}
+
+/* Keep the dialogue buttons and their hints on the same path as the artwork. */
+.moon-glup canvas{display:block;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .moon-scene:is(.moon-forest,.moon-hill)>:is(.moon-glup,.moon-little-star){
+  animation:wish-walk 4s linear both;
+ }
+ .moon-hill{--climb:min(4cqw,8cqh)}
+ .moon-scene .moon-little-star>svg{
+  animation:wish-float 2.8s ease-in-out infinite;
+ }
+ .moon-lost .moon-little-star>svg{animation:wish-sigh 3s ease-in-out infinite}
+ :is(.moon-forest,.moon-hill) .moon-little-star>svg{animation:wish-carry .5s ease-in-out 8,wish-float 3s 4s ease-in-out infinite}
+ .moon-moon .moon-little-star>svg{animation:wish-spark 3s ease-in-out infinite}
+ .moon-scene .wish-eyes,.moon-scene .wish-mouth{transform-box:fill-box;transform-origin:center}
+ .moon-scene .wish-eyes{animation:wish-blink 4.1s infinite}
+ .moon-scene .moon-disc>svg{animation:wish-nod 5s ease-in-out infinite}
+ .moon-lake .moon-disc>svg,.moon-moon .moon-disc>svg{animation-duration:2.8s}
+ .moon-scene .talk-speaking .wish-mouth{animation:wish-speak .28s ease-in-out infinite}
+ .moon-firefly>span.moon-firefly::before,.moon-firefly>span.moon-firefly::after{
+  transform-origin:right bottom;animation:wish-flutter .13s ease-in-out infinite alternate;
+ }
+ .moon-firefly>span.moon-firefly::after{transform-origin:left bottom}
+}
+@keyframes wish-walk{
+ from{transform:translate(-11cqw,var(--climb,0px))}
+ to{transform:translate(9cqw,calc(-1 * var(--climb,0px)))}
+}
+@keyframes wish-float{
+ 25%{transform:translate(5%,-12%) rotate(8deg)}
+ 50%{transform:translate(0,-21%)}
+ 75%{transform:translate(-5%,-10%) rotate(-8deg)}
+}
+@keyframes wish-sigh{
+ 35%{transform:translateY(-10%) rotate(-9deg)}
+ 68%,80%{transform:translateY(5%) rotate(7deg) scale(1.04,.92)}
+}
+@keyframes wish-carry{50%{transform:translateY(-10%) rotate(5deg)}}
+@keyframes wish-spark{50%{transform:translateY(-35%) rotate(12deg) scale(1.23);filter:drop-shadow(0 0 12px #fff6a5)}}
+@keyframes wish-blink{0%,62%,68%,100%{transform:scaleY(1)}65%{transform:scaleY(.08)}}
+@keyframes wish-nod{50%{transform:translateY(9%) rotate(-10deg)}}
+@keyframes wish-speak{50%{transform:scale(.8,1.8)}}
+@keyframes wish-flutter{to{transform:scaleY(.22)}}
+
+/* Leave space for the star beside Glup's hand and beside the moon. */
+.moon-scene:is(.moon-home,.moon-goodnight) .moon-little-star{left:55%;bottom:62%}
+@media(max-width:760px){
+ .moon-scene:is(.moon-forest,.moon-firefly,.moon-hill,.moon-moon,.moon-home) .moon-glup{left:7%}
+ .moon-scene:is(.moon-forest,.moon-firefly,.moon-hill,.moon-moon) .moon-little-star{left:62%}
+ .moon-scene.moon-lake>.moon-little-star{left:54%}
+ .moon-scene.moon-firefly>span.moon-firefly{left:73%;top:34%}
+ .moon-scene:is(.moon-home,.moon-goodnight) .moon-little-star{left:42%;bottom:68%;--launch-x:19cqw}
+}
