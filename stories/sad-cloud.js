@@ -13,7 +13,7 @@ const rainTimes=[
 ];
 window.SadCloudStory={
  id:'glup-sad-cloud',title:'Glup and the Sad Cloud',format:'read-along',theme:'rain',
- music:encodeURI('audio/read aloud moonlight wish/moonlight-music-soft.mp3'),
+ music:'audio/soft-pages-turning.mp3',
  scenes:[
   ['sneeze','A Little Sneeze','Glup heard a sniffle. Then, ACHOO! A little cloud sneezed right over his head.','glup','Whoa! Bless you, little cloud!'],
   ['hide','Behind the Hill','The little cloud hid behind a hill. Glup peeked over to say hello.','cloud','I wish I could hide my rain.'],

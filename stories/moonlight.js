@@ -52,7 +52,7 @@ window.ReadAlongPlayer=(()=>{
   narration=new Audio(src);const audio=narration,times=book.scenes[page].wordTimes;talkHint(false);if(times)followWords(audio,times);audio.addEventListener('ended',()=>{if(audio===narration)talkHint(true);});narration.play().catch(()=>{});}
  function narrationButton(){return started?'<button class="narration-button" data-read-action="narration"><span aria-hidden="true">↻</span> Repeat</button>':'<button class="narration-button narration-start" data-read-action="start"><span aria-hidden="true">▶</span> Start</button>';}
  function soundOn(){try{return localStorage.getItem('mini-playroom-sound')!=='off';}catch{return true;}}
- // The music file is already attenuated (~19 dB); do not rely on media volume on iOS.
+ // Both music tracks are already attenuated; do not rely on media volume on iOS.
  function startMusic(){stopMusic();if(!book.music||!soundOn())return;music=new Audio(book.music);music.loop=true;music.play().catch(()=>{});}
  function stopMusic(){if(music){music.pause();music=null;}}
  document.addEventListener('visibilitychange',()=>{if(!music)return;if(document.hidden)music.pause();else music.play().catch(()=>{});});
