@@ -26,8 +26,8 @@ window.SadCloudStory={
   ['dance','Rain and Shine','The sun came out. Under a rainbow, Glup and the flowers danced in the rain.','glup','Rain or shine, you’re my friend!']
  ].map(([id,title,text,who,line],index)=>({
   id,title,text,who,line,page:index+1,wordTimes:rainTimes[index],speech:rainSpeech[id],
-  audioNarration:'audio/sad-cloud/'+(index+1)+'.mp3',
-  talkAudio:'audio/sad-cloud/'+id+'.mp3'+(who==='glup'?'?v=2':'')
+  audioNarration:'audio/sad-cloud/'+(index+1)+'.mp3'+(index===0?'?v=2':''),
+  talkAudio:'audio/sad-cloud/'+id+'.mp3'+(who==='glup'||who==='cloud'?'?v=2':'')
  }))
 };
 
@@ -86,11 +86,19 @@ window.SadCloudStory.art=(()=>{
     <div class="rain-field">${repeat(38,i=>`<i style="left:${i*37%100}%;top:${i*21%91}%"></i>`)}</div>
     ${p>=6?`<div class="rain-pool">${repeat(3,i=>`<i style="--i:${i}"></i>`)}</div>`:''}
     ${p>=6?repeat(p===9?14:34,i=>`<i class="rain-streak" style="left:${25+i*17%71}%;animation-delay:-${i*.23}s;animation-duration:${.86+i%5*.11}s"></i>`):''}
-    ${[1,4,5].includes(p)?'<i class="rain-tear"></i>':''}
+    ${[1,5].includes(p)?'<i class="rain-tear"></i>':''}
    </div>
    ${actor('cloud','rain-cloud',cloud(p))}
    ${actor('glup','story-glup moon-glup','')}
    ${garden}
+   ${p===4?`<div class="first-drop" aria-hidden="true">
+    <svg viewBox="0 0 64 82">
+     <defs><linearGradient id="water-blue" x2="0" y2="1"><stop stop-color="#90efff"/><stop offset="1" stop-color="#0080e7"/></linearGradient></defs>
+     <path d="M32 4C26 21 6 37 6 52a26 26 0 0 0 52 0C58 37 38 21 32 4Z" fill="url(#water-blue)" stroke="white" stroke-width="4" stroke-linejoin="round"/>
+     <path d="M28 32Q16 48 19 55" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>
+    </svg>
+    ${repeat(5,i=>`<i style="--angle:${i*34-68}deg"></i>`)}
+   </div>`:''}
    ${p>=8?`<span class="rain-spray" aria-hidden="true">${repeat(8,i=>`<i style="--dx:${(i%2?1:-1)*(9+i*.9)}cqw;--dy:-${8+i%3*6}cqh"></i>`)}</span>`:''}
   </div>`;
  }

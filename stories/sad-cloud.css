@@ -115,3 +115,54 @@
  .rain-scene .rain-tear,.rain-scene .rain-spray,.rain-scene .rain-streak{display:none}
  .rain-open .bud-head,.rain-open .bud-petals{transform:none}
 }
+
+/* Plip! The bottom of the drop and the top petal share a landing point. */
+.rain-drop .rain-cloud{left:65%;top:24%}
+.rain-drop .rain-cloud .puff{animation:plip-nod 3.6s ease-in-out infinite}
+.rain-drop .rain-stem,.rain-drop .first-drop{
+ --bud-size:min(22cqw,26cqh);
+ --landing:calc(90cqh - var(--bud-size)*.91);
+}
+.rain-scene.rain-drop:not(.rain-bright) .rain-stem{
+ left:65%;bottom:10%;translate:-50% 0;width:var(--bud-size);scale:1;
+ animation:plip-lift 1.2s 2.18s both;
+}
+.rain-drop .rain-flower{animation-delay:3.4s}
+.rain-drop .rain-stem .bud-head{animation:wake-up 1.2s 2.22s both}
+.rain-drop .bud-petals{animation:plip-open 1s 2.5s both}
+@keyframes plip-open{from{transform:rotate(-20deg) scale(.77)}70%{transform:rotate(8deg) scale(1.12)}to{transform:none}}
+.first-drop{
+ position:absolute;z-index:5;pointer-events:none;left:65%;top:var(--landing);
+ width:clamp(32px,min(11cqw,12cqh),72px);translate:-50% -100%;
+ filter:drop-shadow(0 3px 4px #14599155);
+}
+.first-drop svg{transform-origin:50% 100%;animation:plip-fall 2.4s both}
+.first-drop i{
+ position:absolute;bottom:0;left:44%;width:21%;aspect-ratio:1;
+ background:#29b5ff;border:2px solid white;border-radius:50%;
+ rotate:var(--angle);opacity:0;animation:plip-burst .72s 2.18s ease-out forwards;
+}
+@keyframes plip-nod{50%{transform:translateY(4%) rotate(-4deg)}}
+@keyframes plip-fall{
+ 0%{transform:translateY(calc(24cqh + min(9cqw,18cqh,106px) - var(--landing))) scale(.1)}
+ 35%{transform:translateY(calc(24cqh + min(9cqw,18cqh,106px) + 75% - var(--landing))) scale(.98)}
+ 45%{transform:translateY(calc(24cqh + min(9cqw,18cqh,106px) + 90% - var(--landing))) scale(.9,1.1);animation-timing-function:ease-in}
+ 91%{transform:none;opacity:1}
+ 96%{transform:scale(1.4,.32);opacity:1}
+ 100%{transform:scale(1.5,.05);opacity:0}
+}
+@keyframes plip-burst{
+ 0%{transform:translateY(0);opacity:1}
+ 65%{transform:translateY(-10cqh);opacity:1}
+ 100%{transform:translateY(-9cqh) scale(.25);opacity:0}
+}
+@keyframes plip-lift{
+ 0%{transform:scaleY(.78)}
+ 15%{transform:scaleY(.68)}
+ 80%{transform:scaleY(1.06)}
+ 100%{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .rain-drop .first-drop{top:52%}
+ .rain-drop .bud-head,.rain-drop .bud-petals{transform:none}
+}
