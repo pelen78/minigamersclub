@@ -29,8 +29,10 @@ Read-along pages have no task state, targets, counters or completion gates. Next
 
 Verified: all nine pages on desktop and at 320px, back, restart, return to the right shelf, disabled narration placeholders, no horizontal overflow, silent story audio, and both existing book entry points plus Munchy Bug's first interaction gate.
 
+The moon in Across the Lake uses Candy - Young and Sweet (ElevenLabs, Eleven v4) in `audio/read aloud moonlight wish/moon5.mp3`.
+
 ## Glup and the Sad Cloud
 
 The fourth library card opens a nine-page read-along. `sad-cloud.js` provides the scenes, inline SVG artwork, word timings, character reactions and replay hook. `sad-cloud.css` handles the garden, weather, character motion and reduced-motion layout. The shared reader in `moonlight.js` selects the illustration adapter from the book. Glup uses the same canvas as the home screen and Moonlight Wish.
 
-The 18 English clips in `audio/sad-cloud/` were synthesized locally with Kokoro (af_heart narrator, am_fenrir Glup, af_bella cloud and af_sky flower). Numbered MP3s are narrations, named files are character lines. If replacing them, update `rainTimes` in seconds for each word and `rainSpeech` for Glup's lines (40 ms RMS windows, one hexadecimal digit per window). The music is shared with Moonlight Wish.
+In `audio/sad-cloud/`, Glup uses ElevenLabs Little Dude II - Cartoon Character (Eleven v4) for sneeze, listen, thirst and dance. The remaining 14 clips use Kokoro (af_heart narrator, af_bella cloud and af_sky flower). Numbered MP3s are narrations, named files are character lines. If replacing them, update `rainTimes` in seconds for each word and `rainSpeech` for Glup's lines (40 ms RMS windows, one hexadecimal digit per window). The music is shared with Moonlight Wish.

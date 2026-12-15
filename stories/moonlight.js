@@ -13,7 +13,7 @@ window.MoonlightStory={
   {id:'moon',title:'The Moon Helps',text:'The moon smiled down, and the little star began to shine brighter than ever.',description:'A smiling moon shines on Glup and the little star, which glows with warm golden light.',talk:{who:'star',line:'star7'}},
   {id:'home',title:'Back Home',text:'Then, with one bright sparkle, the little star floated back home.',description:'Glup watches the little star float up from the hill into the sky.',talk:{who:'glup',line:'glup8'}},
   {id:'goodnight',title:'Goodnight, Little Star',text:'Glup waved goodbye. And every night after that, one little star seemed to shine just for him.',description:'Glup rests on the hill looking up at his little star shining beside the moon.'}
- ].map((scene,i)=>({...scene,audioNarration:encodeURI(`audio/read aloud moonlight wish/${i+1}.mp3`),wordTimes:moonlightWordTimes[i],talkAudio:scene.talk?encodeURI(`audio/read aloud moonlight wish/${scene.talk.line}.mp3`):null}))
+ ].map((scene,i)=>({...scene,audioNarration:encodeURI(`audio/read aloud moonlight wish/${i+1}.mp3`),wordTimes:moonlightWordTimes[i],talkAudio:scene.talk?encodeURI(`audio/read aloud moonlight wish/${scene.talk.line}.mp3${scene.talk.who==='moon'?'?v=2':''}`):null}))
 };
 
 /* The atlas background remains visible until the canvas is ready. */

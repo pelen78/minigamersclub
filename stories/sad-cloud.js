@@ -1,5 +1,5 @@
 'use strict';
-const rainSpeech={"sneeze": "0000016ffffb43dffa114ec8fa9122cfcb653311100000000000000", "listen": "000003ef5108fffb7ffd611bfe9b7018a8432100000000000000", "thirst": "0000015ef7021efc59d7157ccdf2001975775322100000000000000", "dance": "0000015fffffe86fa656fffefcfeefc9111ff954311000000000000000"};
+const rainSpeech={"sneeze": "0168cfeffeffae9632000000002539dfec71117efa6669a698352ff888ad861000000000", "listen": "008fda110ffdb7667fffa664dfffdcf78bd964200000", "thirst": "008ffcb5122000000002dea66dfb21dbcfc7101ffaa8774410000", "dance": "0036ffcbbbdeddc334ff9aba9989510000367afcbb98ca8a4116fe843221221000000000"};
 const rainTimes=[
 [[0.0, 0.58], [0.58, 0.72], [0.72, 0.86], [0.86, 1.34], [1.9, 2.08], [2.08, 2.5], [3.14, 3.2], [3.2, 3.34], [3.34, 3.58], [3.58, 4.32], [4.32, 4.52], [4.52, 4.82], [4.82, 4.96], [4.96, 5.2]],
 [[0.0, 0.38], [0.38, 0.52], [0.52, 0.88], [0.88, 1.34], [1.34, 1.68], [1.68, 1.86], [1.86, 2.04], [2.82, 2.98], [2.98, 3.16], [3.16, 3.46], [3.46, 3.62], [3.62, 3.78], [3.78, 4.3]],
@@ -27,7 +27,7 @@ window.SadCloudStory={
  ].map(([id,title,text,who,line],index)=>({
   id,title,text,who,line,page:index+1,wordTimes:rainTimes[index],speech:rainSpeech[id],
   audioNarration:'audio/sad-cloud/'+(index+1)+'.mp3',
-  talkAudio:'audio/sad-cloud/'+id+'.mp3'
+  talkAudio:'audio/sad-cloud/'+id+'.mp3'+(who==='glup'?'?v=2':'')
  }))
 };
 
