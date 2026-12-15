@@ -1,0 +1,117 @@
+.home-shelves .story-cover-art.rain-cover{background:linear-gradient(#82c6ee,#e5f9fb)}
+.home-shelves .story-cover-art.rain-cover .cover-bug{width:min(88%,calc(var(--home-story-art-height)*1.28));bottom:6%}
+@media(min-width:761px){
+ .home-shelves .home-stories .story-shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .home-shelves .home-stories .story-cover-title{font-size:clamp(16px,1.43vw,24px);padding:7px 10px}
+ .home-shelves .home-stories .story-open-icon{display:none}
+}
+@media(min-width:371px) and (max-width:760px){
+ .home-shelves .home-stories .story-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:371px){
+ .home-shelves .home-stories .story-shelf:has(.story-cover[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.readalong-book .rain-scene{background:linear-gradient(#88b6df,#c2e1f6 48%,#fef4d1 82%);--ground:#b8d888;--shade:#72b494}
+.readalong-book .rain-bright{background:linear-gradient(#62c9f8,#c3f1fb 54%,#fff7bd);--ground:#bee976;--shade:#4eaf80}
+.rain-scene svg,.rain-cover .puff{display:block;width:100%;height:auto;stroke:none;fill:none;overflow:visible}
+.rain-sky,.rain-sky>* , .rain-scene .rain-cloud,.rain-stem,.rain-spray{position:absolute;display:block}
+.rain-sky{inset:0;pointer-events:none}
+.rain-wisp{left:6%;top:20%;width:15%;height:4%;border-radius:100%;background:#ffffff63;box-shadow:4cqw -2cqh 0 #ffffff4d;animation:drift-by 10s ease-in-out infinite alternate}
+.rain-wisp:nth-child(2){left:79%;top:38%;animation-delay:-6s}
+.rain-hills,.rain-bank,.rain-field{border-radius:50% 50% 0 0;bottom:-22%}
+.rain-hills{left:-25%;width:93%;height:70%;background:linear-gradient(160deg,#95cfac,#65b3a8);transform:rotate(8deg)}
+.rain-bank{right:-28%;width:100%;height:76%;background:linear-gradient(162deg,#c9e590,#6bbe93);transform:rotate(-10deg)}
+.rain-field{left:-10%;width:120%;height:54%;background:linear-gradient(var(--ground),var(--shade) 70%)}
+.rain-field i{position:absolute;width:min(1.2cqw,14px);height:min(1.2cqh,7px);background:#fffac5aa;border-radius:100%;box-shadow:1cqw 1cqh #48896444}
+.rain-field i:nth-child(3n){background:#fff7d1;box-shadow:.4cqw -.7cqh #fff7d1,-.4cqw -.7cqh #fff7d1}
+.rain-cloud{width:min(35cqw,71cqh,410px);left:60%;top:26%;transform:translate(-50%,-50%);filter:drop-shadow(0 1.6cqh 1.4cqh #38548633);z-index:2}
+.puff{transform-origin:50% 70%;animation:puff-bob 3s ease-in-out infinite}
+.puff-eye,.puff-hand,.puff-brow,.rain-mouth,.bud-leaf{transform-box:fill-box;transform-origin:center}
+.puff-eye{animation:rain-blink 3.6s infinite}
+.puff-brow{animation:brow-lift 2.7s ease-in-out infinite}
+.puff-face{animation:rain-look 4s ease-in-out infinite}
+.puff-hand{transform-origin:right center;animation:puff-wave 2s ease-in-out infinite}
+.rain-bright .puff-hand{animation-duration:.85s}
+.rain-scene .talk-speaking .rain-mouth{animation:rain-chat .24s ease-in-out infinite}
+.rain-scene .talk-hint{width:clamp(30px,9cqh,46px);height:auto;aspect-ratio:1;margin:0;left:50%;translate:-50% 0;top:auto;bottom:95%;z-index:6}
+.rain-scene .talk-hint svg{width:60%;stroke:#284744;stroke-width:3}
+.rain-cloud .talk-hint{bottom:auto;top:93%}
+.rain-cloud .talk-hint svg{rotate:180deg}
+.readalong-book .rain-scene .moon-glup{left:14%;bottom:1%;width:min(33cqw,70cqh,375px);transform-origin:50% 84%;animation:rain-rock 2.4s ease-in-out infinite}
+.rain-stem{width:min(11cqw,24cqh,130px);bottom:10%;left:calc(46% + var(--i)*12%);z-index:3;transform-origin:50% 95%;animation:rain-grow 1.6s var(--delay) both}
+.rain-stem:nth-child(even){bottom:6%}
+.rain-flower{width:100%;position:relative;display:block;transform-origin:50% 93%;animation:rain-rock 2s var(--delay) ease-in-out infinite alternate}
+.bud-head{transform-origin:60px 83px;transform:rotate(36deg) scale(.68)}
+.bud-petals{transform-origin:60px 60px;transform:scale(.7)}
+.bud-leaf{animation:puff-wave 2s var(--delay) infinite alternate}
+.rain-scene:not(.rain-bright,.rain-thirst) .rain-stem{left:57%;width:min(17cqw,27cqh);scale:.8}
+.rain-scene:is(.rain-sneeze,.rain-hide,.rain-listen) .rain-stem{scale:.56}
+.rain-scene:is(.rain-drop,.rain-thirst,.rain-shower,.rain-open) .bud-head{animation:wake-up 1.3s calc(.9s + var(--delay)) both}
+.rain-open .bud-petals{animation:petal-pop 1.25s var(--delay) both}
+.rain-open .rain-flower{animation:flower-dance 1.35s var(--delay) ease-in-out infinite}
+.rain-open .puff{animation:puff-bob 1.8s infinite ease-in-out}
+.rain-sneeze .puff{animation:puff-sneeze 4.4s infinite}
+.readalong-book .rain-sneeze .moon-glup{animation:startle 4.4s infinite}
+.rain-hide .rain-cloud{z-index:auto;animation:peek 4.2s ease-in-out both}
+.rain-hide .rain-bank{z-index:1;height:82%}
+.rain-hide .rain-field{z-index:1}
+.rain-hide .rain-cloud:is(.talk-ready,.talk-speaking){z-index:3}
+.readalong-book :is(.rain-hide,.rain-thirst) .moon-glup{animation:garden-walk 4s linear both}
+.readalong-book .rain-listen .moon-glup{animation:sit 2.6s ease-in-out both}
+.rain-splash .puff{animation:giggle 1s ease-in-out infinite}
+.readalong-book :is(.rain-splash,.rain-dance) .moon-glup{animation:rain-jump 1.8s infinite}
+.rain-pool{width:35%;height:10%;left:12%;bottom:6%;border-radius:50%;background:#95e3ee;box-shadow:inset 0 .8cqh #64bed4}
+.rain-pool i{position:absolute;left:calc(10% + var(--i)*25%);top:30%;width:24%;height:40%;border-radius:100%;border:2px solid #fffa;animation:pool-rings 1.4s calc(var(--i)*-.5s) infinite}
+.rain-streak,.rain-tear,.rain-spray i{background:#54b7f0;border-radius:55% 45% 60% 40%;box-shadow:inset 2px -2px #378ac894}
+.rain-streak{top:25%;width:min(1cqw,8px);height:4cqh;animation:rain-fall 1s infinite linear}
+.rain-tear{width:min(5cqw,6cqh);aspect-ratio:1;top:34%;left:62%;border-radius:0 60% 60% 60%;border:2px solid #d0f6ff;animation:plip 3s infinite}
+.rain-sneeze .rain-tear{animation:plip 4.4s 1.25s infinite backwards}
+.rain-spray{left:29%;bottom:12%;z-index:4}
+.rain-spray i{position:absolute;width:min(2cqw,14px);height:3cqh;animation:spray 1.8s infinite}
+.rain-bow{bottom:24%;left:6%;max-width:88%;max-height:70%;animation:bow-rise 2.5s ease-out both}
+.rain-sun{left:10%;top:10%;width:min(12cqw,18cqh);aspect-ratio:1;border-radius:50%;background:#ffe76f;box-shadow:0 0 0 1.5cqh #fff7aa77,0 0 5cqh 2cqh #fff6b8;animation:shine 2s infinite alternate}
+@container (aspect-ratio < 3/2){
+ .rain-scene .rain-cloud{width:min(58cqw,65cqh);left:60%;top:25%}
+ .readalong-book .rain-scene .moon-glup{width:min(55cqw,58cqh);left:0;bottom:4%}
+ .rain-scene .rain-stem{width:15cqw;left:calc(46% + var(--i)*12%)}
+ .rain-scene .rain-stem:nth-child(odd){bottom:18%}
+ .rain-scene .rain-tear{--fall:48cqh}
+ .rain-scene .rain-pool{width:42%;left:6%}
+ .rain-scene .rain-bow{bottom:34%}
+}
+@keyframes drift-by{to{translate:10cqw 3cqh}}
+@keyframes puff-bob{25%{transform:translate(-8%,5%) rotate(-6deg)}65%{transform:translate(7%,-4%) rotate(5deg) scale(1.04,.96)}}
+@keyframes rain-blink{0%,48%,55%,100%{scale:1}51%{scale:1 .06}}
+@keyframes brow-lift{45%{translate:0 -6px;rotate:10deg}}
+@keyframes rain-look{35%{transform:translate(-12px,5px)}70%{transform:translate(7px,-4px)}}
+@keyframes puff-wave{50%{rotate:31deg}}
+@keyframes rain-chat{50%{scale:.72 1.55}}
+@keyframes rain-rock{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes rain-grow{from{transform:scaleY(.35)}65%{transform:scaleY(1.1)}to{transform:scaleY(1)}}
+@keyframes wake-up{from{transform:rotate(40deg) scale(.66)}70%{transform:rotate(-12deg) scale(1.08)}to{transform:rotate(0)}}
+@keyframes petal-pop{from{transform:rotate(-55deg) scale(.35)}72%{transform:rotate(9deg) scale(1.14)}to{transform:none}}
+@keyframes flower-dance{25%{transform:rotate(-14deg) scaleY(.92)}50%{transform:scaleY(1.09)}75%{transform:rotate(14deg) scaleY(.94)}}
+@keyframes puff-sneeze{25%,39%{transform:rotate(7deg) scale(.92,1.07)}46%{transform:rotate(-11deg) scale(1.13,.77) translateY(13%)}55%{transform:rotate(4deg) scale(.94,1.06)}80%{transform:translateX(-7%)}}
+@keyframes startle{45%{transform:none}49%{transform:scale(1.09,.85)}56%{transform:translateY(-16%) rotate(-9deg)}65%{transform:scale(1.08,.87)}75%{transform:none}}
+@keyframes peek{0%,30%{translate:13cqw 33cqh;rotate:9deg}63%{translate:-3cqw 1cqh;rotate:-7deg}100%{translate:0 0}}
+@keyframes garden-walk{from{translate:-6cqw 0}to{translate:3cqw 0}}
+@keyframes sit{45%{transform:scale(1.08,.8) rotate(-6deg)}to{transform:scale(1.03,.91)}}
+@keyframes giggle{25%,75%{transform:scale(1.08,.89) rotate(-5deg)}50%{transform:translateY(-5%) rotate(5deg)}}
+@keyframes rain-jump{
+ 0%,100%{transform:none}
+ 15%{transform:scale(1.1,.8);animation-timing-function:ease-out}
+ 36%{transform:translateY(-26%) rotate(-9deg);animation-timing-function:ease-in}
+ 57%{transform:scale(1.13,.8) rotate(4deg)}
+ 70%{transform:scale(.96,1.04)}
+}
+@keyframes pool-rings{from{scale:.1}to{scale:1.5;opacity:0}}
+@keyframes rain-fall{from{translate:4cqw 0;rotate:10deg;opacity:0}25%{opacity:.9}to{translate:-2cqw 62cqh;opacity:0}}
+@keyframes plip{0%,8%{transform:rotate(45deg) scale(0)}24%{transform:rotate(45deg)}45%,100%{transform:translateY(var(--fall,39cqh)) rotate(45deg) scale(.4);opacity:0}}
+@keyframes spray{0%,55%,100%{opacity:0}56%{opacity:1;transform:none}70%{transform:translate(var(--dx),var(--dy))}88%{transform:translate(calc(var(--dx)*1.4),2cqh);opacity:0}}
+@keyframes bow-rise{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes shine{to{scale:1.13}}
+@media(prefers-reduced-motion:reduce){
+ .rain-cover *{animation:none!important}
+ .rain-scene .rain-tear,.rain-scene .rain-spray,.rain-scene .rain-streak{display:none}
+ .rain-open .bud-head,.rain-open .bud-petals{transform:none}
+}

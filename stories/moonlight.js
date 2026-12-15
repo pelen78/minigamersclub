@@ -31,7 +31,9 @@ window.ReadAlongPlayer=(()=>{
  const speaker='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM17 8q5 4 0 8M20 5q7 7 0 14"/></svg>';
  function stopNarration(){root?.querySelector('.talk-speaking')?.classList.remove('talk-speaking');cancelAnimationFrame(wordFrame);if(narration){narration.pause();narration=null;}if(talkVoice){talkVoice.pause();talkVoice=null;}highlight(-1);}
  function talkHint(show){root?.querySelector('.talk-button')?.classList.toggle('talk-ready',show);}
- function playTalk(){const src=book.scenes[page].talkAudio;if(!src)return;stopNarration();talkHint(false);const talk=root.querySelector('.talk-button');talk?.classList.remove('talk-speaking');void talk?.offsetWidth;talk?.classList.add('talk-speaking');talkVoice=new Audio(src);const voice=talkVoice;
+ function playTalk(){
+  book.art?.react(root,book.scenes[page]);
+  const src=book.scenes[page].talkAudio;if(!src)return;stopNarration();talkHint(false);const talk=root.querySelector('.talk-button');talk?.classList.remove('talk-speaking');void talk?.offsetWidth;talk?.classList.add('talk-speaking');talkVoice=new Audio(src);const voice=talkVoice;
   if(talk?.classList.contains('moon-glup'))glupMotion?.speak(voice);
   const finish=()=>{if(voice===talkVoice)talk?.classList.remove('talk-speaking');};
   voice.addEventListener('ended',finish);
@@ -39,7 +41,15 @@ window.ReadAlongPlayer=(()=>{
  function highlight(index){root?.querySelectorAll('.read-word').forEach((word,i)=>word.classList.toggle('reading',i===index));}
  function followWords(audio,times){const tick=()=>{if(audio!==narration)return;const now=audio.currentTime;let index=-1;for(let i=0;i<times.length;i++){if(times[i][0]<=now)index=i;else break;}if(index>=0&&now>times[index][1]+.3)index=-1;highlight(audio.ended?-1:index);if(!audio.ended)wordFrame=requestAnimationFrame(tick);};wordFrame=requestAnimationFrame(tick);}
  function words(scene){const list=scene.text.split(' ');if(!scene.wordTimes||scene.wordTimes.length!==list.length)return scene.text;return list.map(word=>`<span class="read-word">${word}</span>`).join(' ');}
- function playNarration(){const src=book.scenes[page].audioNarration;if(!src)return;stopNarration();narration=new Audio(src);const audio=narration,times=book.scenes[page].wordTimes;talkHint(false);if(times)followWords(audio,times);audio.addEventListener('ended',()=>{if(audio===narration)talkHint(true);});narration.play().catch(()=>{});}
+ function playNarration(replay=false){
+  const src=book.scenes[page].audioNarration;
+  if(!src)return;
+  stopNarration();
+  if(replay && book.art?.replay){
+   book.art.replay(root);
+   glupMotion?.wave();
+  }
+  narration=new Audio(src);const audio=narration,times=book.scenes[page].wordTimes;talkHint(false);if(times)followWords(audio,times);audio.addEventListener('ended',()=>{if(audio===narration)talkHint(true);});narration.play().catch(()=>{});}
  function narrationButton(){return started?'<button class="narration-button" data-read-action="narration"><span aria-hidden="true">↻</span> Repeat</button>':'<button class="narration-button narration-start" data-read-action="start"><span aria-hidden="true">▶</span> Start</button>';}
  function soundOn(){try{return localStorage.getItem('mini-playroom-sound')!=='off';}catch{return true;}}
  // The music file is already attenuated (~19 dB); do not rely on media volume on iOS.
@@ -49,17 +59,17 @@ window.ReadAlongPlayer=(()=>{
  function close(){glupMotion?.stop();glupMotion=null;stopNarration();stopMusic();events?.abort();events=null;root=null;}
  function open(element,home,entry){close();root=element;onHome=home;book=entry;page=0;started=false;startMusic();events=new AbortController();root.addEventListener('click',handle,{signal:events.signal});render();}
  function render(){stopNarration();if(page>0)started=true;const scene=book.scenes[page],last=page===book.scenes.length-1;
-  root.innerHTML=`<article class="storybook readalong-book" aria-labelledby="readalong-title"><nav class="story-toolbar" aria-label="Story controls"><button class="book-home" data-read-action="home" aria-label="Back to Stories">⌂<span>Stories</span></button><span class="story-book-name">${book.title}</span></nav><div class="readalong-page page-arrival">${window.MoonlightArt.scene(scene)}<div class="readalong-copy"><h1 id="readalong-title">${scene.title}</h1><p>${words(scene)}</p>${scene.audioNarration?narrationButton():''}</div></div><nav class="book-pager" aria-label="Book pages"><button class="page-arrow" data-read-action="back" aria-label="Back" ${page===0?'disabled':''}>‹</button><span class="story-page-number" aria-live="polite">${page+1} / ${book.scenes.length}</span>${last?'<div class="readalong-ending"><button class="readalong-again" data-read-action="restart"><span aria-hidden="true">↻</span> Read Again</button><button class="book-home" data-read-action="home" aria-label="Back to Stories">⌂<span>Back to Stories</span></button></div>':'<button class="page-arrow" data-read-action="next" aria-label="Next">›</button>'}</nav></article>`;
+  root.innerHTML=`<article class="storybook readalong-book" aria-labelledby="readalong-title"><nav class="story-toolbar" aria-label="Story controls"><button class="book-home" data-read-action="home" aria-label="Back to Stories">⌂<span>Stories</span></button><span class="story-book-name">${book.title}</span></nav><div class="readalong-page page-arrival">${(book.art||window.MoonlightArt).scene(scene)}<div class="readalong-copy"><h1 id="readalong-title">${scene.title}</h1><p>${words(scene)}</p>${scene.audioNarration?narrationButton():''}</div></div><nav class="book-pager" aria-label="Book pages"><button class="page-arrow" data-read-action="back" aria-label="Back" ${page===0?'disabled':''}>‹</button><span class="story-page-number" aria-live="polite">${page+1} / ${book.scenes.length}</span>${last?'<div class="readalong-ending"><button class="readalong-again" data-read-action="restart"><span aria-hidden="true">↻</span> Read Again</button><button class="book-home" data-read-action="home" aria-label="Back to Stories">⌂<span>Back to Stories</span></button></div>':'<button class="page-arrow" data-read-action="next" aria-label="Next">›</button>'}</nav></article>`;
   glupMotion?.stop();
   const glup=root.querySelector('.moon-glup');
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=418;
   canvas.setAttribute('aria-hidden','true');
   glup.prepend(canvas);
-  glupMotion=animateHomeGlup(glup,null,scene.id);
+  glupMotion=animateHomeGlup(glup,null,scene.id,scene.speech);
   root.querySelector('h1').setAttribute('tabindex','-1');root.querySelector('h1').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
   if(started&&soundOn())playNarration();
  }
- function handle(event){const button=event.target.closest('[data-read-action]');if(!button||button.disabled)return;switch(button.dataset.readAction){case 'home':onHome();break;case 'back':if(page>0){page--;render();}break;case 'next':if(page<book.scenes.length-1){page++;render();}break;case 'restart':page=0;render();break;case 'start':started=true;button.outerHTML=narrationButton();playNarration();break;case 'narration':playNarration();break;case 'talk':playTalk();break;}}
+ function handle(event){const button=event.target.closest('[data-read-action]');if(!button||button.disabled)return;switch(button.dataset.readAction){case 'home':onHome();break;case 'back':if(page>0){page--;render();}break;case 'next':if(page<book.scenes.length-1){page++;render();}break;case 'restart':page=0;render();break;case 'start':started=true;button.outerHTML=narrationButton();playNarration(true);break;case 'narration':playNarration(true);break;case 'talk':playTalk();break;}}
  return {open,close};
 })();
