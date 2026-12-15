@@ -1,6 +1,6 @@
 'use strict';
 window.MiniStory=(()=>{
- const books=[window.MunchyBugStory,window.LittleSeedStory,window.MoonlightStory,window.SadCloudStory],art=window.StoryArt;
+ const books=[window.MunchyBugStory,window.LittleSeedStory,window.MoonlightStory,window.SadCloudStory,window.RedBalloonStory],art=window.StoryArt;
  let book=books[0],drag=null,ignoreClickUntil=0;
  const icons={back:'‹',next:'›',home:'⌂',replay:'↻'};
  let page=0,progress=[],root=null,events=null,onHome=null;
@@ -22,7 +22,7 @@ const coverScenes=[
     </div>
    </header>
    <div class="story-shelf">${books.map((entry,index)=>`<button class="story-cover" data-action="story" data-story="${entry.id}" data-format="${entry.format||'play-along'}" aria-label="Read ${entry.title}">
-    <span class="story-cover-art ${entry.theme==='rain'?'rain-cover':entry.theme==='seed'?'seed-cover':entry.theme==='moonlight'?'moonlight-cover':''}" aria-hidden="true">
+    <span class="story-cover-art ${entry.theme?entry.theme+'-cover':''}" aria-hidden="true">
      <svg class="cover-landscape" viewBox="0 0 300 110" preserveAspectRatio="none">${entry.coverLandscape||coverScenes[index]}</svg><span class="cover-bug">${entry.coverArt|| (entry.theme==='seed'?window.SeedArt.plant(4,true):entry.theme==='moonlight'?window.MoonlightArt.star():art.bug())}</span>
      <span class="cover-spark">✦</span>
     </span>

@@ -12,6 +12,7 @@ function animateHomeGlup(button, clip, sceneId, speech) {
  const atlas=new Image();
  atlas.src='assets/playroom-atlas.png';
  let frame, stopped=false, start=performance.now()-(sceneId?0:2300);
+ const flying=button.classList.contains('sky-rider');
  const dancing=sceneId==='dance'||sceneId==='splash';
  const walking=['forest','hill','hide','thirst'].includes(sceneId);
  const lookingUp=['lake','moon','home','goodnight','sneeze','listen','shower','bloom'].includes(sceneId);
@@ -46,9 +47,9 @@ function animateHomeGlup(button, clip, sceneId, speech) {
  function draw(now){
   if(stopped||!button.isConnected)return;
   const t=(now-start)/1000, talking=clip&&!clip.paused&&!clip.ended;
-  const stride=dancing ? Math.sin(t*7) : walking&&t<4 ? Math.sin(t*Math.PI*2) : 0;
+  const stride=flying ? .78*Math.sin(t*4.3) : dancing ? Math.sin(t*7) : walking&&t<4 ? Math.sin(t*Math.PI*2) : 0;
   const sway=Math.sin(t*2.4);
-  const lean=dancing ? .115*Math.sin(t*7) : curious ? .10+.095*sway : lookingUp ? -.085+.055*sway : .075*stride;
+  const lean=flying ? .07*Math.sin(t*2.3) : dancing ? .115*Math.sin(t*7) : curious ? .10+.095*sway : lookingUp ? -.085+.055*sway : .075*stride;
   const nod=sceneId ? .03*sway+.045*Math.abs(stride) : 0;
   const pos=clip ? clip.currentTime*25 : 0, i=Math.floor(pos);
   const level=(levels[i]||0)*(1-pos+i)+(levels[i+1]||0)*(pos-i);
