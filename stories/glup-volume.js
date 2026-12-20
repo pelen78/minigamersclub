@@ -26,7 +26,13 @@ function createGlupVolume(canvas){
   const [x,y,z,r]=a, dx=b[0]-x,dy=b[1]-y,dz=b[2]-z,dr=b[3]-r;
   const x0=max(1,Math.floor(min(x-r,b[0]-b[3]))),x1=min(size-1,max(x+r,b[0]+b[3]));
   const y0=max(1,Math.floor(min(y-r,b[1]-b[3]))),y1=min(size-1,max(y+r,b[1]+b[3]));
-  const k=dx*dx+dy*dy-dr*dr, inv=k>0?1/k:0;
+  // A joint pointing at the camera can project wholly inside its neighbour.
+  // Keep both end caps, even when the nearer one has the smaller radius.
+  const k=dx*dx+dy*dy-dr*dr;
+  if(k<=0&&a!==b){
+   bone(a,a,blend);bone(b,b,blend);return;
+  }
+  const inv=k>0?1/k:0;
   const slope=k>0?dz/sqrt(k*(k+dz*dz)):0;
   for(let v=y0;v<y1;v++){
    const py=v-y,row=v*size;
@@ -40,7 +46,7 @@ function createGlupVolume(canvas){
     const i=row+u,front=z+t*dz+sqrt(d),back=depth[i];
     coverage[i]=max(coverage[i],d*128/(r+t*dr));
     const join=max(0,blend-Math.abs(front-back));
-    depth[i]=max(front,back)+join*join/(4*blend);
+    depth[i]=max(front,back)+(join>0?join*join/(4*blend):0);
    }
   }
  }
@@ -48,34 +54,53 @@ function createGlupVolume(canvas){
   const center=[x,y,z,r];
   bone(center,center);
  }
+ // Sweep a rounded arm through the bend instead of joining straight pieces
+ // at a corner. The radius depends on position along the arm, never on how
+ // far the hand travels or how much of the forearm faces the camera.
+ function roundedArm(shoulder,bend,palm){
+  let prev=shoulder;
+  for(let i=1;i<=10;i++){
+   const t=i/10,u=1-t,a=u*u*u,b=3*u*t,c=t*t*t;
+   const point=[
+    a*shoulder[0]+b*bend[0]+c*palm[0],
+    a*shoulder[1]+b*bend[1]+c*palm[1],
+    a*shoulder[2]+b*bend[2]+c*palm[2],
+    a*shoulder[3]+b*24+c*palm[3]
+   ];
+   // Adjacent sections already share a tangent ball. Blending them again
+   // would add a raised ring at each join.
+   bone(prev,point,0);
+   prev=point;
+  }
+ }
  function arm(side,hand,breath){
   // Each pose moves the elbow and palm in space. The wrist follows both
   // and the three fingers curl together as the palm turns toward the cheek.
   const [ex,ey,ez,hx,hy,hz,turn,spread,extension]=hand;
-  const point=(x,y,z,r)=>[cx+side*x,cy+y,z,r];
-  const shoulder=point(90,23,7,22), elbow=point(ex,ey,ez,18);
+  const point=(x,y,z,r=24)=>[cx+side*x,cy+y,z,r];
+  const lift=min(1,max(0,(36-hy)/85));
+  const shoulder=point(89,26-lift*38,10,27);
   const a=turn+breath*.024, c=cos(a),s=sin(a);
   const joint=(x,y,z,r)=>point(hx+c*x-s*y,hy+s*x+c*y+breath*1.65,hz+z,r);
-  const palm=joint(0,0,0,21);
-  bone(shoulder,elbow,13);
-  bone(elbow,palm,14);
+  roundedArm(shoulder,point(ex,ey,ez),joint(0,0,0,24));
   for(let j=-1;j<=1;j++){
-   const length=24+spread*6-5*j*j+extension*(j===-1?22:-11);
-   const finger=joint(length,j*(13+spread*5),3-5*spread+extension*7,9.3);
-   bone(joint(9,j*11,0,10.5),finger,5);
+   const length=23+spread*9-5*j*j+extension*(j===-1?21:-11);
+   const finger=joint(length,j*(13+spread*8),4-5*spread+extension*7,10.5);
+   bone(joint(9,j*12,0,12),finger,7);
   }
-  // The thumb folds against the palm when Glup turns his hand inwards.
-  const thumb=min(1,Math.abs(c)+.38);
-  bone(joint(-1,-11,3,10),joint(4+spread*3,-24*thumb,6+6*(1-thumb),9.7),7);
+  // Roll the thumb inwards as the hand drops, curling it into the palm
+  // on the way down. Keep the pointing hand open around the index finger.
+  const roll=max(-1,min(1,1.45*(c-s)));
+  const thumb=(roll+(1-roll)*extension)*min(1,hx/58);
+  bone(joint(-2,-12*thumb,3,12),joint(8,-27*thumb,8,10.6),8);
  }
  function holdBalloon(f){
   // Invert the body's translation, rotation and breathing. The hand stays
   // on the cord while the shoulder, elbow and legs follow the pendulum.
   const dx=f.gripX-f.x,dy=f.gripY-f.y,c=cos(f.tilt),s=sin(f.tilt);
   const x=cx+(dx*c+dy*s)/.97,y=cy+(dy*c-dx*s)/f.scaleY;
-  const elbow=[(cx-108+x)/2-14+f.lift*10,(cy+20+y)/2+11,39,19];
-  bone([cx-91,cy+19,12,22],elbow,12);
-  bone(elbow,[x,y,57,26],10);
+  const bend=[(cx-114+x)/2-20+f.lift*8,(cy+y)/2+12,40];
+  roundedArm([cx-89,cy-7,12,27],bend,[x,y,57,27]);
   const angle=-f.angle*.8-f.tilt;
   const finger=(u,v,z,r)=>[x+cos(angle)*u-sin(angle)*v,y+sin(angle)*u+cos(angle)*v,z,r];
   for(let i=-1;i<=1;i++){

@@ -4,7 +4,7 @@
 window.RedBalloonStory.art.flight=function(button,id,ease){
  const {sin,cos}=Math;
  const pair=button.closest('.sky-pair'), tether=pair.querySelector('.sky-tether');
- const gripX=62,gripY=114;
+ const gripX=66,gripY=130;
  pair.style.setProperty('--grip-x',gripX/418*100+'%');
  pair.style.setProperty('--grip-y',gripY/418*100+'%');
 

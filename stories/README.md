@@ -29,6 +29,8 @@ Start plays the first narration. When the current page finishes playing `audioNa
 
 `glup-volume.js` renders Glup on a 418 px canvas throughout all 27 pages. It builds a single depth surface for his body, arms, hands and feet, projects the expression onto it, then lights the entire character. The home screen uses its original atlas.
 
+Each hand pose in `glup-acting.js` gives a bend point and a palm position in 3D, followed by wrist angle, finger spread and index extension. `roundedArm` uses the bend point for both controls of a cubic Bézier curve. The arm radius stays between 24 and 27 model units through a turn. To change the reach, move the palm and check the bend halfway through the gesture. For the balloon, adjust the grip in `balloon-flight.js` and check the cord length in `red-balloon.css` together.
+
 `glup-acting.js` controls the action. Each scene ID has a sequence of poses for the narration and, if present, another for the character recording. Each beat specifies seconds, left and right hand positions, gaze, tilt in degrees, facial expression and an optional dip in pixels. The second sequence follows the recording's `currentTime` on both autoplay and replay. When another character speaks, Glup reacts with his eyes, face and hands. Only his own recordings drive his mouth. Reduced motion holds a single pose. With sound off, scene movement follows elapsed time and the speaker still replays the dialogue on demand.
 
 When changing a recording, check the corresponding poses against the words. For a new scene, use a unique scene ID across the three books and add its beats to `scenes`. A scene without beats uses a neutral listening pose.
