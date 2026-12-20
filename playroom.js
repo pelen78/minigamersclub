@@ -43,7 +43,7 @@ window.Playroom = (() => {
     return `<div class="room-tools">
       ${brand}
       <button type="button" class="room-piece room-control room-logo" data-action="home" aria-label="Glup Games home"
-        style='${place(logo,w,h)}${image(cleanLogo?'home':sheet,cleanLogo?[33,14,468,101]:logo)}'></button>
+        style='${place(logo,w,h)}${image('home',[33,14,468,101])}'></button>
       ${back ? control('room-back',back[0],back[1],back[2]||sheet,backRects[back[2]||sheet],w,h) : ''}
       ${control('room-audio','sound','Sound',sheet,sound,w,h)}
       ${control('room-music','music','Music',sheet,music,w,h)}
@@ -75,8 +75,8 @@ window.Playroom = (() => {
     return `<section class="room room-menu room-${sheet}" aria-labelledby="${id}">
       <h1 class="room-sr" id="${id}">${title}</h1>
       ${toolbar(sheet,sheet==='home'?null:['home','Back to home'])}
-      <div class="room-hero" style='${place(hero,width,height)}${image(sheet,hero)}${image(sheet,portrait,'--portrait')}'></div>
       ${color?piece('color-books-heading','color',[427,0,804,110],undefined,1586,992):''}
+      <div class="room-hero" style='${place(hero,width,height)}${image(sheet,hero)}${image(sheet,portrait,'--portrait')}'></div>
       <button type="button" class="room-piece room-friend" style="${place(mascot,width,height)}" data-action="${sheet==='levels'?'welcome':'hello'}" aria-label="Hear Glup"></button>
       <nav class="room-choices" aria-label="${title}" style="--row:${percent(row,height)}">
         ${items.map(({name,action,attrs=''},i)=>{
@@ -240,7 +240,7 @@ window.Playroom = (() => {
   function finish(game) {
     return `<section class="room room-finish">
       ${toolbar('home',['levels','Back to Levels','levels'])}
-      <div class="room-hero" style='${image('home',[0,0,1790,398])}'></div>
+      <div class="room-hero" style='${image('home',[0,0,1790,398])}${image('home',[335,20,1180,445],'--portrait')}'></div>
       <div class="room-prize">
         <h1>You did it!</h1><p>${game.name} complete.</p>
         <div><button type="button" data-action="start" data-game="${game.id}">Play again</button>

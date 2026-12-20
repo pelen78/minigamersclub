@@ -271,14 +271,14 @@ function route(auto=false,previous=''){
    return;
   case 'coloring-library-title':
    showColoringLibrary();
-   if(from==='color')document.getElementById('coloring-page-'+returnId)?.focus({preventScroll:true});
+   if(from==='color')requestAnimationFrame(()=>document.getElementById('coloring-page-'+returnId)?.focus({preventScroll:true}));
    return;
   case 'color':
    leave();state.screen='coloring';glup('Pick a color and make it yours!');
    window.MiniColoring.open($('#main'),id);focusMain();return;
   case 'stories-title':
    showStories();
-   if(from==='story')window.MiniStory.restore(returnId);
+   if(from==='story')requestAnimationFrame(()=>window.MiniStory.restore(returnId));
    return;
   case 'story':
    leave();state.screen='story';backgroundMusic.pause();musicContext?.suspend().catch(()=>{});
