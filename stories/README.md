@@ -1,6 +1,6 @@
 # Glup stories
 
-The library in `player.js` keeps the two Play-Along books and the three Read-Along books together. Each format has its own player. Entering a book pauses the home audio. Leaving returns to the matching library filter.
+The library in `player.js` keeps the three Play-Along books and the three Read-Along books together. Each format has its own player. Entering a book pauses the home audio. Leaving returns to the library.
 
 ## Play-Along stories
 
@@ -12,6 +12,16 @@ The library in `player.js` keeps the two Play-Along books and the three Read-Alo
 - The 32 new Little Dude II recordings are in `audio/play-along/`. Growing Colors uses the four existing Find prompts in `audio/prek_color match/`. Keep the MP3 names, visible words and spoken words together when editing a scene. Reload the versioned assets in `index.html` when publishing changes.
 
 Munchy Bug accepts food taps in any order and queues each bite and count. The last activities give the caterpillar a leaf, wrap it in a cocoon and reveal the butterfly. In Little Seed the child can tap the seed or drag it into the pot. Flowers respond to the requested color. A wrong tap or a short wait highlights the matching flower. The friends greet Glup individually before the final bloom.
+
+### Glup and the Quiet Forest
+
+`quiet-forest.js` defines nine activities and supplies a `playScene` function to the shared player. The shared player handles navigation, speech, the canvas and cleanup. The forest stages its own characters and provides a pose callback for Glup. Each scene's `id` and `success` match the 18 Little Dude II recordings in `audio/quiet-forest/`. The artwork in `forest-art.js` includes the cover, woodland layers, animal joints, drums and lights. Positions are relative to the stage. `quiet-forest.css` adjusts them in portrait and honors reduced motion.
+
+`forest-score.js` uses the shared Web Audio buses. The opening stays quiet until the owl wakes. Each new sound joins the arrangement at 100 bpm. The audio clock also drives Glup's dance. Moving back restores the layers for that page. The drum game demonstrates left, right, left and highlights the next drum without a time limit. During the finale the six animals remain playable until the child restarts or leaves.
+
+`callGain` adjusts individual animal sounds for taps and solos. Their musical responses use half the boost in dB. New calls within 100 ms of another tap share the available volume to keep simultaneous touches below clipping. Check the loudest combined peaks as well as single taps after changing gains.
+
+Test out-of-order taps, quick taps during the drum demonstration, a wrong drum, the splash at each drop's landing, the three groups of lights and solos during the concert. Check that replaying or leaving an activity cancels its timers and audio.
 
 When testing, check quick repeated taps, missed drops, speaker replay, audio toggles, reduced motion, keyboard activation, previous page, restart, and leaving during a sound or animation. Check the mouth, watering can and flower positions in portrait and landscape.
 
@@ -37,7 +47,7 @@ The moon in Across the Lake uses Candy - Young and Sweet (ElevenLabs, Eleven v4)
 
 ## Glup and the Sad Cloud
 
-The fourth library card opens a nine-page read-along. `sad-cloud.js` provides the scenes, inline SVG artwork, word timings, character reactions and replay hook. `sad-cloud.css` handles the garden, weather, character motion and reduced-motion layout. The shared reader in `moonlight.js` selects the illustration adapter from the book.
+This is a nine-page read-along. `sad-cloud.js` provides the scenes, inline SVG artwork, word timings, character reactions and replay hook. `sad-cloud.css` handles the garden, weather, character motion and reduced-motion layout. The shared reader in `moonlight.js` selects the illustration adapter from the book.
 
 **A Little Sneeze** has a dedicated performance in `glup-acting.js` that combines a flinch, jump, landing and reply. The cloud sneezes once per narration. Repeat resets the CSS animation together with the audio. The speaker only replays Glup’s line.
 
@@ -45,7 +55,7 @@ In `audio/sad-cloud/`, Glup uses ElevenLabs Little Dude II - Cartoon Character (
 
 ## Glup and the Red Balloon
 
-The fifth card is a nine-page read-along. `red-balloon.js` contains the script, word timings, Glup’s lip movement data, the scene renderer and SVG art. `red-balloon.css` positions the speech bubbles and animates the landscapes, bus, bird, whale and echo.
+This is a nine-page read-along. `red-balloon.js` contains the script, word timings, Glup’s lip movement data, the scene renderer and SVG art. `red-balloon.css` positions the speech bubbles and animates the landscapes, bus, bird, whale and echo.
 
 `balloon-flight.js` supplies `art.flight` to the shared pose renderer. The renderer inverts the pose transform so the closed left hand stays on the cord. The tether endpoint and the rider pivot share `--grip-x` and `--grip-y`. The right hand follows the dialogue. The launch and landing use the narration clock reset on Start and Repeat. Check the grip, leg motion and bubble placement on portrait and landscape screens after changing the pose.
 

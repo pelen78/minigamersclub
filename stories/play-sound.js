@@ -39,7 +39,8 @@ function playAlongSound(theme,signal){
  function play(key){
   stop();track=key;
   if(!key||!soundOn||signal.aborted)return Promise.resolve();
-  const src=['blue','yellow','green','red'].includes(key)
+  const src=theme==='forest'?'audio/quiet-forest/'+key+'.mp3'
+   :['blue','yellow','green','red'].includes(key)
    ?'audio/prek_color%20match/find%20'+key+'.mp3':'audio/play-along/'+key+'.mp3';
   return new Promise(resolve=>{
    pending=resolve;
@@ -97,7 +98,8 @@ function playAlongSound(theme,signal){
   note(n,seed?1.42:.61,.026,0,n,seed?'sine':'triangle',music);
   if(beat%4===1)note(n/2,1.7,.023,0,n/2,'sine',music);
  }
- const loop=setInterval(tick,theme==='seed'?590:365);
+ const score=theme==='forest'?createForestScore(ctx,note,music,fx,signal):null;
+ const loop=score?null:setInterval(tick,theme==='seed'?590:365);
  function effect(id,index=0){
   if(!soundOn)return;
   const n=[523,659,784,1046,1175][index%5];
@@ -135,9 +137,9 @@ function playAlongSound(theme,signal){
   ctx?.close().catch(()=>{});
  },{once:true});
  wake();mix();
- return {play,replay,stop,wake,effect,mouth,
+ return {play,replay,stop,wake,effect,mouth,score,
   get sound(){return soundOn},get music(){return musicOn},
   toggleSound(){soundOn=!soundOn;if(!soundOn)stop();else replay();mix()},
-  toggleMusic(){musicOn=!musicOn;wake();mix();if(musicOn)tick()}
+  toggleMusic(){musicOn=!musicOn;wake();mix();if(musicOn&&!score)tick()}
  };
 }

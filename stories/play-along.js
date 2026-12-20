@@ -27,8 +27,8 @@ window.PlayAlongPlayer=(()=>{
   return el.animate(frames,{duration,delay,easing,fill:'backwards'});
  }
  function picture(book){
-  return `<article class="pa" aria-label="${book.title}">
-   ${art.backdrop}
+  return `<article class="pa pa-${book.theme}" aria-label="${book.title}">
+   ${book.backdrop||art.backdrop}
    <header>
     <button data-story-action="home" aria-label="Back to stories">${homeIcon}</button>
     <button data-story-action="previous" aria-label="Play previous page">${backIcon}</button>
@@ -68,8 +68,13 @@ window.PlayAlongPlayer=(()=>{
    const tx=joy?0:state.x,ty=joy?-.23:state.y;
    x+=(tx-x)*blend;y+=(ty-y)*blend;
    const pointing=y>.51?'down':y<-.45?'sky':'point';
-   const a=joy?'high':sleepy?'hug':care?'cheek':watch?'hug':x<0?pointing:'hip';
-   const b=joy?'high':sleepy?'cheek':watch?'offer':x<0?'hip':pointing;
+   let a=joy?'high':sleepy?'hug':care?'cheek':watch?'hug':x<0?pointing:'hip';
+   let b=joy?'high':sleepy?'cheek':watch?'offer':x<0?'hip':pointing;
+   const pose=state.perform?.(still?0:voice.score.beat,joy,still);
+   if(pose){
+    a=pose.left??a;b=pose.right??b;
+    x=pose.x??x;y=pose.y??y;
+   }
    function move(hand,pose){
     return hand.map((v,i)=>{
      const delta=poses[pose][i]-v;
@@ -79,12 +84,13 @@ window.PlayAlongPlayer=(()=>{
    left=move(left,a);right=move(right,b);
    const volume=voice.mouth();
    open+=((volume!==null?.075+.91*volume:joy?.8:watch?.55:care||sleepy?.05:.29)-open)*.71;
-   const jump=still||since>490?0:Math.max(0,Math.sin(since/490*Math.PI));
-   canvas.style.transform='translateY('+(-jump*8)+'%)';
-   draw({clock:t,left,right,lookX:x,lookY:y,tilt:.095*x*y+.022*Math.sin(t*2.6),
-    pitch:-y*.15,yaw:x*.215,spring:2*Math.sin(t*3),jump,step:0,open,
+   const jump=pose?.jump??(still||since>490?0:Math.max(0,Math.sin(since/490*Math.PI)));
+   const lean=pose?.lean??0;
+   canvas.style.transform='translate('+(pose?.slide||0)+'%,'+(-jump*8)+'%)';
+   draw({clock:t,left,right,lookX:x,lookY:y,tilt:lean+.095*x*y+.022*Math.sin(t*2.6),
+    pitch:-y*.15,yaw:x*.215,spring:2*Math.sin(t*3),jump,step:pose?.step||0,open,
     blink:sleepy&&volume===null?.92:still?0:Math.max(0,1-Math.abs((t%3.84)-1.7)*7),
-    wow:watch?.68:0,care:care?.84:0,dip:sleepy?10:0});
+    wow:watch?.68:0,care:care?.84:0,dip:pose?.dip??(sleepy?10:0)});
   }
   raf=requestAnimationFrame(frame);
   signal.addEventListener('abort',()=>cancelAnimationFrame(raf),{once:true});
@@ -131,7 +137,7 @@ window.PlayAlongPlayer=(()=>{
    stage.classList.toggle('look-up',['sun','sleep','rain'].includes(sc.task));
    stage.classList.toggle('rainy',sc.task==='rain');
    stage.classList.toggle('sunny',sc.task==='sun');
-   Object.assign(state,{watch:false,sleepy:false,care:sc.task==='leaf',done:false,cheer:-Infinity,x:1,y:.2});
+   Object.assign(state,{watch:false,sleepy:false,care:sc.task==='leaf',done:false,cheer:-Infinity,x:1,y:.2,perform:null});
    playScene(sc,scene.signal);
   }
   function playScene(sc,cancel){
@@ -348,7 +354,7 @@ window.PlayAlongPlayer=(()=>{
     const last=page===book.scenes.length-1;
     state.watch=false;state.x=1;state.y=-.1;
     if(task!=='sleep')state.cheer=performance.now();
-    if(last){audio.effect('magic');state.done=true}
+    if(last){if(!audio.score)audio.effect('magic');state.done=true}
     if(sc.success){
      await Promise.all([line(sc.success,sc.reply),wait(last?1600:850)]);
     }
@@ -358,6 +364,12 @@ window.PlayAlongPlayer=(()=>{
     }else show(page+1);
    }
 
+   if(book.playScene){
+    if(page>0)root.focus({preventScroll:true});
+    book.playScene({stage,field,actions,state,sc,page,audio,signal:cancel,
+     make,center,animate,point,burst,on,later,wait,line,complete,motion});
+    return;
+   }
    if(seed&&task!=='discover'){
     field.innerHTML='<div class="pa-shadow pot"></div>'+art.pot;
     if(task==='plant')pot().classList.add('empty');
