@@ -1,6 +1,8 @@
 # Glup stories
 
-The library in `player.js` keeps the three Play-Along books and the three Read-Along books together. Each format has its own player. Entering a book pauses the home audio. Leaving returns to the library.
+The library in `player.js` opens on Play-Along. Switching to Read-Along shows only the narrated stories. Each format keeps its position while the page is open. Entering a story pauses the home audio. Leaving restores the selected format and focuses the cover.
+
+Add new books to `books` in display order, using a unique ID and `format:'read-along'` for narrated stories. Play-Along is the default. The shelf in `home-dashboard.css` fits up to three covers in one row. `MiniStory.mount()` measures the available width after the home screen renders. It shows two covers on narrow screens and adds navigation arrows when more books are available. The same row supports swipes, arrow keys, Home and End. Individual story stylesheets only need to style their own cover artwork.
 
 ## Play-Along stories
 

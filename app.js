@@ -143,7 +143,9 @@ function showGrades(auto=false,section='#levels-title'){
   </button>`).join('')}</div>
  </section>
  <div class="home-shelves">${window.MiniColoring.card()}${window.MiniStory.card()}</div>`;
- focusMain();startMusic();
+ focusMain();
+ window.MiniStory.mount();
+ startMusic();
  homeGlup=setupHomeGlup(auto);
 }
 function showColoringLibrary(drawing){
@@ -300,7 +302,20 @@ document.addEventListener('click',event=>{const button=event.target.closest('but
  case 'coloring-library':event.preventDefault();showColoringLibrary(button.dataset.drawing);break;
  case 'coloring':leave();state.screen='coloring';glup('Pick a color and make it yours!');window.MiniColoring.open($('#main'),button.dataset.drawing);focusMain();break;
  case 'coloring-home':showGrades(false,'#coloring-library-title');requestAnimationFrame(()=>$('.coloring-cover')?.focus());break;
- case 'story':leave();state.screen='story';backgroundMusic.pause();musicContext?.suspend().catch(()=>{});focusMain();window.MiniStory.open($('#main'),format=>{showGrades(false,'#stories-title');requestAnimationFrame(()=>{const section=document.getElementById('stories-library');section?.scrollIntoView({block:'start'});section?.querySelector('h2')?.focus({preventScroll:true});});},button.dataset.story);break;
+ case 'story':{
+  const id=button.dataset.story;
+  leave();state.screen='story';backgroundMusic.pause();musicContext?.suspend().catch(()=>{});focusMain();
+  window.MiniStory.open($('#main'),()=>{
+   showGrades(false,'#stories-title');
+   requestAnimationFrame(()=>{
+    $('#stories-library')?.scrollIntoView({block:'start'});
+    const cover=document.querySelector(`[data-story="${id}"]`);
+    cover?.scrollIntoView({block:'nearest',inline:'nearest'});
+    cover?.focus({preventScroll:true});
+   });
+  },id);
+  break;
+ }
  case 'story-filter':selectHomeSection('#stories-title');window.MiniStory.filter(button.dataset.filter);break;
  case 'grade':state.grade=button.dataset.grade;showGames();break;
  case 'games':showGames();break;

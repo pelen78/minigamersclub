@@ -1,16 +1,5 @@
 .home-shelves .story-cover-art.rain-cover{background:linear-gradient(#82c6ee,#e5f9fb)}
 .home-shelves .story-cover-art.rain-cover .cover-bug{width:min(88%,calc(var(--home-story-art-height)*1.28));bottom:6%}
-@media(min-width:761px){
- .home-shelves .home-stories .story-shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
- .home-shelves .home-stories .story-cover-title{font-size:clamp(16px,1.43vw,24px);padding:7px 10px}
- .home-shelves .home-stories .story-open-icon{display:none}
-}
-@media(min-width:371px) and (max-width:760px){
- .home-shelves .home-stories .story-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(min-width:371px){
- .home-shelves .home-stories .story-shelf:has(.story-cover[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 .readalong-book .rain-scene{background:linear-gradient(#88b6df,#c2e1f6 48%,#fef4d1 82%);--ground:#b8d888;--shade:#72b494}
 .readalong-book .rain-bright{background:linear-gradient(#62c9f8,#c3f1fb 54%,#fff7bd);--ground:#bee976;--shade:#4eaf80}
 .rain-scene svg,.rain-cover .puff{display:block;width:100%;height:auto;stroke:none;fill:none;overflow:visible}
