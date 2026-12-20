@@ -30,33 +30,8 @@ window.MiniColoring = (() => {
   }));
   let selectedColor = 4;
 
-  function card() {
-    const {artwork, title} = drawings[0];
-    return `<section class="coloring-library" aria-labelledby="coloring-library-title">
-      <h2 class="home-section-title" id="coloring-library-title" tabindex="-1">Coloring Books</h2>
-      <button class="coloring-cover" data-action="coloring-library" aria-label="Choose a coloring page">
-        <img src="${artwork}" width="1254" height="1254" alt="" loading="lazy" decoding="async">
-        <span class="coloring-cover-copy">
-          <span class="coloring-cover-title">${title}</span>
-          <span class="coloring-cover-cta" aria-hidden="true">Choose a page</span>
-        </span>
-      </button>
-    </section>`;
-  }
-
   function gallery(root) {
-    root.innerHTML = `<section class="coloring-book coloring-gallery" aria-labelledby="coloring-gallery-title">
-      <button type="button" class="book-home coloring-home" data-action="coloring-home" aria-label="Back to home"><span aria-hidden="true">‹</span> Back</button>
-      <h1 id="coloring-gallery-title">Coloring Books</h1>
-      <p class="coloring-gallery-intro">Choose a picture to color.</p>
-      <div class="coloring-gallery-grid">
-        ${drawings.map(({id, title, artwork}) => `<button type="button" class="coloring-page-card" id="coloring-page-${id}"
-          data-action="coloring" data-drawing="${id}" aria-label="Color ${title}">
-          <img src="${artwork}" width="1254" height="1254" alt="" loading="lazy" decoding="async">
-          <span>${title}</span>
-        </button>`).join('')}
-      </div>
-    </section>`;
+    root.innerHTML = window.Playroom.gallery(drawings);
   }
 
   // Label the light areas once, so a painted area stays separate from its neighbors.
@@ -287,5 +262,5 @@ window.MiniColoring = (() => {
     status.textContent = `${palette[selectedColor].name} selected.`;
   }
 
-  return {card, gallery, open};
+  return {gallery, open};
 })();
