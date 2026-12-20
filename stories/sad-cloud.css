@@ -48,10 +48,10 @@
 .rain-open .puff{animation:puff-bob 1.8s infinite ease-in-out}
 /* Chutki inhales at 2.35 s, then sneezes at 3.09 s in narration 1. */
 .rain-sneeze{--sneeze-cycle:6.54s}
-.rain-sneeze .puff{animation:puff-sneeze var(--sneeze-cycle) infinite}
-.rain-sneeze .puff-eye{animation:sneeze-blink var(--sneeze-cycle) infinite}
+.rain-sneeze.sneezing .puff{animation:puff-sneeze var(--sneeze-cycle)}
+.rain-sneeze.sneezing .puff-eye{animation:sneeze-blink var(--sneeze-cycle)}
 @keyframes sneeze-blink{0%,22%,26%,45%,52%,100%{scale:1}24%,47%,50%{scale:1 .07}}
-.readalong-book .rain-sneeze .moon-glup{animation:startle var(--sneeze-cycle) infinite}
+.readalong-book .rain-sneeze .moon-glup{animation:none}
 .rain-hide .rain-cloud{z-index:auto;animation:peek 4.2s ease-in-out both}
 .rain-hide .rain-bank{z-index:1;height:82%}
 .rain-hide .rain-field{z-index:1}
@@ -65,7 +65,8 @@
 .rain-streak,.rain-tear,.rain-spray i{background:#54b7f0;border-radius:55% 45% 60% 40%;box-shadow:inset 2px -2px #378ac894}
 .rain-streak{top:25%;width:min(1cqw,8px);height:4cqh;animation:rain-fall 1s infinite linear}
 .rain-tear{width:min(5cqw,6cqh);aspect-ratio:1;top:34%;left:62%;border-radius:0 60% 60% 60%;border:2px solid #d0f6ff;animation:plip 3s infinite}
-.rain-sneeze .rain-tear{animation:plip var(--sneeze-cycle) 1.97s infinite backwards}
+.rain-sneeze .rain-tear{animation:none;opacity:0}
+.rain-sneeze.sneezing .rain-tear{opacity:1;animation:plip var(--sneeze-cycle) 1.97s both}
 .rain-spray{left:29%;bottom:12%;z-index:4}
 .rain-spray i{position:absolute;width:min(2cqw,14px);height:3cqh;animation:spray 1.8s infinite}
 .rain-bow{bottom:24%;left:6%;max-width:88%;max-height:70%;animation:bow-rise 2.5s ease-out both}
@@ -92,7 +93,6 @@
 @keyframes petal-pop{from{transform:rotate(-55deg) scale(.35)}72%{transform:rotate(9deg) scale(1.14)}to{transform:none}}
 @keyframes flower-dance{25%{transform:rotate(-14deg) scaleY(.92)}50%{transform:scaleY(1.09)}75%{transform:rotate(14deg) scaleY(.94)}}
 @keyframes puff-sneeze{32%,42%{transform:rotate(7deg) scale(.92,1.07)}48%{transform:rotate(-11deg) scale(1.13,.77) translateY(13%)}55%{transform:rotate(4deg) scale(.94,1.06)}80%{transform:translateX(-7%)}}
-@keyframes startle{46%{transform:none}48%{transform:scale(1.09,.85)}53%{transform:translateY(-16%) rotate(-9deg)}65%{transform:scale(1.08,.87)}75%{transform:none}}
 @keyframes peek{0%,30%{translate:13cqw 33cqh;rotate:9deg}63%{translate:-3cqw 1cqh;rotate:-7deg}100%{translate:0 0}}
 @keyframes garden-walk{from{translate:-6cqw 0}to{translate:3cqw 0}}
 @keyframes sit{45%{transform:scale(1.08,.8) rotate(-6deg)}to{transform:scale(1.03,.91)}}

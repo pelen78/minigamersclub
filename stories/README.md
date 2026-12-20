@@ -27,15 +27,23 @@ The three narrated books use the same reader and speech bubbles in `moonlight.js
 
 Start plays the first narration. When the current page finishes playing `audioNarration`, the reader shows the text and plays the character recording on the same audio element. The bubble stays visible. Tapping the speaker icon or character replays just that line. Repeat restarts the full page, including its dialogue. With sound off, the bubble is visible and playback requires a tap. Changing pages or leaving stops the current voice. The book music continues between pages and stops when leaving.
 
+`glup-volume.js` renders Glup on a 418 px canvas throughout all 27 pages. It builds a single depth surface for his body, arms, hands and feet, projects the expression onto it, then lights the entire character. The home screen uses its original atlas.
+
+`glup-acting.js` controls the action. Each scene ID has a sequence of poses for the narration and, if present, another for the character recording. Each beat specifies seconds, left and right hand positions, gaze, tilt in degrees, facial expression and an optional dip in pixels. The second sequence follows the recording's `currentTime` on both autoplay and replay. When another character speaks, Glup reacts with his eyes, face and hands. Only his own recordings drive his mouth. Reduced motion holds a single pose. With sound off, scene movement follows elapsed time and the speaker still replays the dialogue on demand.
+
+When changing a recording, check the corresponding poses against the words. For a new scene, use a unique scene ID across the three books and add its beats to `scenes`. A scene without beats uses a neutral listening pose.
+
 ## Glup and the Moonlight Wish
 
-`moonlight.js` defines nine narrated scenes. Pages 1–8 have lines for Glup, the little star and the moon. Page 9 ends with narration alone. `voiceFile` is the existing MP3 stem in `audio/read aloud moonlight wish/`, including `gluo6` on page 6. Glup's mouth timings are in `storySpeech` in `home-glup.js`.
+`moonlight.js` defines nine narrated scenes. Pages 1–8 have lines for Glup, the little star and the moon. Page 9 ends with narration alone. `voiceFile` is the existing MP3 stem in `audio/read aloud moonlight wish/`, including `gluo6` on page 6. Glup's mouth timings are in `storySpeech` in `moonlight.js`.
 
 The moon in Across the Lake uses Candy - Young and Sweet (ElevenLabs, Eleven v4) in `audio/read aloud moonlight wish/moon5.mp3`.
 
 ## Glup and the Sad Cloud
 
-The fourth library card opens a nine-page read-along. `sad-cloud.js` provides the scenes, inline SVG artwork, word timings, character reactions and replay hook. `sad-cloud.css` handles the garden, weather, character motion and reduced-motion layout. The shared reader in `moonlight.js` selects the illustration adapter from the book. Glup uses the same canvas as the home screen and Moonlight Wish.
+The fourth library card opens a nine-page read-along. `sad-cloud.js` provides the scenes, inline SVG artwork, word timings, character reactions and replay hook. `sad-cloud.css` handles the garden, weather, character motion and reduced-motion layout. The shared reader in `moonlight.js` selects the illustration adapter from the book.
+
+**A Little Sneeze** has a dedicated performance in `glup-acting.js` that combines a flinch, jump, landing and reply. The cloud sneezes once per narration. Repeat resets the CSS animation together with the audio. The speaker only replays Glup’s line.
 
 In `audio/sad-cloud/`, Glup uses ElevenLabs Little Dude II - Cartoon Character (Eleven v4) for sneeze, listen, thirst and dance. The cloud uses Chutki - Cute Kids Cartoon Character (Eleven v4) for hide, shower and splash. The flower uses Lulu Lolipop - High-Pitched and Bubbly (Eleven v4) for drop and bloom. The narrator uses Kokoro (af_heart). Page one includes a sniffle at 1.47 s, then Chutki inhales at 2.35 s and sneezes at 3.09 s. Keep the animation cycle in sad-cloud.css aligned with the 6.54 s recording. Numbered MP3s are narrations, named files are character lines. If replacing them, update `rainTimes` in seconds for each word and `rainSpeech` for Glup's lines (40 ms RMS windows, one hexadecimal digit per window). The background track is `audio/soft-pages-turning.mp3`, attenuated by 21 dB from the supplied original.
 
@@ -43,6 +51,6 @@ In `audio/sad-cloud/`, Glup uses ElevenLabs Little Dude II - Cartoon Character (
 
 The fifth card is a nine-page read-along. `red-balloon.js` contains the script, word timings, Glup’s lip movement data, the scene renderer and SVG art. `red-balloon.css` positions the speech bubbles and animates the landscapes, bus, bird, whale and echo.
 
-`balloon-flight.js` supplies a custom `glupPose` to the canvas loop in `home-glup.js`. It uses the lower middle atlas cell. The fist sets both the tether endpoint and the rider pivot through `--grip-x` and `--grip-y`. The launch and landing use the narration clock reset on Start and Repeat. Check the grip, leg motion and bubble placement on portrait and landscape screens after changing the pose.
+`balloon-flight.js` supplies `art.flight` to the shared pose renderer. The renderer inverts the pose transform so the closed left hand stays on the cord. The tether endpoint and the rider pivot share `--grip-x` and `--grip-y`. The right hand follows the dialogue. The launch and landing use the narration clock reset on Start and Repeat. Check the grip, leg motion and bubble placement on portrait and landscape screens after changing the pose.
 
 `audio/red-balloon/` contains the nine numbered narrations and nine character lines generated with ElevenLabs Eleven v4. Alex Wright narrates, Little Dude II voices Glup, Candy voices the balloon, Lulu Lolipop voices the bird and George voices the whale. The mountain greeting has echoes at 720 and 1440 ms. Only the initial call drives Glup’s mouth. If replacing audio, update `flightTimes` and `flightSpeech` as for Sad Cloud. The supplied Glup’s Skyward Drift plays at a gain of −21 dB in `skyward-drift.mp3`.

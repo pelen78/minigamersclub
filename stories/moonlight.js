@@ -1,6 +1,13 @@
 'use strict';
 /* Word timings [start,end] in seconds, generated from each narration recording. */
 const moonlightWordTimes=[[[0.0,0.22],[0.22,0.52],[0.52,1.04],[1.68,1.82],[1.82,2.12],[2.12,2.22],[2.22,2.52],[2.52,2.88],[2.88,3.2],[3.2,3.58],[3.58,3.68],[3.68,3.96]],[[0.0,0.26],[0.8,1.28],[1.28,1.42],[1.42,1.54],[1.54,1.78],[1.78,2.12],[3.42,3.46],[3.46,3.58],[3.58,3.72],[3.72,4.2],[4.2,4.62],[4.62,4.94],[4.94,5.22]],[[0.0,0.32],[0.32,0.66],[0.66,0.9],[0.9,1.08],[2.3,2.3],[2.64,2.82],[2.82,3.1],[3.1,3.46],[3.46,3.62],[3.62,3.98],[3.98,4.38]],[[0.0,0.18],[0.18,0.44],[0.44,1.16],[1.16,1.4],[1.4,1.78],[1.78,2.38],[2.38,2.68],[2.68,2.98],[2.98,3.18],[3.18,3.56],[3.56,3.94]],[[0.0,0.18],[0.18,0.38],[0.38,1.08],[1.08,1.26],[1.26,1.38],[1.38,1.66],[1.66,2.02],[2.02,2.16],[2.16,2.4],[2.4,2.8]],[[0.0,0.2],[0.46,0.54],[0.74,0.96],[0.96,1.16],[1.16,1.5],[1.5,2.02],[2.02,2.2],[2.2,2.44],[2.44,2.88],[2.88,3.36],[3.36,3.72]],[[0.0,0.14],[0.14,0.3],[0.3,0.6],[0.6,1.08],[1.68,1.82],[1.82,1.94],[1.94,2.12],[2.12,2.42],[2.42,2.8],[2.8,3.0],[3.0,3.24],[3.24,3.68],[3.68,4.02],[4.02,4.34]],[[0.0,0.28],[0.64,0.94],[0.94,1.28],[1.28,1.64],[1.64,2.34],[2.84,2.96],[2.96,3.18],[3.18,3.6],[3.6,4.14],[4.14,4.54],[4.54,4.8]],[[0.0,0.24],[0.24,0.48],[0.48,0.78],[2.08,2.1],[2.1,2.32],[2.32,2.58],[2.58,2.88],[2.88,3.18],[3.64,4.12],[4.12,4.46],[4.46,4.8],[4.8,5.62],[5.62,5.84],[5.84,6.12],[6.12,6.72],[6.72,7.02],[7.02,7.24]]];
+// Glup's Moonlight Wish lines, sampled in the same 40 ms windows as the welcome.
+const storySpeech={
+ light:'00016fcbbaa87a5988bdcc9911000000000acb9dffdf738ffa77986',
+ forest:'000110bfff91dffa2111110000009fffa11febad7fec5db5777b753346a80',
+ hill:'0009cc6cfc1dff98fffff18ffeff6ffa11affffffe710019fdc36fff411ccecbd9501200',
+ home:'0008ffffffffffdd7efc48d91bfb2104feeecba9774100004ffb20fffdda7fffcffaffcffdefdbbb9aa5320',
+};
 window.MoonlightStory={
  id:'glup-moonlight-wish',title:'Glup and the Moonlight Wish',music:encodeURI('audio/read aloud moonlight wish/moonlight-music-soft.mp3'),format:'read-along',theme:'moonlight',
  scenes:[
@@ -13,7 +20,7 @@ window.MoonlightStory={
   {id:'moon',title:'The Moon Helps',text:'The moon smiled down, and the little star began to shine brighter than ever.',description:'A smiling moon shines on Glup and the little star, which glows with warm golden light.',who:'star',voiceFile:'star7',line:'I feel brighter now! Thank you, Moon!'},
   {id:'home',title:'Back Home',text:'Then, with one bright sparkle, the little star floated back home.',description:'Glup watches the little star float up from the hill into the sky.',who:'glup',voiceFile:'glup8',line:'You made it, little star! You found your way home!'},
   {id:'goodnight',title:'Goodnight, Little Star',text:'Glup waved goodbye. And every night after that, one little star seemed to shine just for him.',description:'Glup rests on the hill looking up at his little star shining beside the moon.'}
- ].map((scene,i)=>({...scene,audioNarration:encodeURI(`audio/read aloud moonlight wish/${i+1}.mp3`),wordTimes:moonlightWordTimes[i],talkAudio:scene.voiceFile?encodeURI(`audio/read aloud moonlight wish/${scene.voiceFile}.mp3${scene.who==='moon'?'?v=2':''}`):null}))
+ ].map((scene,i)=>({...scene,speech:storySpeech[scene.id],audioNarration:encodeURI(`audio/read aloud moonlight wish/${i+1}.mp3`),wordTimes:moonlightWordTimes[i],talkAudio:scene.voiceFile?encodeURI(`audio/read aloud moonlight wish/${scene.voiceFile}.mp3${scene.who==='moon'?'?v=2':''}`):null}))
 };
 
 /* The atlas background remains visible until the canvas is ready. */
@@ -66,14 +73,14 @@ window.ReadAlongPlayer=(()=>{
   const scene=book.scenes[page];
   if(!scene.talkAudio)return;
   stopNarration();dialogue(true);
-  book.art?.react(root,scene);
+  if(scene.who!=='glup')book.art?.react(root,scene);
   const talk=root.querySelector('.talk-button');
   void talk?.offsetWidth;
   talk?.classList.add('talk-speaking');
   // Continue on the same media element that the reader started with a tap.
   const voice=talkVoice=continuation||new Audio();
   voice.src=scene.talkAudio;
-  if(talk?.classList.contains('moon-glup'))glupMotion?.speak(voice);
+  glupMotion?.speak(voice,!!continuation);
   const finish=()=>{if(voice===talkVoice)talk?.classList.remove('talk-speaking');};
   voice.addEventListener('ended',finish,{once:true});
   voice.addEventListener('error',finish,{once:true});
@@ -81,7 +88,7 @@ window.ReadAlongPlayer=(()=>{
  function highlight(index){root?.querySelectorAll('.read-word').forEach((word,i)=>word.classList.toggle('reading',i===index));}
  function followWords(audio,times){const tick=()=>{if(audio!==narration)return;const now=audio.currentTime;let index=-1;for(let i=0;i<times.length;i++){if(times[i][0]<=now)index=i;else break;}if(index>=0&&now>times[index][1]+.3)index=-1;highlight(audio.ended?-1:index);if(!audio.ended)wordFrame=requestAnimationFrame(tick);};wordFrame=requestAnimationFrame(tick);}
  function words(scene){const list=scene.text.split(' ');if(!scene.wordTimes||scene.wordTimes.length!==list.length)return scene.text;return list.map(word=>`<span class="read-word">${word}</span>`).join(' ');}
- function playNarration(replay=false){
+ function playNarration(){
   const scene=book.scenes[page], src=scene.audioNarration;
   if(!src)return;
   stopNarration();
@@ -89,14 +96,13 @@ window.ReadAlongPlayer=(()=>{
   const times=scene.wordTimes;
   dialogue(false);
   if(times)followWords(audio,times);
-  // Start the first scene and replays on audible playback, after buffering.
-  if((replay||page===0)&&book.art?.replay){
-   audio.addEventListener('playing',()=>{
-    if(audio!==narration)return;
-    book.art.replay(root);
-    glupMotion?.wave();
-   },{once:true});
-  }
+  // All story action follows audible playback, even when the page buffers.
+  audio.addEventListener('playing',()=>{
+   if(audio!==narration)return;
+   if(book.art?.replay)book.art.replay(root);
+   else root.querySelector('.moon-scene').getAnimations({subtree:true}).forEach(a=>{if(a instanceof CSSAnimation)a.currentTime=0;});
+   glupMotion?.narrate(audio);
+  },{once:true});
   audio.addEventListener('ended',()=>{
    if(audio!==narration||!scene.talkAudio)return;
    if(soundOn())playTalk(audio);
@@ -121,11 +127,11 @@ window.ReadAlongPlayer=(()=>{
   canvas.width=canvas.height=418;
   canvas.setAttribute('aria-hidden','true');
   glup.prepend(canvas);
-  glupMotion=animateHomeGlup(glup,null,scene.id,scene.speech,book.art?.glupPose);
+  glupMotion=animateStoryGlup(glup,scene,book.art?.flight,!soundOn());
   root.querySelector('h1').setAttribute('tabindex','-1');root.querySelector('h1').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
   if(started&&soundOn())playNarration();
   else if(!soundOn())dialogue(true);
  }
- function handle(event){const button=event.target.closest('[data-read-action]');if(!button||button.disabled)return;switch(button.dataset.readAction){case 'home':onHome();break;case 'back':if(page>0){page--;render();}break;case 'next':if(page<book.scenes.length-1){page++;render();}break;case 'restart':page=0;render();break;case 'start':started=true;button.outerHTML=narrationButton();playNarration(true);break;case 'narration':playNarration(true);break;case 'talk':playTalk();break;}}
+ function handle(event){const button=event.target.closest('[data-read-action]');if(!button||button.disabled)return;switch(button.dataset.readAction){case 'home':onHome();break;case 'back':if(page>0){page--;render();}break;case 'next':if(page<book.scenes.length-1){page++;render();}break;case 'restart':page=0;render();break;case 'start':started=true;button.outerHTML=narrationButton();playNarration();break;case 'narration':playNarration();break;case 'talk':playTalk();break;}}
  return {open,close};
 })();
