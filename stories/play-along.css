@@ -1,0 +1,151 @@
+/* Every action takes place inside the picture, even in a narrow landscape viewport. */
+body.playing-story{overflow:hidden;overscroll-behavior:none}
+body.playing-story :is(.topbar,.glup-panel){display:none}
+body.playing-story .layout{display:block;position:fixed;inset:0;max-width:none;padding:0;margin:0;height:100dvh;min-height:0;z-index:8}
+body.playing-story #main{background:radial-gradient(ellipse at 50% 20%,#fff9da,#ceeac8);height:100%;width:100%;display:grid;place-items:center;max-width:none;min-height:0;padding:0;margin:0}
+.pa{position:relative;isolation:isolate;container-type:size;overflow:hidden;width:min(100%,153dvh,1180px);height:min(100%,219vw,900px);background:linear-gradient(#93dcf8,#f7ffed 54%,#a6d272 54%,#89ca70);box-shadow:0 20px 55px #294e3326;border-radius:4vmin;font:700 20px/1.14 Fredoka,sans-serif;color:#114e51;text-align:left;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media(max-width:800px),(max-height:620px){.pa{border-radius:0}}
+.pa [hidden]{display:none!important}
+.pa svg{width:100%;height:auto;display:block;overflow:visible;stroke:none}
+.pa header svg,.pa .pa-bubble svg{stroke:currentColor;stroke-width:3.5}
+.pa button{position:absolute;color:inherit;cursor:pointer;touch-action:manipulation;font:inherit;padding:0;min-height:0;background:none;border:0;box-shadow:none;border-radius:50%;margin:0;-webkit-tap-highlight-color:transparent}
+.pa button:is(:hover,:active){transform:none;filter:none}
+.pa button:focus-visible{outline:4px solid #154c84;outline-offset:2px}
+.pa button:disabled{cursor:default;opacity:1}
+.pa .sky{position:absolute;inset:0;pointer-events:none}
+.pa .cloud{position:absolute;width:25%;top:25%;right:20%;animation:pa-drift 10s ease-in-out infinite alternate;opacity:.81}
+.pa .cloud.far{top:33%;left:-12%;animation-delay:-5s;opacity:.64}
+.pa .sun{position:absolute;right:9%;top:13%;width:min(19cqw,17cqh);filter:drop-shadow(0 0 20px #fff89999);transition:opacity .5s}
+#pa-meadow{position:absolute;left:0;bottom:0;height:56%;transition:filter .8s}
+.pa.night{background:linear-gradient(#263e70,#70669e 59%,#629877)}
+.pa.night .sun,.pa.night .cloud,.pa.shade .sun{opacity:0}
+.pa.night #pa-meadow{filter:brightness(.73) hue-rotate(35deg)}
+.pa.night .sky:after{content:"";width:min(14cqw,13cqh);aspect-ratio:1;border-radius:50%;position:absolute;right:10%;top:13%;box-shadow:-2.5cqw 1cqh #ffe390;rotate:-18deg}
+.pa header{position:absolute;top:max(2%,env(safe-area-inset-top));left:max(2.8%,env(safe-area-inset-left));right:max(2.8%,env(safe-area-inset-right));display:flex;align-items:center;gap:clamp(5px,1.2cqw,14px);z-index:6}
+.pa header h1{flex:1;font:700 clamp(14px,min(4.7cqw,4.2cqh),32px)/1.04 Fredoka,sans-serif;letter-spacing:-.025em;color:#15536a;text-shadow:0 2px #fff9;margin:0;text-wrap:balance}
+.pa header small{font-size:clamp(12px,2.5cqw,18px);font-weight:700;white-space:nowrap;color:#15536a}
+.pa.night header :is(h1,small){color:white;text-shadow:none}
+.pa header button{position:relative;flex:none;width:clamp(39px,min(10.5cqw,8cqh),54px);aspect-ratio:1;background:#fffdf1;color:#146275;box-shadow:0 3px #5ab3ca;padding:clamp(8px,min(2.4cqw,1.8cqh),13px)}
+.pa header button:active{translate:0 2px;box-shadow:0 1px #5ab3ca}
+.pa header button:disabled{display:none}
+.pa [aria-pressed=true] .waves,.pa [aria-pressed=false] .slash{display:none}
+.pa .pa-bubble{position:absolute;top:13.1%;left:8%;display:flex;align-items:center;justify-content:center;gap:.41em;border-radius:30px;text-align:left;max-width:63%;min-height:46px;padding:.47em .75em;font-size:clamp(19px,min(5.9cqw,4.65cqh),36px);line-height:1.1;text-wrap:balance;box-shadow:0 .5cqh #b3dfde,0 9px 12px #43758b15;background:#fffef8;z-index:5}
+.pa .pa-bubble:before{content:'';position:absolute;bottom:-.52em;left:20%;width:1em;height:.63em;background:#fffef8;clip-path:polygon(20% 0,100% 0,0 100%)}
+.pa .pa-bubble svg{width:1.23em;min-width:26px;color:#086471;flex-shrink:0}
+.pa .pa-bubble:disabled svg{display:none}
+.pa .swatch{display:block;width:.88em;height:.88em;flex:none;border:2px solid #0002;border-radius:50%}
+.pa canvas{position:absolute;left:25%;translate:-50%;bottom:29.2%;width:min(49cqw,41cqh);pointer-events:none;filter:drop-shadow(0 5px 4px #896b241d)}
+.pa .pa-shadow{position:absolute;bottom:32%;translate:-50%;border-radius:50%;height:3.6%;background:#40743532;filter:blur(1.2px);left:25%;width:min(34cqw,30cqh)}
+.pa .pa-shadow.pot{width:min(25cqw,20cqh);left:62%}
+.pa .pa-field,.pa .pa-action{position:absolute;inset:0;pointer-events:none}
+.pa .pa-field{z-index:2}
+.pa .pa-action{z-index:3}
+.pa .pa-action button{pointer-events:auto}
+.pa .pa-action button:disabled{pointer-events:none}
+.pa .pa-choice{bottom:4%;left:var(--x);translate:-50%;width:var(--w);display:grid;place-items:center;aspect-ratio:1}
+.pa .pa-choice .pa-object{display:block;width:100%;filter:drop-shadow(0 5px 3px #30692d30);transform-origin:50% 70%}
+.pa .pa-choice:not(:disabled):hover .pa-object{scale:1.05}
+.pa button.pa-target{z-index:2}
+.pa .pa-target:not(:disabled) .pa-object{animation:pa-invite 1.8s ease-in-out infinite}
+.pa .pa-target:not(:disabled):before{content:'';position:absolute;left:1%;bottom:0;width:98%;aspect-ratio:1;border:4px solid white;box-sizing:border-box;border-radius:50%;animation:pa-rings 1.65s ease-out infinite;pointer-events:none}
+.pa .pa-finger{position:absolute;pointer-events:none;top:54%;left:56%;width:clamp(35px,36%,74px);rotate:-19deg;animation:pa-invite 1.8s ease infinite;filter:drop-shadow(0 3px 3px #20664d44)}
+.pa button:disabled .pa-finger{display:none}
+.pa button.pa-flying{z-index:7}
+.pa .pa-particle{position:absolute;pointer-events:none;z-index:5;translate:-50% -50%;width:min(3.6cqw,4.2cqh);filter:drop-shadow(0 2px #3b789a44)}
+.pa .pa-count{position:absolute;left:85%;top:37%;z-index:4;font-size:min(12cqw,10cqh);text-shadow:0 3px white;color:#135465}
+.pa.night .pa-count{color:#fff3af;text-shadow:0 3px #705787}
+.pa .pa-again{position:absolute;left:50%;translate:-50%;bottom:max(8%,env(safe-area-inset-bottom));font-size:clamp(20px,4cqw,31px);border-radius:50px;background:#0a6466;color:white;box-shadow:0 5px #16483466;border:4px solid #fff;min-height:50px;white-space:nowrap;padding:.4em 1.2em;z-index:5}
+.pa .pa-again:active{translate:-50% 3px}
+/* The seed, watering can and flowers occupy the same plane as Glup. */
+#pa-pot{position:absolute;bottom:32.1%;left:62%;translate:-50%;width:min(27cqw,23cqh)}
+#pa-plant{transform-origin:50% 100%;position:absolute;width:103%;left:-1.5%;bottom:83%;scale:0;transition:scale .68s cubic-bezier(.18,.81,.2,1.25)}
+#pa-pot.grow #pa-plant{scale:var(--size,1)}
+#pa-pot.grow .noseed,#pa-pot.empty .noseed{opacity:0}
+#pa-bloom{position:absolute;top:8%;left:50%;translate:-50% -50%;width:49%;transition:width .7s cubic-bezier(.19,.8,.32,1.4)}
+#pa-pot.budding #pa-bloom{visibility:hidden}
+#pa-pot.awake #pa-bloom{width:100%}
+.pa .pa-choice.pa-water{width:min(41cqw,26cqh);left:66%;bottom:4%;transform-origin:9% 40%}
+.pa .pa-water .pa-finger{top:47%}
+.pa .pa-choice.pa-seed{touch-action:none}
+.pa .pa-choice.pa-flower{width:min(18cqw,15cqh);top:var(--y);translate:-50% -50%;bottom:auto}
+.pa .pa-choice.pa-flower .pa-object{width:75%}
+.pa .pa-visitor{position:absolute;display:block;width:min(15cqw,14cqh);left:79%;top:34%;animation:pa-buzz 3s infinite alternate ease-in-out}
+.pa .pa-choice.pa-plant-color{bottom:var(--base);width:min(23.4cqw,23cqh);height:26%;aspect-ratio:auto;transform-origin:50% 100%}
+.pa .stalk{position:absolute;left:50%;translate:-50%;bottom:2%;height:64%;width:80%}
+.pa .petals{display:block;position:absolute;width:91%;left:4.5%;bottom:34%;filter:drop-shadow(0 4px 0 #40754624);transition:transform .4s}
+.pa .pa-plant-color.pa-target:before{bottom:29%;width:99%}
+.pa .pa-plant-color.pa-target .petals{animation:pa-invite 1.7s ease-in-out infinite}
+.pa .pa-plant-color.happy .petals{transform:translateY(-6%) rotate(8deg) scale(1.06)}
+.pa .pa-plant-color.happy .petal-eyes{animation:pa-blink .65s;transform-origin:center;transform-box:fill-box}
+.pa .pa-plant-color:not(.happy) .petal-check{display:none}
+.pa .pa-plant-color .pa-finger{top:34%;width:42%}
+/* Bug grows after every picnic. */
+.pa .pa-bug{position:absolute;left:69%;bottom:31%;width:min(49cqw,46cqh);translate:-50%;transform-origin:50% 92%;scale:var(--size,.92);transition:scale .55s}
+.pa .pa-bug>svg{animation:pa-breathe 2.6s ease-in-out infinite;transform-origin:bottom}
+.pa .pa-bug .chew{opacity:0}
+.pa .pa-bug .grin,.pa .pa-bug .chew{transition:opacity .075s}
+.pa .pa-bug.bite .chew{opacity:1}
+.pa .pa-bug.bite .grin{opacity:0}
+.pa .pa-bug.bite>svg{animation:pa-bite .21s ease-in-out 2}
+.pa .pa-choice.pa-egg,.pa .pa-choice.pa-cocoon{left:68%;width:min(40cqw,32cqh);bottom:32%}
+.pa .pa-choice.pa-star{filter:drop-shadow(0 4px 13px #ffef9580)}
+.pa .pa-cocoon-shell{position:absolute;left:69%;bottom:32%;width:min(40cqw,32cqh);translate:-50%;opacity:0;transition:opacity .46s}
+.pa .pa-wing{position:absolute;left:69%;bottom:38%;translate:-50%;width:min(43cqw,35cqh);animation:pa-wing-flight 2.1s ease-in-out infinite alternate}
+.pa .pa-wing svg{animation:pa-flap .72s ease-in-out infinite}
+@keyframes pa-breathe{50%{scale:1.015 .985}}
+@keyframes pa-flap{50%{scale:.7 1}}
+@keyframes pa-bite{50%{translate:0 -5%;rotate:-4deg}}
+@keyframes pa-drift{to{translate:30%}}
+@keyframes pa-buzz{from{translate:-18% 6%;rotate:-7deg}to{translate:4% -17%;rotate:10deg}}
+@keyframes pa-wing-flight{from{translate:-58% 6%;rotate:-7deg}to{translate:-43% -20%;rotate:9deg}}
+@keyframes pa-blink{30%,70%{scale:1 .1}}
+@keyframes pa-invite{50%{transform:translateY(-7%) rotate(-5deg)}}
+@keyframes pa-rings{from{scale:.8;opacity:.95}to{scale:1.2;opacity:0}}
+@container (aspect-ratio < 87/100){
+ .pa header h1{font-size:clamp(13px,4.35cqw,23px)}
+ .pa .sun{right:5%;top:17.5%;width:21cqw}
+ .pa .pa-bubble{top:16%;left:6%;max-width:68%;font-size:clamp(17px,5.6cqw,29px)}
+ .pa .cloud{top:32%}
+ .pa canvas{bottom:30%;width:49cqw}
+ .pa .pa-choice.pa-water{bottom:6%;width:min(42cqw,27cqh)}
+ #pa-pot{width:28cqw}
+}
+@container (aspect-ratio < 69/100){
+ .pa .pa-bubble{top:19%}
+ .pa canvas{bottom:30.6%}
+ .pa .pa-choice{bottom:7%}
+}
+@container (aspect-ratio > 114/100){
+ .pa .pa-bubble{top:14.5%;left:11%;max-width:58%;font-size:min(4.4cqh,34px)}
+ .pa .pa-choice{bottom:2%}
+ .pa .pa-choice.pa-water{bottom:2%}
+ .pa .pa-choice.pa-egg,.pa .pa-choice.pa-cocoon{bottom:32%}
+ .pa .petals{bottom:28%}
+ .pa .pa-plant-color.pa-target:before{bottom:26%}
+}
+@container (height < 455px){
+ .pa header{top:1.5%}
+ .pa header button{width:36px;padding:7px}
+ .pa header h1{font-size:18px}
+ .pa .pa-bubble{top:15%;font-size:clamp(15px,4.4cqh,20px);padding:.38em .78em;min-height:40px}
+}
+/* Keep sky objects in the picture above the actor and clear of the caption. */
+.pa.look-up canvas{bottom:6%}
+.pa.look-up .pa-bug{bottom:8%}
+.pa.look-up .pa-cocoon-shell,.pa.look-up .pa-shadow,.pa.look-up #pa-pot{bottom:9%}
+.pa.look-up .pa-choice{top:34%;bottom:auto;width:min(var(--w),20cqh)}
+.pa.look-up .pa-count{top:62%}
+.pa.look-up .cloud{opacity:0}
+.pa.sunny .sun{left:50%;top:44%;translate:-50% -50%}
+.pa.sunny .pa-cloud{width:min(27cqw,21cqh)}
+.pa.rainy .pa-drop{width:min(22cqw,17cqh)}
+.pa.rainy .sun{opacity:.43}
+.pa.night .sky:before{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fff9cb 1.3px,transparent 2px) 0 0/17% 18%,radial-gradient(circle,#fff9 1px,transparent 2px) 5cqw 7cqh/22% 29%}
+@container (aspect-ratio < 9/10){
+ .pa.look-up .pa-choice{top:39%}
+ .pa.sunny .sun{top:45.5%}
+}
+@media(prefers-reduced-motion:reduce){
+ .pa *,.pa *:before,.pa *:after{animation:none!important;transition:none!important}
+ .pa .pa-target:not(:disabled):before{opacity:.96}
+}

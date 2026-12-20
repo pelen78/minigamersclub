@@ -1,25 +1,19 @@
-# Glup and the Munchy Bug
+# Glup stories
 
-A silent, nine-scene interactive story. The library card is appended below the three grades by `app.js`. Opening a story pauses the existing music and voice; leaving restores the user's existing music preference.
+The library in `player.js` keeps the two Play-Along books and the three Read-Along books together. Each format has its own player. Entering a book pauses the home audio. Leaving returns to the matching library filter.
 
-- `munchy-bug.js`: scene titles, narrative, success messages, tasks and items. Each scene has `audioIntro` and `audioSuccess` set to `null`. No story narration or audio playback is implemented yet.
-- `art.js`: original, editable SVG placeholder illustrations for Bug, food, egg, cocoon and butterfly. The existing Glup artwork is reused unchanged from `assets/playroom-atlas.png`.
-- `player.js`: book rendering, tap interactions, page completion, previous/next navigation, replay and home. Previous pages preserve their completion during the current story; restarting or reopening resets the story.
-- `story.css`: library card, book spread, garden illustration and responsive styles.
+## Play-Along stories
 
-Food interactions use taps/clicks, not dragging. Each food can only count once. Next is absent until every required interaction on the page is completed. Page 9 reveals replay and home. Buttons support keyboard interaction, have accessible names, and use reduced motion preferences. The future Listen button is hidden and disabled.
+`munchy-bug.js` and `little-seed.js` define nine activities each. Each scene uses its ID for Glup's spoken instruction and `text` for the matching caption. An optional `success` supplies a second audio clip with its caption in `reply`. The `task` selects an action and `items` specifies the objects children can tap inside the illustration.
 
-To edit the story, change scene content or item lists in `munchy-bug.js`. Artwork can be replaced in `art.js` without changing the interaction buttons. Audio paths are placeholders only; filling them later requires connecting real recordings to a narration control.
+- `play-along.js` stages the scene, renders Glup with `glup-volume.js`, animates each action, and advances automatically. The previous-page button lets children play the preceding activity again. The final page offers Play again. Opening or restarting starts at the first page.
+- `play-art.js`, `art.js` and `seed-art.js` contain the garden, flowers, watering can, insect, fruit and visitors. `play-along.css` positions objects relative to the scene and honors reduced motion. The flight paths use measured positions at the current viewport size.
+- `play-sound.js` plays one voice at a time, drives the mouth from the audio level, and generates the original melodies and sound effects with Web Audio. Each book starts from the home preferences. The two controls adjust music and voice with effects independently during the current story. The bubble replays Glup's current words. Going home closes the audio context and cancels pending scene work.
+- The 32 new Little Dude II recordings are in `audio/play-along/`. Growing Colors uses the four existing Find prompts in `audio/prek_color match/`. Keep the MP3 names, visible words and spoken words together when editing a scene. Reload the versioned assets in `index.html` when publishing changes.
 
-Verified locally: all nine scenes, counts 1–5, leaf selection, three stars, butterfly reveal, previous-page progress, replay reset, home navigation, silent story mode, and 390px/320px mobile layout.
+Munchy Bug accepts food taps in any order and queues each bite and count. The last activities give the caterpillar a leaf, wrap it in a cocoon and reveal the butterfly. In Little Seed the child can tap the seed or drag it into the pot. Flowers respond to the requested color. A wrong tap or a short wait highlights the matching flower. The friends greet Glup individually before the final bloom.
 
-## Second book: Glup and the Little Seed
-
-`little-seed.js` contains the nine scene records, future audio placeholders and a small visual adapter. `seed-art.js` contains the seed, pot, growing plant, watering can, rain, colored flowers and garden visitors. `player.js` registers both books and shares progress, next/previous, replay and home logic between them. Library buttons select a book by `data-story`.
-
-Planting supports pointer dragging (mouse or touch) into a forgiving pot target, plus a tap/keyboard alternative. Other seed tasks use taps. A missed drop returns the seed without completing the page. The first book's data and artwork remain unchanged.
-
-Verified: both full nine-page story flows; seed drag into the pot; tap planting at 320px; next-page gates; separate book selection; first story's butterfly ending; no horizontal overflow on mobile. Audio remains unimplemented for both books.
+When testing, check quick repeated taps, missed drops, speaker replay, audio toggles, reduced motion, keyboard activation, previous page, restart, and leaving during a sound or animation. Check the mouth, watering can and flower positions in portrait and landscape.
 
 ## Read-Along Stories
 
