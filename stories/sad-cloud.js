@@ -35,7 +35,6 @@ window.SadCloudStory.art=(()=>{
  const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
  const colors=['#ff8197','#ffbd53','#b29bff','#60c9f1'];
  const rainbow=repeat(6,i=>`<path d="M${10+i*12} 220a${210-i*12} ${210-i*12} 0 0 1 ${420-i*24} 0" stroke="${['#ff888f','#ffb474','#ffe883','#90db98','#7ad2f2','#b99bee'][i]}" stroke-width="13" fill="none"/>`);
- const hint='<span class="talk-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v14M5 12l7 7 7-7"/></svg></span>';
  function cloud(page){
   const happy=page>=6;
   return `<svg class="puff" viewBox="0 0 300 205" aria-hidden="true">
@@ -66,14 +65,8 @@ window.SadCloudStory.art=(()=>{
     <path class="rain-mouth" d="M53 66Q60 76 67 66" fill="none" stroke="#563751" stroke-width="3" stroke-linecap="round"/>
    </g></svg>`;
  }
- function scene(s){
+ function scene(s,actor){
   const p=s.page;
-  function actor(who,classes,art){
-   const style=who==='glup'?'style="--x:0%;--y:100%"':'';
-   return s.who===who
-    ? `<button class="${classes} talk-button" ${style} data-read-action="talk" aria-label="Hear ${who==='glup'?'Glup':'the '+who} speak">${art}${hint}</button>`
-    : `<span class="${classes}" ${style} aria-hidden="true">${art}</span>`;
-  }
   const garden=repeat(p<5?1:4,i=>{
    const plant=flower(i);
    return `<span class="rain-stem" style="--i:${i};--delay:${i*.38}s">${i===0?actor('flower','rain-flower',plant):'<span class="rain-flower">'+plant+'</span>'}</span>`;

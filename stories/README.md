@@ -21,13 +21,15 @@ Planting supports pointer dragging (mouse or touch) into a forgiving pot target,
 
 Verified: both full nine-page story flows; seed drag into the pot; tap planting at 320px; next-page gates; separate book selection; first story's butterfly ending; no horizontal overflow on mobile. Audio remains unimplemented for both books.
 
-## Read-Along Stories: Glup and the Moonlight Wish
+## Read-Along Stories
 
-The home library now separates the two interactive books under **Play-Along Stories** from narrated picture books under **Read-Along Stories**. `moonlight.js` defines the nine scenes, non-interactive illustration adapter and a separate read-along controller. Each record has `audioNarration: null`; no synthetic voice or final recording is added. When a recording path is supplied, the narration button can replay it; page changes and exit stop it.
+The three narrated books use the same reader and speech bubbles in `moonlight.js` and `moonlight.css`. Each scene with a character line supplies `who`, `line` and `talkAudio`. The illustration calls `actor(who, classes, art)` to put a replay button on the speaker. Each book positions the bubble in its own stylesheet.
 
-Read-along pages have no task state, targets, counters or completion gates. Next and Back turn pages freely; the ending offers Read Again and Back to Stories. Returning focuses the corresponding library section. `moonlight.css` supplies moonlight, forest, lake, hill, firefly and star movements with a reduced-motion fallback. Glup uses the existing atlas unchanged.
+Start plays the first narration. When the current page finishes playing `audioNarration`, the reader shows the text and plays the character recording on the same audio element. The bubble stays visible. Tapping the speaker icon or character replays just that line. Repeat restarts the full page, including its dialogue. With sound off, the bubble is visible and playback requires a tap. Changing pages or leaving stops the current voice. The book music continues between pages and stops when leaving.
 
-Verified: all nine pages on desktop and at 320px, back, restart, return to the right shelf, disabled narration placeholders, no horizontal overflow, silent story audio, and both existing book entry points plus Munchy Bug's first interaction gate.
+## Glup and the Moonlight Wish
+
+`moonlight.js` defines nine narrated scenes. Pages 1–8 have lines for Glup, the little star and the moon. Page 9 ends with narration alone. `voiceFile` is the existing MP3 stem in `audio/read aloud moonlight wish/`, including `gluo6` on page 6. Glup's mouth timings are in `storySpeech` in `home-glup.js`.
 
 The moon in Across the Lake uses Candy - Young and Sweet (ElevenLabs, Eleven v4) in `audio/read aloud moonlight wish/moon5.mp3`.
 
@@ -39,6 +41,8 @@ In `audio/sad-cloud/`, Glup uses ElevenLabs Little Dude II - Cartoon Character (
 
 ## Glup and the Red Balloon
 
-The fifth card is a nine-page read-along. `red-balloon.js` contains the script, word timings, Glup’s lip movement data, the scene renderer and SVG art. `red-balloon.css` animates the trip, landscapes, bus, bird, whale and echo. The shared reader handles narration, one speaking character per page, Repeat, page changes and closing the book. The tether and rider share a moving parent. The rider’s raised hand is the pivot for both.
+The fifth card is a nine-page read-along. `red-balloon.js` contains the script, word timings, Glup’s lip movement data, the scene renderer and SVG art. `red-balloon.css` positions the speech bubbles and animates the landscapes, bus, bird, whale and echo.
+
+`balloon-flight.js` supplies a custom `glupPose` to the canvas loop in `home-glup.js`. It uses the lower middle atlas cell. The fist sets both the tether endpoint and the rider pivot through `--grip-x` and `--grip-y`. The launch and landing use the narration clock reset on Start and Repeat. Check the grip, leg motion and bubble placement on portrait and landscape screens after changing the pose.
 
 `audio/red-balloon/` contains the nine numbered narrations and nine character lines generated with ElevenLabs Eleven v4. Alex Wright narrates, Little Dude II voices Glup, Candy voices the balloon, Lulu Lolipop voices the bird and George voices the whale. The mountain greeting has echoes at 720 and 1440 ms. Only the initial call drives Glup’s mouth. If replacing audio, update `flightTimes` and `flightSpeech` as for Sad Cloud. The supplied Glup’s Skyward Drift plays at a gain of −21 dB in `skyward-drift.mp3`.

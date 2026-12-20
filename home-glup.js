@@ -6,20 +6,20 @@ const storySpeech={
  home:'0008ffffffffffdd7efc48d91bfb2104feeecba9774100004ffb20fffdda7fffcffaffcffdefdbbb9aa5320',
 };
 // The waving pose occupies the bottom-left 418px square of the playroom atlas.
-function animateHomeGlup(button, clip, sceneId, speech) {
+function animateHomeGlup(button, clip, sceneId, speech, pose) {
  const canvas=button.querySelector('canvas'), ctx=canvas.getContext('2d');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const atlas=new Image();
  atlas.src='assets/playroom-atlas.png';
  let frame, stopped=false, start=performance.now()-(sceneId?0:2300);
- const flying=button.classList.contains('sky-rider');
+ const drawPose=pose?.create(button,ctx,sceneId,{part,patch,feature});
  const dancing=sceneId==='dance'||sceneId==='splash';
  const walking=['forest','hill','hide','thirst'].includes(sceneId);
  const lookingUp=['lake','moon','home','goodnight','sneeze','listen','shower','bloom'].includes(sceneId);
  const curious=sceneId==='light'||sceneId==='lost'||sceneId==='drop';
  // RMS of glup-welcome.mp3 sampled every 40 ms, quantized to 4 bits.
  const levels=Array.from(sceneId ? (speech||storySpeech[sceneId]||'') : '8bcb8753210000bdb9767525aca850110002c9ca87600001accbabdaa9226558dcb686ba876531000000001389763ba6caa3ec7300089acbb1101dfa87432100',x=>parseInt(x,16)/15);
- function drawAtlas(){ctx.drawImage(atlas,0,836,418,418,0,0,418,418);}
+ function drawAtlas(){ctx.drawImage(atlas,pose?.atlasX||0,836,418,418,0,0,418,418);}
  function part(path){
   ctx.save();ctx.clip(path);drawAtlas();ctx.restore();
  }
@@ -47,18 +47,23 @@ function animateHomeGlup(button, clip, sceneId, speech) {
  function draw(now){
   if(stopped||!button.isConnected)return;
   const t=(now-start)/1000, talking=clip&&!clip.paused&&!clip.ended;
-  const stride=flying ? .78*Math.sin(t*4.3) : dancing ? Math.sin(t*7) : walking&&t<4 ? Math.sin(t*Math.PI*2) : 0;
-  const sway=Math.sin(t*2.4);
-  const lean=flying ? .07*Math.sin(t*2.3) : dancing ? .115*Math.sin(t*7) : curious ? .10+.095*sway : lookingUp ? -.085+.055*sway : .075*stride;
-  const nod=sceneId ? .03*sway+.045*Math.abs(stride) : 0;
   const pos=clip ? clip.currentTime*25 : 0, i=Math.floor(pos);
   const level=(levels[i]||0)*(1-pos+i)+(levels[i+1]||0)*(pos-i);
+  const blink=Math.max(0,1-Math.abs((t+1.8)%3.65-3.3)/.135);
+  ctx.clearRect(0,0,418,418);
+  if(drawPose)drawPose(t,blink,talking?level:null,false);
+  else drawStandard(t,blink,talking,level);
+  frame=requestAnimationFrame(draw);
+ }
+ function drawStandard(t,blink,talking,level){
+  const stride=dancing ? Math.sin(t*7) : walking&&t<4 ? Math.sin(t*Math.PI*2) : 0;
+  const sway=Math.sin(t*2.4);
+  const lean=dancing ? .115*Math.sin(t*7) : curious ? .10+.095*sway : lookingUp ? -.085+.055*sway : .075*stride;
+  const nod=sceneId ? .03*sway+.045*Math.abs(stride) : 0;
   const greeting=dancing||sceneId==='bloom'||sceneId==='goodnight'||sceneId==='home';
   const wave=sceneId
    ? (greeting ? .6+.4*Math.cos(t*2) : .32)*Math.sin(t*(greeting?9:5))
    : Math.min(1,Math.max(0,2.2-t))*Math.sin(t*10);
-  const blink=Math.max(0,1-Math.abs((t+1.8)%3.65-3.3)/.135);
-  ctx.clearRect(0,0,418,418);
   if(stride){
    step(110,Math.max(0,stride));
    step(220,Math.max(0,-stride));
@@ -90,12 +95,15 @@ function animateHomeGlup(button, clip, sceneId, speech) {
   }
   ctx.translate(124,240);ctx.rotate(.23*wave+.035*Math.sin(t*3));ctx.translate(-124,-240);
   part(hand);ctx.restore();
-  frame=requestAnimationFrame(draw);
  }
  function refresh(){
   cancelAnimationFrame(frame);
   if(stopped||!button.isConnected||!atlas.naturalWidth)return;
-  if(reduced.matches){ctx.clearRect(0,0,418,418);drawAtlas();}
+  if(reduced.matches){
+   ctx.clearRect(0,0,418,418);
+   if(drawPose)drawPose(0,0,null,true);
+   else drawAtlas();
+  }
   else draw(performance.now());
   canvas.style.background='none';
   if(sceneId)button.style.backgroundImage='none';

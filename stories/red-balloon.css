@@ -10,8 +10,7 @@
  .home-shelves .home-stories .story-shelf:not(:has(.story-cover[hidden])) .story-cover:last-child{grid-column:span 2;flex-direction:row}
  .home-shelves .story-cover-art.flight-cover{flex-basis:42%}
 }
-.readalong-book .sky-scene{background:linear-gradient(#5fbef3,#bbeaff 52%,#fff1ca 86%);--flight:4.4s}
-.readalong-book .sky-scene.sky-string,.readalong-book .sky-landing{--flight:5s}
+.readalong-book .sky-scene{background:linear-gradient(#5fbef3,#bbeaff 52%,#fff1ca 86%)}
 .readalong-book .sky-woods{background:linear-gradient(#60c7dc,#cdf4ed 55%,#fff3b2)}
 .readalong-book .sky-peaks{background:linear-gradient(#668ee0,#cdefff 62%,#fff7e3)}
 .readalong-book .sky-dunes{background:linear-gradient(#779bd5,#ffb894 53%,#ffe3a0)}
@@ -28,21 +27,26 @@
 .sky-snow{top:-4%;width:min(1.4cqw,8px);aspect-ratio:1;border-radius:50%;background:white;animation:sky-snowfall 6s linear infinite}
 .sky-cloud{position:absolute;left:105%;opacity:.78;animation:sky-pass calc(23s + var(--i)*4s) linear infinite;animation-delay:calc(-4s - var(--i)*7s)}
 .sky-night .sky-cloud{opacity:.16}
-.sky-trip{position:absolute;left:43%;top:67%;width:min(43cqh,50cqw,280px);aspect-ratio:1;translate:-50% -50%;z-index:3;animation:sky-sail 7s ease-in-out infinite alternate}
-.sky-pair{position:absolute;inset:0;animation:sky-float var(--flight) ease-in-out infinite}
-.readalong-book .sky-trip .sky-rider{inset:0;width:100%;height:100%;transform-origin:21% 46%;animation:sky-swing 3.5s ease-in-out infinite}
-.sky-tether{position:absolute;left:21%;bottom:53%;width:64%;translate:-50% 0;transform-origin:50% 100%;animation:sky-tug 3.5s infinite ease-in-out}
-.sky-tether .sky-string{aspect-ratio:40/100;width:26%;margin:-5% auto 0}
-.sky-balloon{position:relative;display:block;width:100%;filter:drop-shadow(0 1cqh 1cqh #90334722);transform-origin:50% 96%}
-.sky-balloon>svg{animation:sky-breathe 2.5s ease-in-out infinite}
-.sky-scene.sky-string .sky-trip{animation:sky-launch 4.9s ease-in-out both;left:48%}
-.sky-landing .sky-trip{animation:sky-land 5.4s ease-in-out both;left:50%}
-.sky-landing .sky-pair{animation:sky-float 3.6s ease-in-out 1}
-.sky-scene .talk-hint{width:clamp(28px,9cqh,44px);height:auto;aspect-ratio:1;margin:0;top:26%;left:99%;z-index:6}
-.sky-scene .talk-hint svg{width:65%;stroke:#27454a;stroke-width:3;rotate:90deg}
-.sky-scene .sky-balloon .talk-hint{left:110%}
-.sky-scene :is(.sky-bird,.sky-whale) .talk-hint{left:40%;top:auto;bottom:100%}
-.sky-scene :is(.sky-bird,.sky-whale) .talk-hint svg{rotate:0deg}
+.sky-trip{position:absolute;left:47%;top:63%;--size:min(43cqh,50cqw,280px);width:var(--size);aspect-ratio:1;translate:-50% -50%;z-index:3;animation:sky-sail 7s ease-in-out infinite alternate}
+.sky-pair{position:absolute;inset:0}
+/* The hand, cord and tap reactions all turn around the same point. */
+.readalong-book .sky-trip .sky-rider{--x:50%;inset:0;width:100%;height:100%;transform-origin:var(--grip-x) var(--grip-y);animation:none}
+.sky-tether{position:absolute;left:var(--grip-x);bottom:calc(100% - var(--grip-y));width:63%;translate:-50% 0;transform-origin:50% 100%}
+.sky-tether .sky-cord{aspect-ratio:40/100;width:20%;margin:-7% auto 0}
+.sky-balloon{position:relative;display:block;width:100%;filter:drop-shadow(0 1cqh 1cqh #90334722);transform-origin:50% 94%}
+.sky-balloon>svg{transform-origin:50% 94%;animation:sky-breathe 2.5s ease-in-out infinite}
+.sky-balloon.talk-speaking{animation:none}
+.sky-scene:is(.sky-string,.sky-landing) .sky-trip{animation:none;left:49%;top:calc(91cqh - var(--size)*.35);--lift:0}
+.sky-scene:is(.sky-string,.sky-landing) .sky-pair{transform:translateY(calc((var(--size)*.35 - 28cqh)*var(--lift)))}
+.sky-scene:is(.sky-string,.sky-landing) .sky-trip::before{content:"";position:absolute;top:80%;left:12%;width:76%;height:10%;border-radius:50%;background:radial-gradient(ellipse,#184326aa,transparent 70%);opacity:calc(.72 - var(--lift)*1.2)}
+.sky-scene .from-glup{left:58%;top:42%}
+.sky-scene.sky-landing .from-glup{top:52%}
+.sky-scene .from-balloon{left:53%;top:14%}
+.sky-scene .from-balloon::after{top:60%;left:-21px;transform:rotate(30deg)}
+.sky-scene .from-bird{right:9%;top:4%}
+.sky-scene .from-bird::after{left:64%;transform:scaleX(-1)}
+.sky-scene .from-whale{right:10%;bottom:49%}
+.sky-scene .from-whale::after{left:45%}
 .sky-eyes,.sky-mouth,.sky-tail,.sky-wing{transform-box:fill-box;transform-origin:center}
 .sky-eyes{animation:sky-blink 3.4s infinite}
 .sky-scene .talk-speaking .sky-mouth{animation:sky-chat .27s infinite alternate ease-in-out}
@@ -60,15 +64,39 @@
 .sky-scene:has(.talk-speaking) .sky-echo i{animation:sky-sound .8s 3 ease-out}
 .sky-scene:has(.talk-speaking) .sky-echo i:nth-child(2){animation-delay:.16s}
 .sky-scene:has(.talk-speaking) .sky-echo i:nth-child(3){animation-delay:.32s}
+@container (width < 720px){
+ .sky-scene .from-balloon,.sky-scene .from-glup{left:auto;right:4cqw}
+ .sky-scene .from-glup{top:28%}
+ .sky-scene.sky-peaks .from-glup{right:auto;left:57%;top:31%}
+ .sky-scene.sky-landing .from-glup{top:39%}
+ .sky-scene .from-bird{right:5%;top:3%}
+ .sky-scene .from-whale{right:5%;bottom:46%}
+ .sky-scene .from-bird::after{left:47%}
+ .sky-scene .from-whale::after{left:30%}
+}
+@container (width < 720px) and (aspect-ratio >= 1.45/1){
+ .sky-scene .sky-trip,.sky-scene:is(.sky-string,.sky-landing) .sky-trip{left:38%}
+ .sky-scene .from-glup{top:22%}
+ .sky-scene.sky-landing .from-glup{top:35%}
+ .from-whale .talk-listen{top:-32px}
+}
+@container (aspect-ratio < 1.45/1){
+ .sky-trip{transition:translate .7s ease,scale .7s ease;transform-origin:50% 85%}
+ .sky-scene:has(.talk-bubble:not([hidden])) .sky-trip{translate:calc(-50% - 8cqw) -50%;scale:.92}
+}
 @container (aspect-ratio < 1/1){
- .sky-scene .sky-trip{left:49%;width:min(52cqw,40cqh)}
- .sky-scene .sky-tether{width:68%;--pull:-5deg}
- .sky-scene:is(.sky-string,.sky-landing) .sky-trip{left:53%}
+ .sky-scene .sky-trip{left:54%;--size:min(53cqw,41cqh)}
+ .sky-scene .sky-tether{width:66%}
+ .sky-scene:is(.sky-string,.sky-landing) .sky-trip{left:52%}
  .sky-scene .sky-bird{width:25cqw;left:67%;top:33%}
  .sky-scene .sky-surf{width:42cqw;left:55%;bottom:9%}
- .sky-scene.sky-ocean .sky-trip{left:40%;top:61%;width:min(46cqw,36cqh);animation:sky-coast 5s ease-in-out infinite alternate}
+ .sky-scene.sky-ocean .sky-trip{left:44%;top:58%;--size:min(46cqw,36cqh);animation:sky-coast 5s ease-in-out infinite alternate}
  .sky-scene .sky-land{width:126%;left:-13%}
  .sky-scene .sky-sun{width:16cqw}
+}
+@container (height < 450px){
+ .sky-scene .sky-bird{top:max(40%,calc(110px + 8cqh))}
+ .sky-scene .from-bird{top:3%}
 }
 @keyframes sky-pass{to{translate:-140cqw 0}}
 @keyframes sky-shine{to{opacity:.46;scale:.82}}
@@ -76,19 +104,8 @@
 @keyframes sky-sunset{to{translate:0 58cqh}}
 @keyframes sky-snowfall{to{translate:-12cqw 110cqh}}
 @keyframes sky-pan{from{translate:4cqw 0}to{translate:-4cqw 0}}
-@keyframes sky-sail{from{transform:translate(-6cqw,3cqh)}to{transform:translate(5cqw,-3cqh)}}
-@keyframes sky-float{50%{transform:translateY(-3.5cqh) rotate(3deg)}}
-@keyframes sky-swing{25%{transform:rotate(9deg)}75%{transform:rotate(-7deg)}}
-@keyframes sky-tug{25%{rotate:var(--pull,-9deg)}75%{rotate:7deg}}
+@keyframes sky-sail{from{transform:translate(-5cqw,3cqh)}to{transform:translate(1cqw,-3cqh)}}
 @keyframes sky-breathe{50%{scale:1.045 .96}}
-@keyframes sky-launch{
- 0%,25%{transform:translate(-9cqw,10cqh)}
- 38%{transform:translate(-7cqw,6cqh)}
- 51%{transform:translate(-6cqw,10cqh)}
- 84%{transform:translate(1cqw,-4cqh)}
- 100%{transform:translate(3cqw,0)}
-}
-@keyframes sky-land{from{transform:translate(-9cqw,-4cqh)}54%{transform:translate(0,10cqh)}64%{transform:translateY(6cqh)}80%,100%{transform:translateY(10cqh)}}
 @keyframes sky-blink{0%,41%,48%,100%{scale:1}45%{scale:1 .08}}
 @keyframes sky-chat{to{scale:.78 1.85}}
 @keyframes sky-flit{25%{translate:-7cqw -8cqh;rotate:-8deg}65%{translate:3cqw 8cqh;rotate:9deg}}

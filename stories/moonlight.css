@@ -11,7 +11,7 @@
 .moon-distant-hill{position:absolute;left:-10%;bottom:-3%;width:120%;height:43%;border-radius:50% 70% 0 0;background:#426b78;transform:rotate(-5deg)}
 .moon-ground{position:absolute;left:-15%;bottom:-40%;width:140%;height:75%;border-radius:50%;background:linear-gradient(160deg,#658b85,#345d64)}
 .moon-path{position:absolute;width:23%;height:48%;left:49%;bottom:-22%;border-radius:50%;transform:rotate(42deg);background:#b3b89736}
-.moon-glup{position:absolute;z-index:2;width:clamp(185px,29%,320px);left:24%;bottom:5%;filter:drop-shadow(0 9px 8px #182e4426)}
+.moon-glup{--x:0%;--y:100%;position:absolute;z-index:2;width:clamp(185px,29%,320px);left:24%;bottom:5%;filter:drop-shadow(0 9px 8px #182e4426)}
 .moon-little-star{position:absolute;z-index:3;width:clamp(62px,9%,100px);left:52%;bottom:11%;filter:drop-shadow(0 0 18px #ffe19175);animation:moon-star-glow 4s ease-in-out infinite}
 .moon-lost .moon-little-star{width:clamp(76px,11%,116px);bottom:12%}.moon-lost .moon-glup{left:26%}
 .moon-trees{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:none}
@@ -86,12 +86,74 @@ body[data-screen=story]:has(.readalong-book) main{height:100%;min-height:0;paddi
  .readalong-book .story-toolbar{min-height:54px;padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:4px}
  .readalong-book .book-pager{min-height:64px;padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
 }
-.talk-button{border:0;padding:0;background-color:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}.talk-button:focus-visible{outline:3px solid #ffe38a;outline-offset:4px;border-radius:40%}.talk-hint{position:absolute;left:50%;top:-16%;width:46px;height:46px;margin-left:-23px;display:grid;place-items:center;border-radius:50%;background:#ffe38a;box-shadow:0 5px 14px #182e4440;opacity:0;transform:translateY(-8px) scale(.6);transition:opacity .25s ease,transform .25s ease;pointer-events:none}.moon-glup .talk-hint{top:-7%}.moon-little-star .talk-hint{top:auto;bottom:calc(100% + 10px)}.moon-disc.talk-button{z-index:4}.moon-disc .talk-hint{top:calc(100% + 10px)}.moon-disc .talk-hint svg{rotate:180deg}.talk-hint svg{width:26px;height:auto;fill:none;stroke:#2d4944;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.talk-ready .talk-hint{opacity:1;transform:none;animation:talk-hint-bounce 1s ease-in-out .25s infinite}.talk-speaking{animation:talk-hop .45s ease-out}.moon-little-star.talk-speaking{animation:talk-hop .45s ease-out,moon-star-glow 4s ease-in-out infinite}
-@keyframes talk-hint-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}
+.talk-button{border:0;padding:0;background-color:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}.talk-button:focus-visible{outline:3px solid #ffe38a;outline-offset:4px;border-radius:40%}.moon-disc.talk-button{z-index:4}.talk-speaking{animation:talk-hop .45s ease-out}.moon-little-star.talk-speaking{animation:talk-hop .45s ease-out,moon-star-glow 4s ease-in-out infinite}
 @keyframes talk-hop{0%,100%{translate:0 0}40%{translate:0 -12px}}
-@media(prefers-reduced-motion:reduce){.talk-ready .talk-hint{animation:none}.talk-speaking,.moon-little-star.talk-speaking{animation:none}}
+@media(prefers-reduced-motion:reduce){.talk-speaking,.moon-little-star.talk-speaking{animation:none}}
 
-/* Keep the dialogue buttons and their hints on the same path as the artwork. */
+.talk-bubble{
+ position:absolute;z-index:6;width:max-content;max-width:min(36cqw,340px);
+ padding:12px 12px 12px 21px;border-radius:26px;background:#fffef7;color:var(--ink);
+ filter:drop-shadow(0 5px 0 #23586624) drop-shadow(0 8px 14px #19364a20);
+ font:400 clamp(18px,3cqw,26px)/1.12 var(--body);text-align:center;text-wrap:balance;
+}
+.talk-bubble:not([hidden]){display:flex;align-items:center;gap:13px;animation:talk-say .32s ease-out}
+.talk-bubble::after{
+ content:"";position:absolute;top:calc(100% - 3px);left:12%;width:32px;height:24px;
+ background:inherit;clip-path:polygon(23% 0,100% 0,79% 41%,46% 74%,0 100%,19% 51%);
+}
+.talk-listen{
+ display:grid;place-items:center;flex:none;width:46px;height:46px;padding:10px;
+ color:#184859;background:#ffdf6a;border:0;border-radius:50%;box-shadow:0 3px 0 #eda840;
+}
+.talk-listen:focus-visible{outline:3px solid #15687c;outline-offset:3px}
+.talk-listen:active{translate:0 2px;box-shadow:none}
+.moon-scene:has(.talk-speaking) .talk-listen{animation:talk-audio .85s infinite ease-out}
+@keyframes talk-audio{from{box-shadow:0 3px 0 #eda840,0 0 0 1px #ffce56}to{box-shadow:0 3px 0 #eda840,0 0 0 9px #ffce5600}}
+@keyframes talk-say{from{opacity:0;transform:translateY(9px) scale(.93)}70%{transform:scale(1.025)}}
+@container (width < 720px){
+ .talk-bubble{max-width:43cqw;padding:10px 13px 13px;border-radius:20px;font-size:clamp(18px,4.7cqw,22px)}
+ .talk-bubble::after{height:19px;width:26px}
+ .talk-listen{position:absolute;right:-8px;top:calc(100% - 6px);width:44px;height:44px;border:3px solid #fffef7;padding:7px}
+}
+.talk-listen svg{display:block;width:100%;height:auto;fill:none;stroke:none}
+
+/* Leave the right side of the night sky open for the moon and the returning star. */
+.wish-scene .from-glup{right:67%;top:14%;max-width:min(30cqw,340px)}
+.wish-scene .from-glup::after{left:75%;transform:scaleX(-1)}
+.wish-scene .from-star{left:62%;bottom:26%}
+.wish-scene .from-star::after{left:-21px;top:65%;transform:rotate(30deg)}
+.moon-moon .from-star{left:65%;bottom:35%;max-width:min(32cqw,340px)}
+.moon-lake .from-moon{right:32%;top:6%}
+.moon-lake .from-moon::after{left:auto;right:-21px;top:45%;transform:scaleX(-1) rotate(30deg)}
+@container (aspect-ratio < 1.45/1){
+ .wish-scene .from-glup{left:7%;top:24%;right:auto;max-width:52cqw}
+ .wish-scene .from-glup::after{left:42%}
+ .wish-scene .from-star{left:auto;right:5%;bottom:56%;max-width:58cqw}
+ .wish-scene .from-star::after{top:calc(100% - 3px);left:48%;transform:none}
+ .moon-lost .from-star{bottom:44%}
+ .moon-lake .from-moon{right:38%;max-width:57cqw}
+ .moon-firefly .from-star{right:35%;max-width:59cqw}
+ .moon-firefly .from-star::after{left:72%;transform:scaleX(-1)}
+ .moon-home .from-glup{max-width:56cqw;top:35%}
+ .moon-scene.wish-scene.moon-home>.moon-little-star{bottom:68%}
+}
+@container (width < 720px){
+ .moon-firefly .talk-listen{left:-7px;right:auto}
+}
+@container (width < 720px) and (aspect-ratio >= .82/1){
+ .readalong-book .wish-scene .moon-glup{width:min(52cqw,57cqh);bottom:1%}
+ .wish-scene .moon-disc{right:5%}
+ .moon-scene.wish-scene.moon-home .moon-little-star{left:65%;bottom:49%;--launch-x:0cqw}
+ .wish-scene.moon-moon .moon-little-star{bottom:20%}
+ .wish-scene .talk-bubble{
+  left:5%;right:auto;top:5%;bottom:auto;max-width:60cqw;
+  padding:9px 12px;font-size:clamp(17px,4.5cqw,20px);
+ }
+ .wish-scene .from-star::after{left:72%;top:calc(100% - 3px);transform:scaleX(-1)}
+ .wish-scene .from-glup::after{left:50%}
+ .wish-scene .talk-listen{left:-7px;right:auto}
+}
+
 .moon-glup canvas{display:block;width:100%;height:100%;pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
  .moon-scene:is(.moon-forest,.moon-hill)>:is(.moon-glup,.moon-little-star){

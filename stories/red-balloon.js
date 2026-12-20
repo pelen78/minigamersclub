@@ -103,15 +103,8 @@ window.RedBalloonStory.art=(()=>{
   }
   return `<svg class="sky-land" aria-hidden="true" viewBox="0 0 1500 540" preserveAspectRatio="xMidYMax slice">${shapes}</svg>`;
  }
- const hint='<span class="talk-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v14M5 12l7 7 7-7"/></svg></span>';
- function scene(s){
+ function scene(s,actor){
   const p=s.page;
-  function actor(who,classes,art){
-   const pos=who==='glup'?'style="--x:0%;--y:100%"':'';
-   return s.who===who
-    ? `<button class="${classes} talk-button" ${pos} data-read-action="talk" aria-label="Hear ${who==='glup'?'Glup':'the '+who} speak">${art}${hint}</button>`
-    : `<span class="${classes}" ${pos} aria-hidden="true">${art}</span>`;
-  }
   return `<div class="moon-scene sky-scene sky-${s.id} ${p>=7?'sky-night':''}" role="group" aria-label="${s.title}">
    <div class="sky-sun" aria-hidden="true"></div>
    ${p>=7?repeat(26,i=>`<i class="sky-star" style="left:${(i*23+3)%100}%;top:${(i*37+5)%58}%;--delay:-${i*.31}s" aria-hidden="true">✦</i>`):''}
@@ -122,7 +115,7 @@ window.RedBalloonStory.art=(()=>{
     <div class="sky-pair">
      <div class="sky-tether">
       ${actor('balloon','sky-balloon',balloon(p===7))}
-      <svg class="sky-string" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path stroke="#83414d" stroke-width="2.5" fill="none" d="M20 0C3 26 38 53 20 100"/></svg>
+      <svg class="sky-cord" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true"><path stroke="#fff1dc" stroke-width="6" opacity=".8" d="M20 0V100"/><path stroke="#963248" stroke-width="3.5" d="M20 0V100"/></svg>
      </div>
      ${actor('glup','story-glup moon-glup sky-rider','')}
     </div>
