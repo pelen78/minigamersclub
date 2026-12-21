@@ -102,11 +102,11 @@ window.MiniStory=(()=>{
   shelves=Array.from(document.querySelectorAll('#stories-library .book-row'),(row,i)=>mountRow(row,formats[i]));
  }
  function restore(id){shelves.forEach(shelf=>shelf.restore(id));}
- function open(element,home,id){
+ function open(element,home,id,startPage){
   close();
   const book=books.find(entry=>entry.id===id)||books[0];
   const player=formatOf(book)==='read-along'?window.ReadAlongPlayer:window.PlayAlongPlayer;
-  player.open(element,home,book);
+  player.open(element,home,book,startPage);
  }
  function close(){
   shelves.forEach(shelf=>shelf.close());shelves=[];

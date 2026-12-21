@@ -9,11 +9,6 @@ window.PlayAlongPlayer=(()=>{
   discover:'Discover the seed',plant:'Plant the seed',water:'Water the seed',sun:'Move a cloud',grow:'Grow a leaf',
   rain:'Water the plant',bloom:'Open the flower'};
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- const icon=path=>'<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">'+path+'</svg>';
- const homeIcon=icon('<path d="M3 15L16 4l13 11M7 13v15h7v-8h4v8h7V13"/>');
- const backIcon=icon('<path d="M20 5 9 16l11 11"/>');
- const musicIcon=icon('<path d="M12 23V8l15-4v16M12 14l15-4"/><ellipse cx="8" cy="24" rx="4" ry="3"/><ellipse cx="23" cy="21" rx="4" ry="3"/><path class="slash" d="M3 3l26 26"/>');
- const replayIcon=icon('<path d="M6 15a11 11 0 1 1 2.5 8M6 6v9h9"/>');
  const center=node=>{
   const rect=node.getBoundingClientRect();
   return [rect.left+rect.width/2,rect.top+rect.height/2];
@@ -27,22 +22,16 @@ window.PlayAlongPlayer=(()=>{
   return el.animate(frames,{duration,delay,easing,fill:'backwards'});
  }
  function picture(book){
-  return `<article class="pa pa-${book.theme}" aria-label="${book.title}">
-   ${book.backdrop||art.backdrop}
-   <header>
-    <button data-story-action="home" aria-label="Back to stories">${homeIcon}</button>
-    <button data-story-action="previous" aria-label="Play previous page">${backIcon}</button>
-    <h1>${book.title}</h1><small></small>
-    <button data-story-action="music">${musicIcon}</button>
-    <button data-story-action="sound">${art.speaker}</button>
-   </header>
-   <button class="pa-bubble" data-story-action="listen" aria-label="Listen again">
-    <span class="swatch" hidden></span><span class="pa-line" role="status" aria-live="polite"></span>${replayIcon}
-   </button>
-   <div class="pa-shadow"></div><canvas width="418" height="418" aria-hidden="true"></canvas>
-   <div class="pa-field" aria-hidden="true"></div>
-   <div class="pa-action"></div>
-   <button data-story-action="restart" class="pa-again" hidden>Play again</button>
+  return `<article class="reader reader-play" aria-label="${book.title}">
+   ${StoryReader.header(book.title,{play:true})}
+   <div class="pa pa-${book.theme}">
+    ${book.backdrop||art.backdrop}
+    <div class="pa-shadow"></div><canvas width="418" height="418" aria-hidden="true"></canvas>
+    <div class="pa-field" aria-hidden="true"></div>
+    <div class="pa-action"></div>
+    <button data-story-action="restart" class="pa-again" hidden>Play again</button>
+   </div>
+   ${StoryReader.playPanel()}
   </article>`;
  }
 
@@ -107,9 +96,10 @@ window.PlayAlongPlayer=(()=>{
   const seed=book.theme==='seed';
   document.body.classList.add('playing-story');
   root.innerHTML=picture(book);
-  const stage=root.querySelector('.pa'),get=selector=>stage.querySelector(selector);
-  const action=name=>get('[data-story-action="'+name+'"]');
-  const actions=get('.pa-action'),field=get('.pa-field'),swatch=get('.swatch');
+  const reader=root.querySelector('.reader'),stage=reader.querySelector('.pa');
+  const get=selector=>stage.querySelector(selector);
+  const action=name=>reader.querySelector('[data-story-action="'+name+'"]');
+  const actions=get('.pa-action'),field=get('.pa-field'),swatch=reader.querySelector('.swatch');
   let page=0,scene;
   function controls(){
    for(const name of ['sound','music']){
@@ -120,7 +110,7 @@ window.PlayAlongPlayer=(()=>{
    action('listen').disabled=!audio.sound;
   }
   function line(key,text){
-   get('.pa-line').textContent=text;
+   reader.querySelector('.pa-line').textContent=text;
    swatch.hidden=!colors.includes(key);
    if(!swatch.hidden)swatch.style.background=art.toneColors[key][0];
    return audio.play(key);
@@ -131,7 +121,7 @@ window.PlayAlongPlayer=(()=>{
    const sc=book.scenes[index];
    field.replaceChildren();actions.replaceChildren();
    action('restart').hidden=true;action('previous').disabled=page===0;
-   get('small').textContent=(page+1)+' / '+book.scenes.length;
+   reader.querySelector('.reader-tools small').textContent=(page+1)+' / '+book.scenes.length;
    stage.classList.toggle('night',sc.task==='sleep');
    stage.classList.toggle('shade',sc.task==='sun');
    stage.classList.toggle('look-up',['sun','sleep','rain'].includes(sc.task));
@@ -424,7 +414,7 @@ window.PlayAlongPlayer=(()=>{
   signal.addEventListener('abort',()=>{
    scene?.abort();document.body.classList.remove('playing-story');
   },{once:true});
-  stage.addEventListener('click',event=>{
+  reader.addEventListener('click',event=>{
    const button=event.target.closest('button');
    if(!button||button.disabled)return;
    switch(button.dataset.storyAction){

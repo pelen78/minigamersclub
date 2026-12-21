@@ -1,0 +1,197 @@
+/* Keep the picture, the words and the actions in a single viewport. The
+   picture retains its own size container for the animation and tap targets. */
+.reader {
+ --ink-book:#101b43;
+ --aqua:#046577;
+ --turn-size:clamp(48px,min(7.86vw,12.6dvh),154px);
+ --switch-size:clamp(44px,min(4.9vw,7.85dvh),100px);
+ --text-size:clamp(19px,min(3.67vw,6dvh),84px);
+ --gutter:max(.8vw,env(safe-area-inset-right),env(safe-area-inset-left));
+ --dialogue-gap:calc(max(1.6dvh,env(safe-area-inset-top)) + var(--switch-size) + 7px);
+ --edge-bottom:max(1.5dvh,env(safe-area-inset-bottom));
+ --paper-fill:radial-gradient(ellipse at 48% 20%,#fffdf5 0%,#fff4de 68%,#ffe7c5);
+ width:100%;height:100%;min-height:0;max-width:none;margin:0;padding:0;
+ display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%;
+ position:relative;isolation:isolate;overflow:hidden;text-align:center;
+ font:700 var(--text-size)/1.13 var(--display);color:var(--ink-book);
+ background:#092143;
+}
+.reader:has(.rain-scene){background:#76a781}
+.reader:has(.sky-scene){background:#6b997e}
+.reader-play{background:#85bf65}
+.reader .pa{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:none}
+.reader .moon-scene,.reader .pa{grid-area:1/1}
+.reader .reader-toolbar,.reader .reader-panel{font-family:var(--display);isolation:isolate}
+.reader :is(.reader-toolbar,.reader-panel) button{
+ display:inline-flex;align-items:center;justify-content:center;
+ flex-shrink:0;margin:0;min-width:0;min-height:0;padding:0;border:none;border-radius:999px;
+ font-family:var(--display);font-weight:700;line-height:1;cursor:pointer;
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+ transition:filter .14s ease,translate .14s ease;
+}
+.reader :is(.reader-toolbar,.reader-panel) button svg{
+ width:1em;height:1em;display:block;fill:none;stroke:currentColor;
+ overflow:visible;flex:none;filter:drop-shadow(0 1px 1px #1a3a4920);
+}
+.reader :is(.reader-toolbar,.reader-panel) button:disabled{
+ opacity:.38;filter:saturate(.42);cursor:default;
+}
+.reader :is(.reader-toolbar,.reader-panel) button:focus-visible{
+ outline:4px solid #ffcd22;outline-offset:3px;
+}
+.reader :is(.reader-toolbar,.reader-panel) button:active:not(:disabled){translate:0 2px}
+@media(hover:hover){
+ .reader :is(.reader-toolbar,.reader-panel) button:hover:not(:disabled){filter:brightness(1.06)}
+}
+
+/* The header never intercepts a tap on the artwork between its buttons. */
+.reader .reader-toolbar{
+ position:absolute;z-index:10;inset:0 0 auto;pointer-events:none;
+ display:grid;align-items:start;grid-template-columns:1fr minmax(0,60%) 1fr;
+ padding:max(1.6dvh,env(safe-area-inset-top)) max(1.55vw,env(safe-area-inset-right)) 3dvh max(1.55vw,env(safe-area-inset-left));
+ background:linear-gradient(#07183362,transparent);
+}
+.reader .reader-toolbar h1{
+ justify-self:center;align-self:start;text-align:center;text-wrap:balance;
+ font:700 clamp(17px,min(2.26vw,3.64dvh),54px)/1.13 var(--display);
+ letter-spacing:.002em;color:#fffdf5;text-shadow:0 .055em .05em #071631ad,0 .08em .32em #081032aa;
+ padding:0;margin:.03em 0 0;outline:none;
+}
+.reader .reader-switches{justify-self:end;display:flex;gap:max(.72vw,6px)}
+.reader .reader-toolbar button{
+ pointer-events:auto;background:linear-gradient(160deg,#fffef8,#fff6e6 60%,#fae0c2);
+ color:var(--aqua);box-shadow:inset 0 2px 2px #fff,inset 0 -2px 2px #d1a26984,0 3px 0 #d79e677d,0 .15em .35em #12182352;
+ width:var(--switch-size);height:var(--switch-size);font-size:calc(.58 * var(--switch-size));
+}
+.reader .reader-toolbar .reader-home{
+ justify-self:start;width:auto;height:max(44px,calc(.78 * var(--switch-size)));
+ font-size:clamp(18px,min(2.43vw,3.9dvh),48px);padding:0 .84em 0 .56em;gap:.35em;
+}
+.reader-toolbar [aria-pressed=true] .waves,.reader-toolbar [aria-pressed=false] .slash{display:none}
+.reader-toolbar [aria-pressed=true]{filter:saturate(.35)}
+
+/* The paper wraps the text at large font settings and on small screens.
+   Nothing is placed in front of a Play-Along character or its touch target. */
+.reader .reader-panel{
+ z-index:7;grid-area:2/1;position:relative;
+ display:grid;grid-template-columns:var(--turn-size) minmax(0,1fr) var(--turn-size);
+ align-items:center;gap:1.4vw;min-height:26.4dvh;
+ margin:0 var(--gutter) var(--edge-bottom);padding:1.45dvh 2.45vw 1.75dvh;
+ border-radius:min(6.8vw,10.8dvh);background:var(--paper-fill);
+ box-shadow:inset 0 .08em .08em #fff, inset 0 -.07em .09em #d3985a75,
+            0 .09em .24em #111a3250,0 0 0 1px #b5875266;
+}
+.reader .reader-copy{grid-column:2;display:grid;gap:1.6dvh;justify-items:center;min-width:0}
+.reader .reader-line{
+ width:100%;max-width:none;font:700 1em/1.18 var(--display);letter-spacing:.012em;word-spacing:.035em;
+ margin:0;padding:0 .15em;color:var(--ink-book);text-shadow:0 .025em .035em #4d334021;
+ text-wrap:balance;overflow-wrap:break-word;text-align:center;
+}
+.reader-panel .reader-line:has(.reader-break){letter-spacing:.023em;word-spacing:.08em}
+.reader .read-word{
+ display:inline;padding:0 .13em .035em;margin:0 -.13em;border-radius:.32em;
+ color:inherit;box-shadow:none;transition:none;
+}
+.reader .read-word.reading{
+ background:linear-gradient(#ffdb21,#ffe866 67%,#ffdb27);color:#0a1c45;
+ box-shadow:inset 0 1px 2px #fff382,0 1px 1px #fff;
+}
+.reader .reader-tools{
+ display:flex;gap:1.85vw;justify-content:center;align-items:center;
+ font:700 clamp(17px,min(2.12vw,3.52dvh),46px)/1 var(--display);
+}
+.reader .reader-tools small{font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
+.reader .reader-panel .reader-listen{
+ color:#094e60;gap:.36em;
+ min-height:max(38px,5.55dvh);padding:.26em 1.12em .32em;font-size:.97em;
+ background:linear-gradient(170deg,#d1f9cc,#aceeb9 65%,#93ddb1);
+ box-shadow:inset 0 .08em .12em #fff9,inset 0 -.08em .1em #68b482,
+            0 .08em 0 #73ad80,0 .15em .24em #8f531d48;
+}
+.reader .reader-panel .reader-listen svg{width:1.18em;height:1.18em}
+.reader .reader-panel .reader-turn{
+ color:white;background:radial-gradient(ellipse at 43% 5%,#0cc5c6 1%,#00a6ad 33%,#00878c 67%,#006969 95%);
+ width:var(--turn-size);height:var(--turn-size);font-size:calc(var(--turn-size) * .54);
+ box-shadow:inset 0 .06em .04em #96ffffab,inset 0 -.09em .08em #004c4fa3,
+   0 .04em 0 #035154,0 .14em .19em #743f295e;
+}
+.reader .reader-panel .reader-turn svg{filter:drop-shadow(0 .035em .04em #003b44a1)}
+.reader-play .reader-line{display:flex;justify-content:center;align-items:center;gap:.32em}
+.reader .swatch:not([hidden]){height:.94em;width:.94em;flex:none;border-radius:50%;box-shadow:inset 0 -3px 4px #11263630,0 0 0 3px white,0 1px 6px #2126366b}
+.reader-play .reader-turn:disabled{visibility:hidden}
+.reader-play .reader-panel:has(.reader-turn:disabled) .reader-copy{grid-column:1/-1;grid-row:1}
+.reader-play .reader-turn{grid-column:1;grid-row:1}
+.reader-play .reader-panel{min-height:22dvh}
+.reader .talk-bubble{font:700 clamp(17px,min(2.3cqw,5cqh),32px)/1.14 var(--display);color:var(--ink-book)}
+.reader .moon-scene .talk-listen{color:#055568}
+/* Keep the speaker, title and back button clear as the scene changes.
+   Dialogue anchored to the bottom stays with the character. */
+.reader .sky-scene .from-bird{top:max(6%,var(--dialogue-gap))}
+.reader .rain-scene .rain-cloud{top:30%}
+.reader .rain-scene.rain-drop .rain-cloud{top:27%}
+@container (aspect-ratio >= 1.45){
+ .reader .wish-scene :is(.from-glup,.from-moon),
+ .reader .rain-scene :is(.from-cloud,.from-glup),
+ .reader .sky-scene :is(.from-bird,.from-balloon){top:max(14%,var(--dialogue-gap))}
+}
+@container (height < 380px) and (aspect-ratio > 1){
+ .reader .moon-scene .talk-bubble{
+  max-width:min(47cqw,330px);font-size:clamp(15px,5.7cqh,18px);
+  padding:8px 12px;gap:9px;
+ }
+ .reader .moon-scene:not(.wish-trail) .talk-bubble{top:var(--dialogue-gap);bottom:auto}
+ .reader .rain-scene :is(.from-glup,.from-cloud),.reader .wish-scene .from-glup{left:4%;right:auto}
+ .reader .moon-scene :is(.from-balloon,.from-whale,.from-bird,.from-flower),.reader .sky-scene .from-glup{left:auto;right:5%}
+ .reader .wish-scene .from-star{left:auto;right:5%}
+ .reader .moon-scene .talk-listen{height:40px;width:40px;padding:9px}
+ .reader .sky-scene .from-whale .talk-listen{top:calc(100% - 6px)}
+}
+.reader .moon-scene .moon-disc{top:12%}
+.reader .moon-lake .from-moon{top:max(15%,var(--dialogue-gap))}
+
+@media(max-width:740px),(max-aspect-ratio:1/1){
+ .reader{
+  --text-size:clamp(18px,min(5.85vw,5.15dvh),48px);
+  --turn-size:clamp(46px,11.5vw,82px);
+  --switch-size:clamp(44px,8.4vw,66px);
+  --gutter:max(1.7vw,env(safe-area-inset-left),env(safe-area-inset-right));
+ }
+ .reader .reader-toolbar{grid-template-columns:1fr minmax(0,55%) 1fr;padding-inline:var(--gutter)}
+ .reader .reader-toolbar h1{align-self:center;font-size:clamp(16px,4.4vw,30px);margin:0}
+ .reader .reader-toolbar .reader-home{font-size:clamp(14px,3.5vw,25px);gap:.19em;padding:0 .48em}
+ .reader .reader-panel{padding:2dvh 2.3vw;gap:1.95vw;min-height:21dvh;border-radius:7.8vw}
+ .reader .reader-break{display:none}
+ .reader .reader-copy{gap:1.8dvh}
+ .reader .reader-tools{font-size:clamp(17px,4.5vw,29px);gap:4vw}
+ .reader .reader-panel .reader-listen{min-height:44px;padding-inline:.94em}
+ .reader .reader-line{line-height:1.19}
+ .reader-play .reader-panel{min-height:20dvh}
+}
+@media(max-width:550px){
+ .reader .reader-toolbar .reader-home{width:var(--switch-size);height:var(--switch-size);font-size:24px;padding:0}
+ .reader .reader-home span{display:none}
+ .reader.readalong-book .reader-toolbar{grid-template-columns:1fr minmax(0,68%) 1fr}
+ .reader-play .reader-toolbar{grid-template-columns:52px 1fr 96px}
+ .reader .reader-panel{grid-template-columns:var(--turn-size) minmax(0,1fr) var(--turn-size)}
+ .reader .reader-copy{display:contents}
+ .reader .reader-panel{min-height:0;row-gap:1.45dvh}
+ .reader .reader-copy .reader-line{grid-area:1/1/2/-1;padding:.1em .35em}
+ .reader .reader-copy .reader-tools{grid-area:2/2;margin-top:.2em}
+ .reader .reader-turn{grid-area:2/1;align-self:end}
+ .reader .reader-turn:last-child{grid-area:2/3}
+ .reader-play .reader-panel{min-height:0}
+}
+@media(max-height:520px) and (min-aspect-ratio:5/4){
+ .reader{
+  --text-size:clamp(16px,min(3.3vw,5.6dvh),28px);
+  --switch-size:40px;--turn-size:clamp(44px,12.8dvh,64px);
+  --edge-bottom:max(1.25dvh,env(safe-area-inset-bottom));
+ }
+ .reader .reader-toolbar{padding-top:max(1.3dvh,env(safe-area-inset-top));grid-template-columns:1fr minmax(0,53%) 1fr}
+ .reader .reader-toolbar h1{font-size:clamp(15px,2.6vw,21px);align-self:start;margin-top:4px}
+ .reader .reader-toolbar .reader-home{height:40px;font-size:17px}
+ .reader .reader-panel{min-height:0;padding:1.35dvh 2.2vw 1.65dvh}
+ .reader .reader-copy{gap:1.2dvh}
+ .reader .reader-tools{font-size:16px}
+ .reader .reader-panel .reader-listen{min-height:33px;padding:.15em 1em}
+}

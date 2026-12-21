@@ -6,6 +6,12 @@ Load each new story before `stories/player.js` and add it to `books` in display 
 
 `playroom.js` draws the cabinet and `playroom.css` sets the number of visible books per row. The library in `player.js` shows three books in landscape and two on portrait phones. The arrows and swipe gestures cycle within each row. Keyboard users can use Left, Right, Home or End on a cover. Test returning to a book after a swipe and after rotating the screen.
 
+## Full-screen story reader
+
+`reader.js` supplies the shared toolbar, live reading panel and page controls. `reader.css` reserves a separate row for the text so it never covers the Play-Along targets. Read-Along also accepts a one-based page number in the address, for example `#story/glup-moonlight-wish/4`. Play-Along advances only after the activity. Press Repeat if the browser blocks audio on a direct visit.
+
+Page 4 of Moonlight Wish uses the supplied illustration in `assets/stories/moonlight-firefly.png`. The CSS in `firefly.css` frames the forest and omits the reference controls. The words, timing, star dialogue, replay and navigation are rendered by the player. This page animates the lights on an illustrated pose. The other pages still use their original character animation. When replacing this image, check the canopy, glow positions and the star's touch target at both portrait and landscape sizes.
+
 ## Play-Along stories
 
 `munchy-bug.js` and `little-seed.js` define nine activities each. Each scene uses its ID for Glup's spoken instruction and `text` for the matching caption. An optional `success` supplies a second audio clip with its caption in `reply`. The `task` selects an action and `items` specifies the objects children can tap inside the illustration.

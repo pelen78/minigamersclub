@@ -282,7 +282,7 @@ function route(auto=false,previous=''){
    return;
   case 'story':
    leave();state.screen='story';backgroundMusic.pause();musicContext?.suspend().catch(()=>{});
-   window.MiniStory.open($('#main'),()=>navigate('#stories-title',true),id);
+   window.MiniStory.open($('#main'),()=>navigate('#stories-title',true),id,Number(game));
    focusMain();return;
  }
  showHome(auto);
@@ -332,4 +332,6 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){stopAudio();audioContext?.suspend();backgroundMusic.pause();musicContext?.suspend().catch(()=>{});}
  else{if(state.sound)audioContext?.resume();startMusic();}
 });
+// A story deep link can start audio before the first focusMain() call.
+soundUI();musicUI();
 route(true);

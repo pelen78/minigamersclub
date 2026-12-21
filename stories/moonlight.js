@@ -14,7 +14,7 @@ window.MoonlightStory={
   {id:'light',title:'A Little Light',text:'One quiet night, Glup saw a tiny light shining in the grass.',description:'Glup discovers a tiny glowing star on the grass beneath a quiet night sky.',who:'glup',voiceFile:'glup1',line:'Hello, little light! Are you okay?'},
   {id:'lost',title:'A Lost Star',text:'Oh! It was a little star. And it was very far from home.',description:'Glup looks gently at a sad little star that has fallen from the sky.',who:'star',voiceFile:'star2',line:'Hi. I think I’m lost.'},
   {id:'forest',title:'Into the Forest',text:'Glup promised to help. Together, they walked through the moonlit forest.',description:'Glup carries the little star along a winding path between soft moonlit trees.',who:'glup',voiceFile:'glup3',line:'Stay close. We’ll find your way home.'},
-  {id:'firefly',title:'The Firefly',text:'A tiny firefly joined them and showed them the brightest path.',description:'A friendly glowing firefly lights the forest path for Glup and the star.',who:'star',voiceFile:'star4',line:'Look, Glup! A firefly! Maybe it can help us find the way!'},
+  {id:'firefly',lineBreak:5,title:'The Firefly',text:'A tiny firefly joined them and showed them the brightest path.',description:'A friendly glowing firefly lights the forest path for Glup and the star.',who:'star',voiceFile:'star4',line:'Look, Glup! A firefly! Maybe it can help us find the way!'},
   {id:'lake',title:'Across the Lake',text:'The moon sparkled on the water like a silver road.',description:'Glup and the little star stand at a calm lake with a silver reflection of the moon.',who:'moon',voiceFile:'moon5',line:'Follow my light, little friends. I’ll help you find the way.'},
   {id:'hill',title:'Up the Hill',text:'Up, up, up they climbed until the stars seemed very close.',description:'Glup carries the little star up a gentle grassy hill toward the night sky.',who:'glup',voiceFile:'gluo6',line:'We’re getting closer, little star. I can feel it!'},
   {id:'moon',title:'The Moon Helps',text:'The moon smiled down, and the little star began to shine brighter than ever.',description:'A smiling moon shines on Glup and the little star, which glows with warm golden light.',who:'star',voiceFile:'star7',line:'I feel brighter now! Thank you, Moon!'},
@@ -28,7 +28,24 @@ window.MoonlightArt=(()=>{
  const star=(sad=false)=>`<svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#ffdf83" stroke="#fff0b3" stroke-width="3" stroke-linejoin="round" d="M60 10Q64 10 68 21L78 40 102 44Q114 45 105 55L88 72 91 97Q93 109 81 103L60 92 38 103Q27 109 29 97L33 72 15 55Q6 45 18 44L42 40 53 18Q57 10 60 10Z"/><g class="wish-eyes"><ellipse cx="45" cy="61" rx="4" ry="5" fill="#405165"/><ellipse cx="75" cy="61" rx="4" ry="5" fill="#405165"/></g><path class="wish-mouth" d="${sad?'M51 79Q60 69 69 79':'M51 74Q60 85 69 74'}" fill="none" stroke="#405165" stroke-width="3" stroke-linecap="round"/><ellipse cx="37" cy="71" rx="6" ry="3" fill="#f4a795" opacity=".6"/><ellipse cx="83" cy="71" rx="6" ry="3" fill="#f4a795" opacity=".6"/></svg>`;
  const moon=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="49" fill="#fff1ca"/><circle cx="36" cy="35" r="9" fill="#e7dcb8" opacity=".45"/><circle cx="83" cy="40" r="6" fill="#e7dcb8" opacity=".4"/><path d="M37 61q6-7 12 0m22 0q6-7 12 0" stroke="#7e8588" stroke-width="3" stroke-linecap="round"/><path class="wish-mouth" d="M49 76q11 11 22 0" stroke="#7e8588" fill="none" stroke-width="3" stroke-linecap="round"/></svg>`;
  const trees=`<svg class="moon-trees" viewBox="0 0 1000 480" preserveAspectRatio="none" aria-hidden="true"><g fill="#284b61"><path d="M58 420V154h12v266M189 400V90h14v310M889 411V111h13v300M966 440V181h13v259"/><ellipse cx="65" cy="175" rx="84" ry="140"/><ellipse cx="195" cy="123" rx="70" ry="115"/><ellipse cx="892" cy="145" rx="77" ry="139"/><ellipse cx="980" cy="220" rx="70" ry="120"/></g><g fill="#375f70"><ellipse cx="30" cy="230" rx="52" ry="97"/><ellipse cx="154" cy="151" rx="35" ry="67"/><ellipse cx="931" cy="204" rx="38" ry="100"/></g></svg>`;
+ // The supplied illustration sits inside the stage. Its surrounding controls
+ // are outside the visible art area. The star retains the existing voice action.
+ function fireflyTrail(scene,actor){
+  const lights=[[932,205],[888,219],[834,243],[811,281],[838,318],[912,338],
+    [1210,294],[1315,326],[1270,355],[1090,383],[1021,421],[1070,443],[964,469],[890,490],[828,503]];
+  return `<div class="moon-scene wish-trail" role="group" aria-label="${scene.description}">
+   <div class="trail-window"><div class="trail-art">
+    <span class="trail-canopy" aria-hidden="true"></span>
+    <svg viewBox="0 0 1550 596" class="trail-sparks" aria-hidden="true">
+     ${lights.map(([x,y],i)=>`<path style="--twinkle:${-.37*i}s" transform="translate(${x} ${y})" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9Z"/>`).join('')}
+    </svg>
+    <span class="trail-glow" aria-hidden="true"></span>
+    ${actor('star','trail-star','')}
+   </div></div>
+  </div>`;
+ }
  function scene(scene,actor){
+  if(scene.id==='firefly')return fireflyTrail(scene,actor);
   return `<div class="moon-scene wish-scene moon-${scene.id}" role="group" aria-label="${scene.description}">
    <div class="moon-sky-stars" aria-hidden="true">${[[8,14],[19,31],[30,12],[45,24],[58,10],[67,33],[84,19],[93,39],[38,42]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;--delay:${i*.6}s">${i%3?'·':'✧'}</i>`).join('')}</div>
    ${actor('moon','moon-disc',moon)}
@@ -42,7 +59,7 @@ window.MoonlightArt=(()=>{
 })();
 
 window.ReadAlongPlayer=(()=>{
- let glupMotion=null;
+ let glupMotion=null,muted=false;
  let root=null,book=null,page=0,onHome=null,events=null,narration=null,talkVoice=null,music=null,started=false,wordFrame=0;
  function stopNarration(){root?.querySelector('.talk-speaking')?.classList.remove('talk-speaking');cancelAnimationFrame(wordFrame);if(narration){narration.pause();narration=null;}if(talkVoice){talkVoice.pause();talkVoice=null;}highlight(-1);}
  function speakerName(who){
@@ -70,6 +87,7 @@ window.ReadAlongPlayer=(()=>{
   if(bubble)bubble.hidden=!show;
  }
  function playTalk(continuation){
+  if(!soundOn())return;
   const scene=book.scenes[page];
   if(!scene.talkAudio)return;
   stopNarration();dialogue(true);
@@ -87,8 +105,13 @@ window.ReadAlongPlayer=(()=>{
   voice.play().catch(finish);}
  function highlight(index){root?.querySelectorAll('.read-word').forEach((word,i)=>word.classList.toggle('reading',i===index));}
  function followWords(audio,times){const tick=()=>{if(audio!==narration)return;const now=audio.currentTime;let index=-1;for(let i=0;i<times.length;i++){if(times[i][0]<=now)index=i;else break;}if(index>=0&&now>times[index][1]+.3)index=-1;highlight(audio.ended?-1:index);if(!audio.ended)wordFrame=requestAnimationFrame(tick);};wordFrame=requestAnimationFrame(tick);}
- function words(scene){const list=scene.text.split(' ');if(!scene.wordTimes||scene.wordTimes.length!==list.length)return scene.text;return list.map(word=>`<span class="read-word">${word}</span>`).join(' ');}
+ function words(scene){
+  const list=scene.text.split(' ');
+  if(!scene.wordTimes||scene.wordTimes.length!==list.length)return scene.text;
+  return list.map((word,i)=>`${i===scene.lineBreak?'<br class="reader-break">':''}<span class="read-word">${word}</span>`).join(' ');
+ }
  function playNarration(){
+  if(!soundOn())return;
   const scene=book.scenes[page], src=scene.audioNarration;
   if(!src)return;
   stopNarration();
@@ -108,30 +131,96 @@ window.ReadAlongPlayer=(()=>{
    if(soundOn())playTalk(audio);
    else dialogue(true);
   },{once:true});
-  audio.play().catch(()=>{if(audio===narration)dialogue(true);});
+  audio.play().catch(error=>{if(audio===narration&&error.name!=='NotAllowedError')dialogue(true);});
  }
- function narrationButton(){return started?'<button class="narration-button" data-read-action="narration"><span aria-hidden="true">↻</span> Repeat</button>':'<button class="narration-button narration-start" data-read-action="start"><span aria-hidden="true">▶</span> Start</button>';}
- function soundOn(){try{return localStorage.getItem('mini-playroom-sound')!=='off';}catch{return true;}}
+ function soundOn(){return !muted;}
+ function toggleSound(resume=true){
+  muted=!muted;
+  const button=root.querySelector('[data-read-action="sound"]');
+  button.setAttribute('aria-pressed',String(muted));
+  button.setAttribute('aria-label',muted?'Turn on sound':'Mute sound');
+  if(muted){
+   stopNarration();stopMusic();dialogue(true);
+  }else{
+   startMusic();
+   if(started&&resume)playNarration();
+   else dialogue(false);
+  }
+ }
  // Both music tracks are already attenuated; do not rely on media volume on iOS.
- function startMusic(){stopMusic();if(!book.music||!soundOn())return;music=new Audio(book.music);music.loop=true;music.play().catch(()=>{});}
+ function startMusic(){
+  stopMusic();
+  if(!book.music||!soundOn()||document.getElementById('music-button')?.dataset.muted==='true')return;
+  music=new Audio(book.music);
+  music.loop=true;
+  music.play().catch(()=>{});
+ }
  function stopMusic(){if(music){music.pause();music=null;}}
  document.addEventListener('visibilitychange',()=>{if(!music)return;if(document.hidden)music.pause();else music.play().catch(()=>{});});
  function close(){glupMotion?.stop();glupMotion=null;stopNarration();stopMusic();events?.abort();events=null;root=null;}
- function open(element,home,entry){close();root=element;onHome=home;book=entry;page=0;started=false;startMusic();events=new AbortController();root.addEventListener('click',handle,{signal:events.signal});render();}
- function render(){stopNarration();if(page>0)started=true;const scene=book.scenes[page],last=page===book.scenes.length-1;
-  root.innerHTML=`<article class="storybook readalong-book" aria-labelledby="readalong-title"><nav class="story-toolbar" aria-label="Story controls"><button class="book-home" data-read-action="home" aria-label="Back to Stories">⌂<span>Stories</span></button><span class="story-book-name">${book.title}</span></nav><div class="readalong-page page-arrival">${illustration(scene)}<div class="readalong-copy"><h1 id="readalong-title">${scene.title}</h1><p>${words(scene)}</p>${scene.audioNarration?narrationButton():''}</div></div><nav class="book-pager" aria-label="Book pages"><button class="page-arrow" data-read-action="back" aria-label="Back" ${page===0?'disabled':''}>‹</button><span class="story-page-number" aria-live="polite">${page+1} / ${book.scenes.length}</span>${last?'<div class="readalong-ending"><button class="readalong-again" data-read-action="restart"><span aria-hidden="true">↻</span> Read Again</button><button class="book-home" data-read-action="home" aria-label="Back to Stories">⌂<span>Back to Stories</span></button></div>':'<button class="page-arrow" data-read-action="next" aria-label="Next">›</button>'}</nav></article>`;
+ function open(element,home,entry,startPage){
+  close();root=element;onHome=home;book=entry;
+  page=Number.isInteger(startPage)&&startPage>0&&startPage<=book.scenes.length?startPage-1:0;
+  started=false;
+  muted=document.getElementById('sound-button')?.dataset.muted==='true';
+  startMusic();
+  events=new AbortController();
+  root.addEventListener('click',handle,{signal:events.signal});
+  root.addEventListener('keydown',event=>{
+   if(event.altKey||event.metaKey||event.ctrlKey||event.repeat)return;
+   const action={ArrowLeft:'back',ArrowRight:'next'}[event.key];
+   if(!action)return;
+   event.preventDefault();
+   root.querySelector(`[data-read-action="${action}"]`)?.click();
+  },{signal:events.signal});
+  render();
+ }
+ function render(){
+  stopNarration();
+  if(page>0)started=true;
+  const scene=book.scenes[page];
+  root.innerHTML=`<article class="reader readalong-book" aria-label="${book.title}">
+   ${StoryReader.header(book.title,{muted})}
+   ${illustration(scene)}
+   ${StoryReader.readPanel({scene,words:words(scene),page,total:book.scenes.length,started})}
+  </article>`;
   if(scene.talkAudio)root.querySelector('.moon-scene').insertAdjacentHTML('beforeend',speechBubble(scene));
   glupMotion?.stop();
+  glupMotion=null;
   const glup=root.querySelector('.moon-glup');
-  const canvas=document.createElement('canvas');
-  canvas.width=canvas.height=418;
-  canvas.setAttribute('aria-hidden','true');
-  glup.prepend(canvas);
-  glupMotion=animateStoryGlup(glup,scene,book.art?.flight,!soundOn());
-  root.querySelector('h1').setAttribute('tabindex','-1');root.querySelector('h1').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
+  if(glup){
+   const canvas=document.createElement('canvas');
+   canvas.width=canvas.height=418;
+   canvas.setAttribute('aria-hidden','true');
+   glup.prepend(canvas);
+   glupMotion=animateStoryGlup(glup,scene,book.art?.flight,!soundOn());
+  }
+  root.querySelector('h1').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
   if(started&&soundOn())playNarration();
   else if(!soundOn())dialogue(true);
  }
- function handle(event){const button=event.target.closest('[data-read-action]');if(!button||button.disabled)return;switch(button.dataset.readAction){case 'home':onHome();break;case 'back':if(page>0){page--;render();}break;case 'next':if(page<book.scenes.length-1){page++;render();}break;case 'restart':page=0;render();break;case 'start':started=true;button.outerHTML=narrationButton();playNarration();break;case 'narration':playNarration();break;case 'talk':playTalk();break;}}
+ function handle(event){
+  const button=event.target.closest('[data-read-action]');
+  if(!button||button.disabled)return;
+  switch(button.dataset.readAction){
+   case 'home':onHome();break;
+   case 'back':if(page>0){page--;render();}break;
+   case 'next':if(page<book.scenes.length-1){page++;render();}break;
+   case 'restart':page=0;render();break;
+   case 'sound':toggleSound();break;
+   case 'start':
+    started=true;
+    button.dataset.readAction='narration';
+    button.innerHTML=StoryReader.icons.repeat+' Repeat';
+    // fall through
+   case 'narration':
+    if(muted)toggleSound();
+    else{if(music?.paused)music.play().catch(()=>{});playNarration();}
+    break;
+   case 'talk':
+    if(muted)toggleSound(false);
+    playTalk();break;
+  }
+ }
  return {open,close};
 })();
