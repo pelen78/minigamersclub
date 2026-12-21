@@ -127,11 +127,15 @@ function isShapeFinder(){return state.grade==='prek'&&state.game?.kind==='shapes
 function shapeClip(q){return encodeURI(`prek shape match/find ${String(q.answer).replace('-',' ').toLowerCase()}`);}
 /* Recorded voice for Pre-K Count It!; every round uses the same prompt. */
 function isCountIt(){return state.grade==='prek'&&state.game?.kind==='count';}
-function prekPromptClip(kind,{answer,figure}){
+function prekPromptClip(kind,{answer}){
  switch(kind){
   case 'letters':return `letter twins/matching ${answer.toLowerCase()}`;
   case 'feelings':return `prek prompts/find ${answer}`;
   case 'animals':return `prek prompts/${answer.toLowerCase()}`;
+ }
+}
+function sharedPromptClip(kind,{answer,figure}){
+ switch(kind){
   case 'size':return figure==='circle'?`prek prompts/${answer}`:`prek prompts/${figure} ${answer}`;
   case 'memory':return 'prek prompts/turn over two cards';
   case 'patterns':return 'prek prompts/which color comes next';
@@ -145,12 +149,9 @@ function kinderPromptClip(kind,q){
   case 'numbers':return 'kinder/'+q.numberCue;
   case 'count':return 'kinder/altogether';
   case 'feelings':return 'feeling stories/'+q.answer;
-  case 'memory':
-  case 'patterns':return prekPromptClip(kind,q);
  }
 }
 function gradeOnePromptClip(kind,q){
- if(kind==='memory'||kind==='patterns')return prekPromptClip(kind,q);
  const name=q.clip||{math:'add',subtract:'subtract',count:'tens'}[kind];
  return name&&'grade1/'+name;
 }
@@ -160,7 +161,7 @@ function sayPrompt(){
  if(isColorMatch()&&colorClips.has(q.answer))return recording(encodeURI(`prek_color match/find ${q.answer.toLowerCase()}`),q.prompt);
  if(isShapeFinder())return recording(shapeClip(q),q.prompt);
  if(isCountIt())return recording(encodeURI('prek how many/how many buttons'),q.prompt);
- const clip=promptClips[state.grade](state.game.kind,q);
+ const clip=sharedPromptClip(state.game.kind,q)||promptClips[state.grade](state.game.kind,q);
  if(clip)return recording(encodeURI(clip),q.prompt);
  speak(q.prompt);
 }

@@ -219,46 +219,38 @@ window.Playroom = (() => {
     </section>`;
   }
 
-  // The shelves keep matching toys in the same compartments across levels.
-  const slots = {
-    prek:   ['colors','shapes','count','letters','feelings','animals','size','memory','patterns'],
-    kinder: ['count','shapes','numbers','letters','feelings','animals',null,'memory','patterns'],
-    grade1: ['math','subtract','count','letters','feelings','animals',null,'memory','patterns']
-  };
   function title(name, size) {
     const space = name.lastIndexOf(' ');
     const split = space>0 ? space : name.length;
     return `<h1 class="room-title" style="--type:${size}cqw"><span>${name.slice(0,split)}</span>${name.slice(split)}</h1>`;
   }
-  function cubby(game, i, grade, completed, score) {
+  function cubby(game, i, grade, completed) {
     const col = i%3, row = Math.floor(i/3);
     const rect = [[451,883,1314][col],[164,474,783][row], [408,398,422][col],[289,288,275][row]];
     const label = [[470,899,1331][col],[385,692,986][row], [381,382,388][col],68];
     const labelPos = place([label[0]-rect[0],label[1]-rect[1],label[2],label[3]],rect[2],rect[3]);
-    const done = game && completed[grade+':'+game.id];
-    const tag = game?'button':'div';
-    const name = game?.name || score+' of 8 played';
+    const done = completed[grade+':'+game.id];
+    const name = game.name;
     const math = grade==='grade1' && i<2 || grade==='kinder' && i===0;
-    const signs = game?.id==='subtract'?['5','−','2']:['2','+','3'];
-    return `<${tag} class="room-piece cubby ${game?'':'cubby-score'}" style='${place(rect)}${image('shelf',rect)}'
-        ${game?`type="button" data-action="start" data-game="${game.id}" aria-label="${name}${done?', played':''}"`:''}>
+    const signs = game.id==='subtract'?['5','−','2']:['2','+','3'];
+    return `<button class="room-piece cubby" style='${place(rect)}${image('shelf',rect)}'
+        type="button" data-action="start" data-game="${game.id}" aria-label="${name}${done?', played':''}">
         ${math ? `<span class="math-toys" aria-hidden="true">${signs.map(s=>`<b>${s}</b>`).join('')}</span>`:''}
         ${i===5?'<span class="clear-badge"></span>':''}
         <span class="room-piece cubby-pill" style='${labelPos}${image('shelf',label)}'>
-          ${grade!=='prek'?`<span class="cubby-label" style="--type:${Math.min(2.17,29/name.length)}cqw;--letters:${name.length}">${name}</span>`:''}
+          ${grade!=='prek' && game.id!=='size'?`<span class="cubby-label" style="--type:${Math.min(2.17,29/name.length)}cqw;--letters:${name.length}">${name}</span>`:''}
         </span>
         ${done?'<span class="played-tick" aria-hidden="true">✓</span>':''}
-      </${tag}>`;
+      </button>`;
   }
   function shelf(grade, games, completed) {
-    const score = games.filter(g=>completed[grade.id+':'+g.id]).length;
     const name=grade.name+' Games';
     return `<section class="room room-shelf" aria-label="${name}" style='${image('shelf',[0,0,1790,1120])}'>
       ${toolbar('shelf',['levels','Back to Levels'])}
       ${grade.id==='prek'?`<h1 class="room-sr">${name}</h1>${piece('shelf-heading','shelf',[630,0,760,121])}`:title(name,grade.id==='kinder'?4.17:4.7)}
       <button type="button" class="room-piece shelf-glup" aria-label="Hear Glup say pick a game" data-action="pick-game" style='${place([28,212,384,845])}'>${portrait('shelf')}</button>
       <nav class="cubbies" aria-label="Pick a game">
-        ${slots[grade.id].map((id,i)=>cubby(games.find(g=>g.id===id),i,grade.id,completed,score)).join('')}
+        ${games.map((game,i)=>cubby(game,i,grade.id,completed)).join('')}
       </nav>
     </section>`;
   }

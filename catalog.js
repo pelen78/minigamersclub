@@ -9,10 +9,24 @@ const categories=[
 const grades=[{id:'prek',name:'Pre-K',tag:'Little discoveries',desc:'Match, notice and count to 5.',words:['Explore','Create','Play'],motto:'Explore, create, and play!',note:['Little learners.','Big possibilities!'],art:0,color:'peach'},
  {id:'kinder',name:'Kindergarten',tag:'Growing explorers',desc:'Build patterns, count and connect.',words:['Build','Think','Discover'],motto:'Build, think, and discover!',note:['Growing minds.','Big ideas!'],art:1,color:'mint'},
  {id:'grade1',name:'1st Grade',tag:'Ready for a challenge',desc:'Solve, spell and discover more.',words:['Learn','Solve','Grow'],motto:'Learn, solve, and grow!',note:['Bright minds.','Bright futures!'],art:3,color:'lilac'}];
+// Games follow the illustration from left to right, one row at a time.
+const sizeGame=['size','Big & Small','Compare two shapes','shapes'];
 const entries={
- prek:[['colors','Color Match','Find a color','colors'],['shapes','Shape Finder','Find shapes and colors','shapes'],['count','Count It!','Count from 1 to 5','numbers'],['letters','Letter Twins','Match capital letters','letters'],['feelings','How Do I Feel?','Match faces to feelings','feelings'],['animals','Animal Sounds','Who says woof?','animals'],['size','Big & Small','Compare two shapes','shapes'],['memory','First Pairs','Find 3 matching pairs','shapes'],['patterns','What Comes Next?','Try a simple pattern','shapes']],
- kinder:[['shapes','Shape Detective','Count the sides','shapes'],['numbers','Number Neighbors','Numbers up to 20','numbers'],['letters','Letter Partners','Match big and small letters','letters'],['feelings','Feeling Stories','Listen to a little story','feelings'],['animals','Animal Homes','Discover where animals live','animals'],['count','Count & Add','Put two groups together','numbers'],['memory','Memory Match','Find 4 matching pairs','shapes'],['patterns','Pattern Builder','Look for a repeating pattern','shapes']],
- grade1:[['math','Math Blast','Add within 20','numbers'],['subtract','Take Away','Subtract within 20','numbers'],['letters','Spell It!','Complete a familiar word','letters'],['feelings','Kind Choices','Think about helping others','feelings'],['animals','Animal Habitats','Match animals to their habitats','animals'],['count','Groups of Ten','Count tens and ones','numbers'],['memory','Memory Challenge','Find 6 matching pairs','shapes'],['patterns','Pattern Puzzles','Discover the missing piece','shapes']]
+ prek:[
+  ['colors','Color Match','Find a color','colors'],['shapes','Shape Finder','Find shapes and colors','shapes'],['count','Count It!','Count from 1 to 5','numbers'],
+  ['letters','Letter Twins','Match capital letters','letters'],['feelings','How Do I Feel?','Match faces to feelings','feelings'],['animals','Animal Sounds','Who says woof?','animals'],
+  sizeGame,['memory','First Pairs','Find 3 matching pairs','shapes'],['patterns','What Comes Next?','Try a simple pattern','shapes']
+ ],
+ kinder:[
+  ['count','Count & Add','Put two groups together','numbers'],['shapes','Shape Detective','Count the sides','shapes'],['numbers','Number Neighbors','Numbers up to 20','numbers'],
+  ['letters','Letter Partners','Match big and small letters','letters'],['feelings','Feeling Stories','Listen to a little story','feelings'],['animals','Animal Homes','Discover where animals live','animals'],
+  sizeGame,['memory','Memory Match','Find 4 matching pairs','shapes'],['patterns','Pattern Builder','Look for a repeating pattern','shapes']
+ ],
+ grade1:[
+  ['math','Math Blast','Add within 20','numbers'],['subtract','Take Away','Subtract within 20','numbers'],['count','Groups of Ten','Count tens and ones','numbers'],
+  ['letters','Spell It!','Complete a familiar word','letters'],['feelings','Kind Choices','Think about helping others','feelings'],['animals','Animal Habitats','Match animals to their habitats','animals'],
+  sizeGame,['memory','Memory Challenge','Find 6 matching pairs','shapes'],['patterns','Pattern Puzzles','Discover the missing piece','shapes']
+ ]
 };
 const games=Object.fromEntries(Object.entries(entries).map(([grade,items])=>[grade,items.map(([kind,name,desc,category])=>({id:kind,kind,name,desc,category,art:categories.find(c=>c.id===category).art}))]));
 const colors=[['Red','#eb5859'],['Blue','#489edd'],['Yellow','#f4c84f'],['Green','#67b67f'],['Orange','#f39853'],['Purple','#ae88cc']];

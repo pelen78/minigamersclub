@@ -79,10 +79,6 @@ body[data-room] #celebration { position:fixed; inset:0; pointer-events:none; z-i
   background:linear-gradient(#fff9f2,#f8e7d4 90%,#f5e0cb);
   font:700 var(--type)/1 var(--display); color:#201b59; letter-spacing:-.035em; white-space:nowrap;
 }
-.cubby-score .cubby-label {
-  inset:0; border-radius:99vw; mask-image:none; color:#006575;
-  box-shadow:inset 0 .15cqw .25cqw white,inset 0 -.2cqw .2cqw #a8662d77;
-}
 .clear-badge,.played-tick {
   position:absolute; right:2%; top:2%; width:16%; aspect-ratio:1;
   display:grid; place-items:center; border-radius:100%;
