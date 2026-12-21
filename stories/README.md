@@ -12,13 +12,13 @@ Load each new story before `stories/player.js` and add it to `books` in display 
 
 ## Animated stages
 
-All books mount a stage for each page. `stage.js` lists the environments in page order. Each square WebP in `assets/stories/lands/` contains two illustrated panoramas. A plain name selects the upper half and `/1` selects the lower half. The same landscape can appear in several scenes. Check the framing in `stage.css` on a phone and a wide screen, especially the bus on page 2 of Red Balloon.
+All books mount a stage for each page. `stage.js` lists the environments in page order. Each square landscape atlas in `assets/stories/lands/` contains two illustrated panoramas. Separate foreground pieces such as `echo-fern.webp` are loaded directly by their scene. A plain name selects the upper half and `/1` selects the lower half. The same landscape can appear in several scenes. Check the framing in `stage.css` on a phone and a wide screen, especially the bus on page 2 of Red Balloon.
 
 `glup-volume.js` draws Glup as a continuous 3D surface. On the forest walk, the firefly page and the hill, Glup swings his arms as he steps. The star floats alongside him as a sibling of `.wish-walk`. Both follow `--walk` and `--climb` on the scene. For adjustments to the pose, check both extremes of a stride and the ends of his antennae. The firefly and the star have their own movement and light.
 
 `cast.js` loads when a story opens. The other characters and objects are meshes with individual joints, eyes and expressions. One WebGL 2 canvas renders them into cells. The player copies each cell into its original HTML control, so touch targets, keyboard navigation and accessible names stay in the player. Keep each new model inside its 2 by 2 cell through the full movement. Keep the vector art for devices without WebGL 2. Characters use a resting pose when reduced motion is on. The Play-Along observer updates the cast after a hatch, a bloom or the arrival of a new friend. Abort the previous page before attaching the next one.
 
-For a replacement dialogue, update the matching entry in `storySpeech`, `rainSpeech` or `flightSpeech`. Each hexadecimal digit is one 40 ms frame of normalized voice level. Follow playback time on the existing audio element, including when the child taps the speaker. Keep story names, MP3 paths and word timings together.
+For a replacement dialogue, update the matching entry in `storySpeech`, `rainSpeech`, `flightSpeech` or `speech` in `lost-echo.js`. Each hexadecimal digit is one 40 ms frame of normalized voice level. Follow playback time on the existing audio element, including when the child taps the speaker. Keep story names, MP3 paths and word timings together.
 
 The renderer ships locally in `assets/stories/vendor/three-182.js` with the upstream MIT license. To reproduce it, install `three@0.182.0` and `esbuild@0.25.12` in a scratch directory. Use the following entry as `bundle.js` and copy the resulting module and Three.js license to the vendor directory.
 
@@ -68,17 +68,17 @@ Test a fast sequence of taps, the blue, yellow and pink prompts, Repeat, going b
 
 ## Read-Along Stories
 
-The three narrated books use the same reader and speech bubbles in `moonlight.js` and `moonlight.css`. Each scene with a character line supplies `who`, `line` and `talkAudio`. The illustration calls `actor(who, classes, art)` to put a replay button on the speaker. `StoryReader.followSpeaker` in `reader.js` measures the dialogue, toolbar and characters when the bubble opens or the viewport changes. Its `characters` table stores each head centre and the outer and inner radii relative to the actor. Add new speakers there and check the replay button and tail with the character in motion. The SVG tail follows the speaker while the paper stays in place unless a face needs the space.
+The four narrated books use the same reader and speech bubbles in `moonlight.js` and `moonlight.css`. Each scene with a character line supplies `who`, `line` and `talkAudio`. The illustration calls `actor(who, classes, art)` to put a replay button on the speaker. `StoryReader.followSpeaker` in `reader.js` measures the dialogue, toolbar and characters when the bubble opens or the viewport changes. Its `characters` table stores each head centre and the outer and inner radii relative to the actor. Add new speakers there and check the replay button and tail with the character in motion. The SVG tail follows the speaker while the paper stays in place unless a face needs the space.
 
 Start plays the first narration. When the current page finishes playing `audioNarration`, the reader shows the text and plays the character recording on the same audio element. The bubble stays visible. Tapping the speaker icon or character replays just that line. Repeat restarts the full page, including its dialogue. With sound off, the bubble is visible and playback requires a tap. Changing pages or leaving stops the current voice. The book music continues between pages and stops when leaving.
 
-`glup-volume.js` renders Glup on a 418 px canvas throughout all 27 pages. It builds a single depth surface for his body, arms, hands and feet, projects the expression onto it, then lights the entire character. The home screen uses its original atlas.
+`glup-volume.js` renders Glup on a 418 px canvas throughout all 36 pages. It builds a single depth surface for his body, arms, hands and feet, projects the expression onto it, then lights the entire character. The home screen uses its original atlas.
 
 Each hand pose in `glup-acting.js` gives a bend point and a palm position in 3D, followed by wrist angle, finger spread and index extension. `roundedArm` uses the bend point for both controls of a cubic Bézier curve. The arm radius stays between 24 and 27 model units through a turn. To change the reach, move the palm and check the bend halfway through the gesture. For the balloon, adjust the grip in `balloon-flight.js` and check the cord length in `red-balloon.css` together.
 
 `glup-acting.js` controls the action. Each scene ID has a sequence of poses for the narration and, if present, another for the character recording. Each beat specifies seconds, left and right hand positions, gaze, tilt in degrees, facial expression and an optional dip in pixels. The second sequence follows the recording's `currentTime` on both autoplay and replay. When another character speaks, Glup reacts with his eyes, face and hands. Only his own recordings drive his mouth. Reduced motion holds a single pose. With sound off, scene movement follows elapsed time and the speaker still replays the dialogue on demand.
 
-When changing a recording, check the corresponding poses against the words. For a new scene, use a unique scene ID across the three books and add its beats to `scenes`. A scene without beats uses a neutral listening pose.
+When changing a recording, check the corresponding poses against the words. For a new scene, use a unique scene ID across the four books. Add its beats to `scenes` or supply `scene.poses(beat)` for book-specific gestures. Use `scene.move` for movement that needs the narrator and speaker clocks. A scene without beats uses a neutral listening pose.
 
 ## Glup and the Moonlight Wish
 
@@ -101,3 +101,13 @@ This is a nine-page read-along. `red-balloon.js` contains the script, word timin
 `balloon-flight.js` supplies `art.flight` to the shared pose renderer. The renderer inverts the pose transform so the closed left hand stays on the cord. The tether endpoint and the rider pivot share `--grip-x` and `--grip-y`. The right hand follows the dialogue. The launch and landing use the narration clock reset on Start and Repeat. Check the grip, leg motion and bubble placement on portrait and landscape screens after changing the pose.
 
 `audio/red-balloon/` contains the nine numbered narrations and nine character lines generated with ElevenLabs Eleven v4. Alex Wright narrates, Little Dude II voices Glup, Candy voices the balloon, Lulu Lolipop voices the bird and George voices the whale. The mountain greeting has echoes at 720 and 1440 ms. Only the initial call drives Glup’s mouth. If replacing audio, update `flightTimes` and `flightSpeech` as for Sad Cloud. The supplied Glup’s Skyward Drift plays at a gain of −21 dB in `skyward-drift.mp3`.
+
+## Glup and the Lost Echo
+
+Visit `#story/glup-lost-echo` or tap the first cover on the Read-Along shelf. The fourth title is available with the shelf arrows. The nine pages in `lost-echo.js` have separate narration and dialogue poses. Keep the two clocks aligned with the fern reveal on page 4, the call and response on pages 6 and 7, the run and tail hug on page 8 and the three greetings on page 9. The movements in `lost-echo.css` follow the stage dimensions and the reduced motion preference.
+
+`stage.js` selects the top half of `assets/stories/lands/echo.webp` for the trail and the bottom half for the lake. The foreground `echo-fern.webp` parts as Pip emerges. The cover is `assets/stories/covers/lost-echo.webp`. In `fox-model.js` the `fox` and `mama` models have their own joint and face animation. The `wrap` model draws Mama's tail in front of them on page 8. Check `#story/glup-lost-echo/8` with WebGL 2, with the SVG fallback and with reduced motion.
+
+In `audio/lost-echo/`, the numbered clips use local Kokoro narration (af_heart). The named clips use existing Little Dude II recordings from Red Balloon (peaks) and Sad Cloud (sneeze and listen), the Chutki sneeze from Bubble Dragon, and local Kokoro voices for Pip (af_bella, pitched up) and Mama (bf_emma). The final call combines all three voices. The original instrumental loop is `valley-waltz.mp3`. All audio is pre-rendered. No speech service is needed during playback.
+
+If a clip changes, update `times` in seconds for the highlighted words and `speech` in 40 ms amplitude samples for the speaker. Stop the mouth track before any echoes. Check the reply offsets in `fox-model.js` if the last line changes. Test Start, automatic dialogue, the speaker, Repeat, sound, navigation, restart and returning to the correct book.

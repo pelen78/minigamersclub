@@ -58,6 +58,7 @@ window.StoryReader=(()=>{
   'moon-disc':[.5,.5,.46,.46,.33,.29], 'guide-fly':[.63,.4,.62,.64,.51,.52],
   'rain-cloud':[.5,.52,.46,.46,.28,.23], 'rain-flower':[.5,.32,.47,.30,.25,.20],
   'sky-balloon':[.5,.51,.43,.44,.3,.28], 'sky-bird':[.5,.35,.41,.48,.28,.26],
+  'echo-fox':[.455,.413,.33,.37,.252,.193], 'echo-mama':[.455,.413,.33,.37,.252,.193],
   'sky-whale':[.38,.46,.37,.47,.26,.25]
  };
  const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -67,6 +68,7 @@ window.StoryReader=(()=>{
   const tail=bubble.querySelector('.talk-tail path');
   const bar=stage.parentElement.querySelector('.reader-toolbar');
   const actors=[];
+  const inValley=stage.classList.contains('echo-scene');
   for(const [name,shape] of Object.entries(characters)){
    for(const node of stage.querySelectorAll('.'+name))actors.push({node,shape});
   }
@@ -125,6 +127,13 @@ window.StoryReader=(()=>{
       const dx=x-b.left-w/2,dy=y-b.top-h/2;
       const distance=Math.hypot(Math.max(0,Math.abs(dx)-w/2),Math.max(0,Math.abs(dy)-h/2));
       let score=distance+.25*Math.hypot(dx,dy)+(dy<0?gap:0)+(sizes[0].w-w)*.65;
+      // Keep the conversation above the two listeners and the tail hug.
+      if(inValley){
+       if(dy<0)score+=gap*4;
+       if(Math.abs(dx)>w/2-12&&dy<0)score+=gap*4;
+       if(dy>h/2&&Math.abs(dx)<w/2-20)score-=gap*2;
+       if(x<area.width*.45&&dx>0)score+=gap;
+      }
       // Allow a little more space above the speaker when the tail
       // points straight down, especially on tall phone screens.
       const above=dy>h/2&&Math.abs(dx)<w/2-20;

@@ -54,6 +54,8 @@ window.ReadAlongPlayer=(()=>{
  let root=null,book=null,page=0,onHome=null,events=null,narration=null,talkVoice=null,music=null,started=false,wordFrame=0;
  function stopNarration(){root?.querySelector('.talk-speaking')?.classList.remove('talk-speaking');cancelAnimationFrame(wordFrame);if(narration){narration.pause();narration=null;}if(talkVoice){talkVoice.pause();talkVoice=null;}highlight(-1);}
  function speakerName(who){
+  const scene=book.scenes[page];
+  if(scene.who===who&&scene.speaker)return scene.speaker;
   return who==='glup'?'Glup':who==='star'?'the little star':'the '+who;
  }
  function illustration(scene){

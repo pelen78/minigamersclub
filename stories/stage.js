@@ -2,6 +2,7 @@
 
 window.StoryStage=(()=>{
  const lands={
+  echo:['echo','echo','echo','echo','echo/1','echo/1','echo/1','echo/1','echo/1'],
   bubbles:['bubbles','bubbles','bubbles','bubbles','bubbles','bubbles/1','bubbles/1','bubbles/1','bubbles/1'],
   moonlight:['stars','stars','wish','wish','wish/1','stars','stars','stars','stars'],
   rain:Array(9).fill('garden'),
@@ -13,11 +14,12 @@ window.StoryStage=(()=>{
  const path=name=>'assets/stories/lands/'+name.split('/')[0]+'.webp';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let engine;
- function load(){return engine??=import('./cast.js?v=3')}
+ function load(){return engine??=import('./cast.js?v=4')}
  function readCast(stage,add){
   for(const [selector,kind] of [
    ['.moon-little-star','star'],['.moon-disc','moon'],['.guide-fly','firefly'],
    ['.sky-balloon','balloon'],['.sky-whale','whale'],['.sky-bird','bird'],
+   ['.echo-fox','fox'],['.echo-mama','mama'],['.echo-tail','wrap'],
    ['.rain-cloud','cloud'],['.rain-flower','flower']
   ])stage.querySelectorAll(selector).forEach((node,i)=>add(node,kind,i));
  }
@@ -97,7 +99,7 @@ window.StoryStage=(()=>{
      const sample=voiceTime*25,i=Math.floor(sample);
      mouth=level(i)*(1-sample+i)+level(i+1)*(sample-i);
     }
-    return {time,mouth,dragonVoice,beat,id:sc.id,concert:stage.classList.contains('qf-concert')};
+    return {time,voiceTime,mouth,dragonVoice,beat,id:sc.id,concert:stage.classList.contains('qf-concert')};
    };
    refresh=cast(stage,list,state,controller.signal);
   }

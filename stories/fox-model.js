@@ -1,0 +1,180 @@
+// The ear and tail surfaces are shared between pages. A separate front pass
+// for Mama's tail on the reunion page lets it curl around both bodies.
+const {PI,sin,cos,hypot,min,max}=Math;
+const ivory=0xffebc9,chestnut=0x59283a,nose=0x321d2a;
+const smooth=(x,a,b)=>{const u=max(0,min(1,(x-a)/(b-a)));return u*u*(3-2*u)};
+const ease=(a,b,u)=>a+(b-a)*u;
+let pinna,smile,resting,curling;
+function shapes(T){
+ if(pinna)return;
+ pinna=new T.SphereGeometry(1,32,32);
+ const p=pinna.attributes.position;
+ for(let i=0;i<p.count;i++){
+  const taper=1-.53*p.getY(i);
+  p.setX(i,p.getX(i)*taper);
+  p.setZ(i,p.getZ(i)*taper);
+ }
+ pinna.computeVertexNormals();
+ smile=new T.SphereGeometry(1,24,16);
+ const lip=smile.attributes.position;
+ for(let i=0;i<lip.count;i++)lip.setY(i,lip.getY(i)+.64*lip.getX(i)**2);
+ smile.computeVertexNormals();
+}
+
+function tailGeometry(T,front){
+ const parts=[0,1].map(i=>new T.CylinderGeometry(1,1,1,28,i?16:32,true));
+ const samples=parts.map((part,j)=>{
+  const p=part.attributes.position;
+  return Array.from({length:p.count},(_,i)=>{
+   const x=p.getX(i),z=p.getZ(i),v=p.getY(i)+.5;
+   const seam=(front?.638:.667)+.018*sin(8*Math.atan2(x,z));
+   const u=j?seam+(1-seam)*v:v*seam;
+   return {u,x,z,r:(front?.216:.202)*sin(u*PI)**.63*(front?.36+u*1.05:.77+u*.39)};
+  });
+ });
+ let last;
+ // Sweep one continuous cross-section down two joined Bezier curves.
+ function bend(a){
+  if(a===last)return;
+  last=a;
+  const point=u=>{
+   const c=u<.46
+    ?[[.16,-.51],[.45,-.74],[.72,-.56],[.724,-.295]]
+    :[[.724,-.295],[.726,-.03],[.57,.027],[.744,.237]];
+   const h=u<.46
+    ?[[.13,-.476],[.745,-.058],[.759,-.791],[.088,-.762]]
+    :[[.088,-.762],[-.42,-.741],[-1.13,-1.006],[-1.364,-.364]];
+   const f=u<.46?u/.46:(u-.46)/.54;
+   const v=1-f,coeff=[v*v*v,3*f*v*v,3*v*f*f,f*f*f];
+   return [0,1].map(axis=>c.reduce((s,b,i)=>s+coeff[i]*ease(b[axis],h[i][axis],a),0));
+  };
+  for(const [j,geo] of parts.entries()){
+   const p=geo.attributes.position;
+   const rows=new Map();
+   samples[j].forEach(({u,x,z,r},i)=>{
+    const key=Math.round(u*20000);
+    if(!rows.has(key)){
+     const [px,py]=point(u),[lx,ly]=point(u-.001),[rx,ry]=point(u+.001);
+     const d=hypot(rx-lx,ry-ly)||1;
+     rows.set(key,[px,py,(ry-ly)/d,(lx-rx)/d]);
+    }
+    const [px,py,nx,ny]=rows.get(key);
+    p.setXYZ(i,px+nx*r*x,py+ny*r*x,r*z);
+   });
+   p.needsUpdate=true;geo.computeVertexNormals();
+  }
+ }
+ bend(0);
+ return {parts,bend};
+}
+function tail(p,front,fur,{T,group,mesh}){
+ const geo=front?(curling??=tailGeometry(T,true)):(resting??=tailGeometry(T,false));
+ const joint=group(p,0,0,front?.36:-.275);
+ geo.parts.forEach((g,i)=>{mesh(joint,g,i?ivory:fur,0,0,0).frustumCulled=false});
+ return (t,state)=>{
+  if(front){
+   const wrap=state.still?1:smooth(state.time,1.48,3.46);
+   geo.bend(wrap);
+   joint.rotation.z=.035*sin(3.6*t)*wrap;
+  }
+  else{
+   joint.rotation.y=.14+.28*sin(3.3*t);
+   joint.rotation.z=.053*sin(t*4.82);
+  }
+ };
+}
+export function makeFox(p,kind,parts){
+ const {T,group,mesh,ball,rod,eyes}=parts;
+ const mama=kind!=='fox',fur=mama?0xdc5423:0xff8129,light=mama?0xec6626:0xff9737;
+ if(kind==='wrap'){
+  p.scale.setScalar(1/1.22);p.position.x=.26/1.22;
+  return tail(p,true,fur,parts);
+ }
+ shapes(T);
+ const trunk=group(p,-.068,-.025,0),head=group(trunk,0,.198,.068);
+ const back=group(trunk);
+ const swish=tail(back,false,fur,parts);
+ const belly=group(trunk,0,-.427,0);
+ ball(belly,fur,0,0,0,.326,.384,.299);
+ ball(belly,ivory,-.028,.023,.17,.215,.311,.164);
+ for(const s of [-1,1])ball(belly,ivory,s*.084,.17,.21,.119,.15,.094).rotation.z=-s*.63;
+ // Face, muzzle and both eyes move as one rigid head.
+ ball(head,fur,0,0,0,.518,.431,.412);
+ ball(head,fur,0,-.089,0,.549,.322,.382);
+ const joints=[-1,1].map(s=>{
+  const ear=group(head,s*.272,.145,-.083);
+  mesh(ear,pinna,chestnut,0,.248,0).scale.set(.166,.304,.106);
+  mesh(ear,pinna,light,0,.19,.02).scale.set(.181,.275,.117);
+  mesh(ear,pinna,0xffb394,0,.244,.081).scale.set(.123,.207,.064);
+  mesh(ear,pinna,0xf57d78,0,.247,.116).scale.set(.089,.157,.038);
+  ball(head,ivory,s*.218,-.161,.204,.303,.176,.164).rotation.z=s*.24;
+  ball(head,ivory,s*.113,-.19,.25,.185,.158,.152);
+  ball(head,0xff9a85,s*.292,-.121,.367,.081,.045,.019).rotation.y=s*.4;
+  for(let j=0;j<3;j++)ball(head,0xbd5238,s*(.267+.032*j),-.111-(j%2)*.025,.39-.009*j,.0095);
+  const brow=group(head,s*.211,.221,.334);
+  rod(brow,0x77311c,[[-.064,-.004,s*.023],[.001,.019,.006],[.065,-.004,-s*.029]],.016);
+  const leg=group(trunk,s*.228,-.636,.014);
+  ball(leg,fur,0,.034,.015,.159,.178,.19);
+  ball(leg,chestnut,0,-.124,.135,.136,.105,.165);
+  const arm=group(trunk,s*.211,-.345,.176);
+  ball(arm,fur,s*.031,-.129,0,.098,.192,.109).rotation.z=s*.19;
+  ball(arm,0x71342d,s*.05,-.274,.025,.093,.135,.096);
+  ball(arm,chestnut,s*.048,-.36,.086,.1,.081,.126);
+  return {s,arm,leg,ear,brow};
+ });
+ ball(head,ivory,0,-.241,.179,.353,.133,.185);
+ const blink=eyes(head,.203,.008,.372,.102);
+ const mouth=group(head,0,-.21,.41);
+ mesh(mouth,smile,0x561d2b,0,0,0).scale.set(.102,.077,.02);
+ ball(mouth,0xff8280,0,-.036,.014,.068,.031,.013);
+ const sad=rod(head,0x512234,[[-.071,-.245,.411],[0,-.215,.427],[.071,-.245,.411]],.012);
+ for(const s of [-1,1])ball(head,0xffefd6,s*.062,-.126,.379,.116,.079,.093);
+ ball(head,nose,0,-.076,.468,.063,.045,.054,.24);
+ ball(head,0xffefe1,-.021,-.055,.507,.014,.008,.009);
+ for(const s of [-1,1])ball(head,light,s*.054,.385,-.008,.075,.089,.085).rotation.z=-s*.73;
+ let opened=.32;
+ return (t,state)=>{
+  const {id,time,voiceTime,still,talk}=state;
+  const v=voiceTime??0,beat=sin(t*3.21);
+  const finale=id==='echo-finale',hug=id==='echo-hug',sing=id==='echo-song',found=id==='echo-answer';
+  const wait=id==='echo-listen',meet=id==='echo-pip',hidden=id==='echo-achoo';
+  const sadFace=wait?(1-.48*smooth(time,1.52,2.51)):meet?smooth(time,2.83,3.32):0;
+  const always=still?0:1;
+  const run=hug&&!mama?sin(smooth(time,0,1.44)*PI)*always:0;
+  const stride=sin(time*13.1)*run;
+  const nestle=hug?(still?1:smooth(time,1.31,2.88)):0;
+  const sneeze=hidden&&talk?Math.exp(-(((v-.48)/.093)**2)):0;
+  const breath=sing&&!still?smooth(time,2.33,2.91)*(1-smooth(v,0,.26)):0;
+  const reply=finale&&!still?Math.max(0,sin((v-(mama?1.46:.72))*5.09))*
+    (v>(mama?1.46:.72)&&v<(mama?2.08:1.34)?1:0):0;
+  const facing=mama||!(found||sing||hug)?1:-1;
+  p.scale.x=facing;
+  back.visible=!(hug&&mama);
+  swish(t,state);
+  trunk.position.y=-.025+.024*beat+.027*breath+.036*reply;
+  trunk.rotation.z=.033*beat+run*.096-.078*nestle;
+  belly.scale.y=1+.057*breath+.019*sin(3*t);
+  head.position.x=(mama?-.092:-.032)*nestle;
+  head.position.y=.198+.018*sin(t*3.35)+.042*breath-.047*sadFace-.068*sneeze-(mama?.109:.004)*nestle;
+  head.rotation.x=-.066+.051*sin(2.43*t)+.16*sadFace-.223*breath+.37*sneeze+(mama?.18:-.117)*nestle;
+  head.rotation.y=-.223+.139*sin(t*1.77)-.216*run-.17*nestle+.085*reply;
+  head.rotation.z=.069*sin(t*1.88)+.039*beat-.111*sadFace-.084*nestle+.087*reply;
+  blink(t,sneeze>.42||(!still&&hug&&time>2.15&&time<3.35),null);
+  const speaking=talk&&state.mouth!=null&&(!sing||v<1.54);
+  opened+=((speaking?.103+state.mouth*.95:.49+.17*beat+reply*.42+sneeze*.65)-opened)*.64;
+  mouth.visible=speaking||sadFace<.5; sad.visible=!mouth.visible;
+  mouth.scale.set(1-.28*sneeze,max(.17,opened),1);
+  for(const {s,arm,leg,ear,brow} of joints){
+   ear.rotation.z=-s*(.43+.071*sin(t*3.2+s)+sadFace*.81+.15*sneeze+.14*stride+.16*reply);
+   ear.rotation.x=.118*sin(t*3.6+s)+.137*run;
+   brow.rotation.z=-s*.49*sadFace;
+   brow.position.y=.236+.021*beat-.018*sadFace+.031*reply;
+   leg.rotation.x=s*stride*.92;
+   leg.position.y=-.636+.085*max(0,s*stride);
+   const wave=finale&&s===-1?.5+.5*sin(5*t):0;
+   const call=(sing&&!mama||found&&mama)&&talk?1:0;
+   arm.rotation.z=s*(.05+.071*beat+wave*1.84+.7*nestle+call*.64)+s*.32*run;
+   arm.rotation.x=-.127+.068*sin(4.1*t+s)+s*stride*.79+.24*breath+.086*reply;
+  }
+ };
+}

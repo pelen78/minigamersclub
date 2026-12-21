@@ -246,9 +246,9 @@ const animateStoryGlup=(()=>{
   return {...a};
  }
  const idle=[[beat(0,'rest','offer','friend',0,'soft')]];
- function perform(id,t,voice,clock,still,vocal){
+ function perform(id,tracks,t,voice,clock,still,vocal){
   if(id==='sneeze')return sneeze(t,voice,clock,still,vocal);
-  const [narration,line]=scenes[id]||idle;
+  const [narration,line]=tracks;
   const base=sample(narration,t,narration[0]);
   const p=line&&voice>0?sample(line,voice,{...base,time:0}):base;
   const [lookX,lookY]=p.look;
@@ -286,6 +286,7 @@ const animateStoryGlup=(()=>{
 
  return (button,scene,flight,silent)=>{
   const {id}=scene;
+  const tracks=scene.poses?.(beat)||scenes[id]||idle;
   const render=createGlupVolume(button.querySelector('canvas'));
   const fly=flight?.(button,id,ease);
   const walk=button.closest('.wish-walk');
@@ -314,7 +315,7 @@ const animateStoryGlup=(()=>{
    const speaking=!still&&levels.length&&dialogue&&!dialogue.paused&&!dialogue.ended;
    const i=Math.floor(voice*25);
    const vocal=speaking?mix(loud(i),loud(i+1),voice*25-i):null;
-   const pose=perform(id,t,voice,clock,still,vocal);
+   const pose=perform(id,tracks,t,voice,clock,still,vocal);
    if(transition&&!still){
     const {from,start}=transition;
     const u=ease(now-start,0,275);
@@ -359,6 +360,7 @@ const animateStoryGlup=(()=>{
      button.style.translate=(3*sin(clock*3.49))+'% '+(-10*pose.jump)+'%';
     }
    }
+   scene.move?.(button,pose,t,voice,clock,still);
    render(pose);
    previous=pose;
    if(id==='sneeze'){
@@ -388,7 +390,7 @@ const animateStoryGlup=(()=>{
    },
    speak(audio,automatic){
     if(!automatic)resume();
-    time=id==='sneeze'?6.54:max(time,(scenes[id]||idle)[0].at(-1).time,id==='string'?4.46:0);
+    time=id==='sneeze'?6.54:max(time,tracks[0].at(-1).time,id==='string'?4.46:0);
     dialogue=audio;
    },
    stop(){stopped=true;cancelAnimationFrame(raf);reduced.removeEventListener('change',refresh);}
