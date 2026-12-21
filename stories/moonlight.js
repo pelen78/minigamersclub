@@ -1,8 +1,12 @@
 'use strict';
 /* Word timings [start,end] in seconds, generated from each narration recording. */
 const moonlightWordTimes=[[[0.0,0.22],[0.22,0.52],[0.52,1.04],[1.68,1.82],[1.82,2.12],[2.12,2.22],[2.22,2.52],[2.52,2.88],[2.88,3.2],[3.2,3.58],[3.58,3.68],[3.68,3.96]],[[0.0,0.26],[0.8,1.28],[1.28,1.42],[1.42,1.54],[1.54,1.78],[1.78,2.12],[3.42,3.46],[3.46,3.58],[3.58,3.72],[3.72,4.2],[4.2,4.62],[4.62,4.94],[4.94,5.22]],[[0.0,0.32],[0.32,0.66],[0.66,0.9],[0.9,1.08],[2.3,2.3],[2.64,2.82],[2.82,3.1],[3.1,3.46],[3.46,3.62],[3.62,3.98],[3.98,4.38]],[[0.0,0.18],[0.18,0.44],[0.44,1.16],[1.16,1.4],[1.4,1.78],[1.78,2.38],[2.38,2.68],[2.68,2.98],[2.98,3.18],[3.18,3.56],[3.56,3.94]],[[0.0,0.18],[0.18,0.38],[0.38,1.08],[1.08,1.26],[1.26,1.38],[1.38,1.66],[1.66,2.02],[2.02,2.16],[2.16,2.4],[2.4,2.8]],[[0.0,0.2],[0.46,0.54],[0.74,0.96],[0.96,1.16],[1.16,1.5],[1.5,2.02],[2.02,2.2],[2.2,2.44],[2.44,2.88],[2.88,3.36],[3.36,3.72]],[[0.0,0.14],[0.14,0.3],[0.3,0.6],[0.6,1.08],[1.68,1.82],[1.82,1.94],[1.94,2.12],[2.12,2.42],[2.42,2.8],[2.8,3.0],[3.0,3.24],[3.24,3.68],[3.68,4.02],[4.02,4.34]],[[0.0,0.28],[0.64,0.94],[0.94,1.28],[1.28,1.64],[1.64,2.34],[2.84,2.96],[2.96,3.18],[3.18,3.6],[3.6,4.14],[4.14,4.54],[4.54,4.8]],[[0.0,0.24],[0.24,0.48],[0.48,0.78],[2.08,2.1],[2.1,2.32],[2.32,2.58],[2.58,2.88],[2.88,3.18],[3.64,4.12],[4.12,4.46],[4.46,4.8],[4.8,5.62],[5.62,5.84],[5.84,6.12],[6.12,6.72],[6.72,7.02],[7.02,7.24]]];
-// Glup's Moonlight Wish lines, sampled in the same 40 ms windows as the welcome.
+// Mouth movement from the character recordings in 40 ms windows.
 const storySpeech={
+ lost:'00035effffeac91000000000006a6002b86069a899acfffffb810000003',
+ firefly:'00008ddfff90303befffff302400005e9000cfffffadfd6007bfffffdba700000000000006a9b9cd9000afc5001cb968ffe40be60007ddaaaaacd99dcdedab76300000000000000000000000008',
+ lake:'00000005ffd9ffbdffeefdffa7301adad6435ddb987820000000000000000ffe79aef046fc427eddcdfcceca876410000',
+ moon:'000eded00afffc3048fffffbdfb88addceddcbb8000000000ffed850007a9abbbccccddaa4000000',
  light:'00016fcbbaa87a5988bdcc9911000000000acb9dffdf738ffa77986',
  forest:'000110bfff91dffa2111110000009fffa11febad7fec5db5777b753346a80',
  hill:'0009cc6cfc1dff98fffff18ffeff6ffa11affffffe710019fdc36fff411ccecbd9501200',
@@ -27,39 +31,26 @@ window.MoonlightStory={
 window.MoonlightArt=(()=>{
  const star=(sad=false)=>`<svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#ffdf83" stroke="#fff0b3" stroke-width="3" stroke-linejoin="round" d="M60 10Q64 10 68 21L78 40 102 44Q114 45 105 55L88 72 91 97Q93 109 81 103L60 92 38 103Q27 109 29 97L33 72 15 55Q6 45 18 44L42 40 53 18Q57 10 60 10Z"/><g class="wish-eyes"><ellipse cx="45" cy="61" rx="4" ry="5" fill="#405165"/><ellipse cx="75" cy="61" rx="4" ry="5" fill="#405165"/></g><path class="wish-mouth" d="${sad?'M51 79Q60 69 69 79':'M51 74Q60 85 69 74'}" fill="none" stroke="#405165" stroke-width="3" stroke-linecap="round"/><ellipse cx="37" cy="71" rx="6" ry="3" fill="#f4a795" opacity=".6"/><ellipse cx="83" cy="71" rx="6" ry="3" fill="#f4a795" opacity=".6"/></svg>`;
  const moon=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="49" fill="#fff1ca"/><circle cx="36" cy="35" r="9" fill="#e7dcb8" opacity=".45"/><circle cx="83" cy="40" r="6" fill="#e7dcb8" opacity=".4"/><path d="M37 61q6-7 12 0m22 0q6-7 12 0" stroke="#7e8588" stroke-width="3" stroke-linecap="round"/><path class="wish-mouth" d="M49 76q11 11 22 0" stroke="#7e8588" fill="none" stroke-width="3" stroke-linecap="round"/></svg>`;
- const trees=`<svg class="moon-trees" viewBox="0 0 1000 480" preserveAspectRatio="none" aria-hidden="true"><g fill="#284b61"><path d="M58 420V154h12v266M189 400V90h14v310M889 411V111h13v300M966 440V181h13v259"/><ellipse cx="65" cy="175" rx="84" ry="140"/><ellipse cx="195" cy="123" rx="70" ry="115"/><ellipse cx="892" cy="145" rx="77" ry="139"/><ellipse cx="980" cy="220" rx="70" ry="120"/></g><g fill="#375f70"><ellipse cx="30" cy="230" rx="52" ry="97"/><ellipse cx="154" cy="151" rx="35" ry="67"/><ellipse cx="931" cy="204" rx="38" ry="100"/></g></svg>`;
- // The supplied illustration sits inside the stage. Its surrounding controls
- // are outside the visible art area. The star retains the existing voice action.
- function fireflyTrail(scene,actor){
-  const lights=[[932,205],[888,219],[834,243],[811,281],[838,318],[912,338],
-    [1210,294],[1315,326],[1270,355],[1090,383],[1021,421],[1070,443],[964,469],[890,490],[828,503]];
-  return `<div class="moon-scene wish-trail" role="group" aria-label="${scene.description}">
-   <div class="trail-window"><div class="trail-art">
-    <span class="trail-canopy" aria-hidden="true"></span>
-    <svg viewBox="0 0 1550 596" class="trail-sparks" aria-hidden="true">
-     ${lights.map(([x,y],i)=>`<path style="--twinkle:${-.37*i}s" transform="translate(${x} ${y})" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9Z"/>`).join('')}
-    </svg>
-    <span class="trail-glow" aria-hidden="true"></span>
-    ${actor('star','trail-star','')}
-   </div></div>
-  </div>`;
- }
  function scene(scene,actor){
-  if(scene.id==='firefly')return fireflyTrail(scene,actor);
-  return `<div class="moon-scene wish-scene moon-${scene.id}" role="group" aria-label="${scene.description}">
-   <div class="moon-sky-stars" aria-hidden="true">${[[8,14],[19,31],[30,12],[45,24],[58,10],[67,33],[84,19],[93,39],[38,42]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;--delay:${i*.6}s">${i%3?'·':'✧'}</i>`).join('')}</div>
-   ${actor('moon','moon-disc',moon)}
-   <div class="moon-cloud" aria-hidden="true"></div><div class="moon-distant-hill" aria-hidden="true"></div>${['forest','firefly'].includes(scene.id)?trees:''}<div class="moon-water-surface" aria-hidden="true"><span></span><span></span><span></span></div><div class="moon-ground" aria-hidden="true"></div><div class="moon-path" aria-hidden="true"></div>
-   ${actor('glup','story-glup moon-glup','')}
-   ${actor('star','moon-little-star',star(scene.id==='lost'))}
-   ${scene.id==='firefly'?'<span class="moon-firefly" aria-hidden="true"><i></i></span>':''}<div class="moon-foreground" aria-hidden="true"></div>
+  const id=scene.id,walking=['forest','firefly','hill'].includes(id);
+  const hero=actor('glup','story-glup moon-glup','');
+  const friend=actor('star','moon-little-star',star(id==='lost'));
+  const lights=Array.from({length:21},(_,i)=>
+   `<i style="--x:${(7+37*i)%98}%;--y:${(i*17+24)%86}%;--pulse:${-.637*i}s"></i>`).join('');
+  return `<div class="moon-scene wish-scene moon-${id==='firefly'?'guide':id}" role="group" aria-label="${scene.description}">
+   <div class="wish-dust" aria-hidden="true">${lights}</div>
+   ${['forest','firefly'].includes(id)?'':actor('moon','moon-disc',moon)}
+   ${walking?`<div class="wish-walk">${hero}${friend}</div>`:hero+friend}
+   ${id==='firefly'?`<span class="guide-fly" aria-hidden="true"><i></i></span>
+    <div class="guiding-path" aria-hidden="true">${Array.from({length:18},(_,i)=>
+     `<i style="--pos:${i};--delay:${-i*.12}s"></i>`).join('')}</div>`:''}
   </div>`;
  }
  return {star,scene};
 })();
 
 window.ReadAlongPlayer=(()=>{
- let glupMotion=null,muted=false;
+ let glupMotion=null,muted=false,performanceScene;
  let root=null,book=null,page=0,onHome=null,events=null,narration=null,talkVoice=null,music=null,started=false,wordFrame=0;
  function stopNarration(){root?.querySelector('.talk-speaking')?.classList.remove('talk-speaking');cancelAnimationFrame(wordFrame);if(narration){narration.pause();narration=null;}if(talkVoice){talkVoice.pause();talkVoice=null;}highlight(-1);}
  function speakerName(who){
@@ -157,7 +148,7 @@ window.ReadAlongPlayer=(()=>{
  }
  function stopMusic(){if(music){music.pause();music=null;}}
  document.addEventListener('visibilitychange',()=>{if(!music)return;if(document.hidden)music.pause();else music.play().catch(()=>{});});
- function close(){glupMotion?.stop();glupMotion=null;stopNarration();stopMusic();events?.abort();events=null;root=null;}
+ function close(){performanceScene?.abort();glupMotion?.stop();glupMotion=null;stopNarration();stopMusic();events?.abort();events=null;root=null;}
  function open(element,home,entry,startPage){
   close();root=element;onHome=home;book=entry;
   page=Number.isInteger(startPage)&&startPage>0&&startPage<=book.scenes.length?startPage-1:0;
@@ -184,6 +175,13 @@ window.ReadAlongPlayer=(()=>{
    ${illustration(scene)}
    ${StoryReader.readPanel({scene,words:words(scene),page,total:book.scenes.length,started})}
   </article>`;
+  performanceScene?.abort();
+  performanceScene=new AbortController();
+  const born=performance.now();
+  StoryStage.mount(root.querySelector('.moon-scene'),book,page,performanceScene.signal,()=>{
+   if(talkVoice)return {time:12,voiceTime:talkVoice.currentTime};
+   return {time:narration?.currentTime??(performance.now()-born)/1000};
+  });
   if(scene.talkAudio)root.querySelector('.moon-scene').insertAdjacentHTML('beforeend',speechBubble(scene));
   glupMotion?.stop();
   glupMotion=null;

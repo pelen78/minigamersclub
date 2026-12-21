@@ -1,0 +1,192 @@
+/* Two wide illustrated environments share each square texture. A small
+   overdraw keeps the divider out of view, including on portrait phones. */
+.reader :is(.moon-scene,.pa) .storybook-land{
+ position:absolute;left:50%;top:50%;translate:-50% -50%;
+ width:max(102cqw,205cqh);aspect-ratio:2.01;
+ background-repeat:no-repeat;background-size:100% 201%;pointer-events:none;
+}
+.reader .moon-scene .storybook-land{z-index:-1}
+.reader :is(.sky-land,.sky-cloud,.sky-sun,.rain-hills,.rain-wisp,.rain-field,.rain-bank,.sky>.cloud,.qf-scenery,.qf-lake){display:none}
+.reader #pa-meadow,.reader .qf-woods>svg{opacity:0;pointer-events:none}
+.reader .pa:not(.sunny) .sky>.sun{opacity:0}
+.reader .pa.night .sky::after{content:none}
+.reader .pa-forest:is([data-shot=frogs],[data-shot=rain]) .pa-shadow{
+ width:min(43cqw,46cqh);height:min(10cqw,12cqh);bottom:calc(15% + min(1.8cqw,2.4cqh));
+ background:radial-gradient(ellipse at center,#175105a3,transparent 54%),
+  conic-gradient(from 155deg at 50% 50%,#337822,#95ce40,#367b1c,#9dd336,#499e23,#347f26);
+ box-shadow:inset 0 -.55cqh .32cqh #297334,0 .46cqh #163f2c80,0 .85cqh .32cqh #dfffff99;
+}
+.reader .pa-forest .qf-log{
+ background:linear-gradient(97deg,#ffc2719e,transparent 11%,#3c180c66 46%),
+  repeating-linear-gradient(92deg,#743211,#ad622a 8%,#cb7630 9% 16%,#904612 21%);
+ box-shadow:inset 4px 0 9px #f8be7f8f,0 9px 9px #2c341748;
+}
+.reader .pa.qf-evening .storybook-land{filter:brightness(.52) hue-rotate(43deg) saturate(.84)}
+.reader .pa.qf-concert .storybook-land{filter:brightness(.8) hue-rotate(16deg)}
+.reader .sky-landing .storybook-land{filter:brightness(.67) hue-rotate(8deg)}
+.reader .sky-landing::before,.reader .rain-scene:not(.rain-bright)::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(#433e9c66,transparent 84%);
+}
+.reader .rain-scene:not(.rain-bright)::before{background:linear-gradient(#3657a86b,#476b9347)}
+.reader .moon-scene .talk-bubble{z-index:8}
+.reader .pa .pa-finger{z-index:4}
+.reader .pa .qf-actor,.reader .pa .pa-object{isolation:isolate}
+.reader [data-model]>svg{opacity:0!important}
+.reader .rain-flower[data-model]>svg{opacity:1!important}
+.reader .rain-flower[data-model] .bud-head{opacity:0}
+.reader .bud-leaf,.reader :is(#pa-plant,.pa-plant-color)>svg path:not([fill="none"]){
+ fill:url(#leaf-shade);filter:drop-shadow(0 2px 1px #203a1161);
+}
+.reader .rain-stem:after{
+ content:"";position:absolute;inset:auto 8% -1% 8%;height:10%;border-radius:50%;
+ z-index:-1;background:radial-gradient(ellipse,#1b281498,transparent 72%);
+}
+.reader #pa-pot[data-model]{isolation:isolate}
+.reader #pa-pot[data-model]>.story-model{width:128%;top:49%;z-index:-1}
+.reader #pa-pot[data-model]>svg{opacity:1!important}
+.reader #pa-pot[data-model]>svg>:not(.noseed){opacity:0}
+.reader #pa-bloom[data-model]>.story-model{width:123%}
+.reader [data-model]>.story-model{
+ position:absolute;display:block;left:50%;top:50%;right:auto;bottom:auto;translate:-50% -50%;
+ width:108%;height:auto;aspect-ratio:1;pointer-events:none;max-width:none;
+ filter:drop-shadow(0 4px 3px #28142a35);transition:none;animation:none;
+}
+.reader .rain-flower[data-model]>.story-model{top:32%;width:105%}
+.reader .rain-cloud[data-model]>.story-model{top:54%;width:102%}
+.reader .sky-balloon[data-model]>.story-model{top:54%;width:111%}
+.reader .sky-tether .sky-cord{position:relative;z-index:-1;transform:scaleY(1.18);transform-origin:50% 100%}
+.reader .pa-bug[data-model]>.story-model{top:62%;width:109%}
+.reader .pa .pa-bug[data-model].bite>.story-model{animation:pa-bite .22s ease-in-out 2}
+.reader .qf-actor[data-model]>.story-model{width:112%}
+.reader .pa-plant-color.happy .petals svg{opacity:1!important}
+.reader .pa-plant-color.happy .petals svg>:not(.petal-check){display:none}
+.reader .pa-plant-color.happy .petals svg{position:relative;z-index:2}
+.reader .story-model{touch-action:none}
+.reader .reader-toolbar{background:linear-gradient(#05153682,transparent)}
+.reader .moon-scene.wish-scene .moon-glup{
+ width:min(49cqw,84cqh,800px);left:7%;bottom:0;
+ filter:drop-shadow(0 1.3cqh 1.35cqh #06092e77) drop-shadow(0 0 .6cqh #ffca4833);
+}
+.reader .moon-scene.wish-scene .moon-disc{
+ width:min(15cqw,28cqh);right:14%;top:14%;filter:drop-shadow(0 0 3cqh #fff3ae);
+}
+.reader .moon-scene.wish-scene .moon-little-star{
+ width:min(16cqw,28cqh);left:55%;filter:drop-shadow(0 0 1.6cqh #ffd04c);
+}
+.reader .moon-scene.wish-scene:is(.moon-home,.moon-goodnight)>.moon-little-star{
+ width:min(13cqw,22cqh);left:54%;bottom:62%;
+}
+.reader .moon-scene.wish-scene .wish-walk{
+ position:absolute;width:min(54cqw,98cqh,900px);aspect-ratio:1;
+ left:8%;bottom:-6%;z-index:3;
+ translate:calc(var(--walk,0)*min(41%,22cqw)) var(--climb,0%);
+}
+.reader .wish-scene .wish-walk .moon-glup{inset:0;width:100%;height:100%}
+.reader .wish-scene .wish-walk .moon-little-star{
+ width:24%;height:24%;position:absolute;left:64%;top:56%;bottom:auto;
+ translate:-50% -50%;animation:none;filter:drop-shadow(0 0 1.35cqh #ffad0f94);
+}
+.reader .wish-scene .moon-glup:before,.reader .rain-scene .moon-glup:before{
+ content:"";position:absolute;z-index:-1;top:81%;height:12%;width:63%;left:18%;
+ background:radial-gradient(ellipse,#321b2b78,transparent 68%);pointer-events:none;
+}
+.reader .pa .qf-branch>svg{opacity:0}
+.reader .pa .qf-branch::after{
+ content:"";position:absolute;inset:46% -20% 21% 0;border-radius:50% 5% 15% 55%;
+ background:linear-gradient(#de8631,#a55d25 28%,#753712 58%,#471b09);
+ box-shadow:inset 0 .35cqh .42cqh #f4b260,0 .7cqh 1cqh #11260f61;rotate:-4deg;
+}
+.reader .rain-pool{
+ background:radial-gradient(ellipse at 55% 32%,#ddf5ffff,#3faddbc7 72%,#24788896);
+ box-shadow:inset 0 .4cqh .8cqh #21679391,0 1px 4px #dcfffd;
+}
+.reader .rain-bow{filter:blur(.32cqh) saturate(1.18);opacity:.85;overflow:visible;mask-image:linear-gradient(black 48%,transparent 99%)}
+.reader .sky-scene .sky-wave{
+ background:linear-gradient(#58e6f859,#079fd375,transparent);
+ border-top:2px solid #ccffffa0;filter:blur(.2cqh);
+}
+.reader .sky-surf::after{
+ content:"";position:absolute;left:2%;right:20%;bottom:-3%;height:23%;border-radius:50%;
+ background:radial-gradient(ellipse,#034a74ad 5%,#03b5d473 61%,#d9ffff 70%,transparent 71%);
+ z-index:-1;box-shadow:0 .51cqh .48cqh #dbf8ffb3;
+}
+/* Frame the yellow bus on the road, including on narrow screens. */
+.reader .sky-scene.sky-town .storybook-land{
+ top:100%;left:100%;translate:-100% -100%;transform-origin:100% 100%;animation:none;
+}
+.reader .sky-scene.sky-town .sky-trip{left:38%}
+.reader .rain-streak{background:linear-gradient(140deg,#bbeeff,#1398dc 73%);border:1px solid #c4f7ff94}
+.reader .wish-dust,.reader .guiding-path{position:absolute;inset:0;pointer-events:none}
+.wish-dust i,.guiding-path i{
+ position:absolute;left:var(--x);top:var(--y);width:max(3px,.48cqh);
+ aspect-ratio:1;border-radius:50%;background:#fffbc5;box-shadow:0 0 6px 2px #ffe98b;
+}
+.reader .guide-fly{position:absolute;left:60%;top:22%;width:min(17cqw,31cqh);aspect-ratio:1;filter:drop-shadow(0 0 1.5cqh #ffd468bf)}
+.guide-fly:not([data-model]) i{position:absolute;inset:36%;border-radius:50%;background:#fffbc5;box-shadow:0 0 19px 9px #ffdb44}
+.reader .guide-fly:before{
+ content:"";position:absolute;inset:40% 23% 14% 8%;border-radius:50%;background:radial-gradient(#ffec24,transparent 67%);filter:blur(.6cqh);
+}
+.reader .guiding-path i{
+ left:calc(65% - sin(var(--pos)*.245)*11%);top:calc(40% + var(--pos)*1.99%);
+ width:max(3px,.76cqh);box-shadow:0 0 5px 2px #ffb900,0 0 16px 5px #ffb957;
+}
+.reader .moon-guide .from-star{left:55%;bottom:16%;max-width:40cqw}
+.reader .moon-guide .from-star::after{left:-19px;top:45%;transform:rotate(28deg)}
+.reader .rain-scene .moon-glup{width:min(43cqw,71cqh,720px);left:8%;bottom:1%}
+.reader .rain-scene .rain-cloud{width:min(32cqw,55cqh,500px)}
+.reader .rain-scene.rain-drop .rain-cloud{top:28%}
+.reader .rain-stem .rain-flower{position:relative}
+.reader .sky-scene .sky-trip{--size:min(51cqw,46cqh,500px)}
+.reader .pa:not(.pa-forest)>canvas{width:min(55cqw,56cqh)}
+.reader .pa:not(.pa-forest,.look-up)>canvas{bottom:23%}
+.reader .pa:not(.pa-forest,.look-up) .pa-shadow:not(.pot){bottom:calc(21% + min(6cqw,6.3cqh))}
+.reader .pa[data-shot=discover] .pa-shadow:not(.pot){bottom:calc(10% + min(6cqw,6.3cqh))}
+.reader .pa:not(.qf-show) .story-model{pointer-events:none}
+.reader .pa .pa-field .pa-bug{filter:drop-shadow(0 1cqh 1cqh #16092044)}
+.reader .pa[data-shot=discover]>canvas{bottom:12%}
+.reader .pa .pa-cocoon-shell{left:69%}
+.reader .pa-forest:not(.qf-show)>canvas{width:min(53cqw,62cqh);left:24%}
+.reader .pa-forest:not(.qf-show) .pa-shadow{left:24%;width:min(39cqw,46cqh)}
+.reader .pa:not(.look-up) .pa-field .pa-bug{bottom:34%}
+.reader .pa-field .pa-bug[data-model]{width:min(48cqw,56cqh)}
+.reader .pa .pa-shadow{background:radial-gradient(ellipse,#271d166e,transparent 72%);filter:none}
+.reader .pa .pa-choice .pa-object>.story-model,.reader .pa .qf-actor>.story-model{filter:drop-shadow(0 .9cqh .6cqh #34210d50)}
+.reader .pa .pa-finger{filter:drop-shadow(1px 2px 3px #03293555)}
+@container (aspect-ratio < 1.36){
+ .reader .moon-scene.wish-scene .wish-walk{width:min(88cqw,82cqh);left:-3%;bottom:1%}
+ .reader .moon-scene.wish-scene .moon-glup:not(.wish-walk .moon-glup){width:min(78cqw,69cqh);left:-5%;bottom:3%}
+ .reader .moon-scene.wish-scene>.moon-little-star{left:62%;width:min(28cqw,22cqh)}
+ .reader .moon-scene.wish-scene .moon-disc{width:min(25cqw,24cqh);right:8%;top:17%}
+ .reader .guide-fly{width:min(29cqw,24cqh);left:63%;top:26%}
+ .reader .moon-guide .from-star{top:var(--dialogue-gap);right:11%;left:auto;bottom:auto;max-width:78cqw}
+ .reader .moon-guide .from-star::after{top:98%;left:23%;transform:none}
+ .reader .rain-scene .rain-cloud{width:min(53cqw,49cqh)}
+ .reader .rain-scene .rain-bow{left:9%;max-width:82%}
+ .reader .rain-scene .moon-glup{width:min(61cqw,49cqh);left:-4%}
+ .reader .sky-scene .sky-trip{--size:min(63cqw,43cqh)}
+}
+@container (aspect-ratio < 87/100){
+ .reader .pa-forest:is([data-shot=frogs],[data-shot=rain]) .pa-shadow{bottom:calc(21% + 1.8cqw)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .reader .sky-scene.sky-town .storybook-land{animation:town-view 8s ease-in-out infinite alternate}
+ .reader .sky-scene:not(.sky-landing,.sky-string,.sky-town) .storybook-land{animation:drift-over 16s ease-in-out alternate infinite}
+ .reader .wish-dust i{animation:glisten 3.3s var(--pulse) ease-in-out infinite}
+ .reader .guiding-path i{animation:shine-trail 2.16s var(--delay) ease-in-out infinite}
+ .reader .guide-fly{animation:show-way 4.4s ease-in-out infinite}
+ .reader .wish-scene>.moon-little-star:not(.talk-speaking){animation:star-sway 2.9s ease-in-out infinite}
+ .reader .wish-scene.moon-home>.moon-little-star{animation:moon-star-rise 4s ease-in-out both,star-sway 2.8s 4s ease-in-out infinite}
+ .reader .rain-cloud[data-model]>.story-model{animation:cloud-bob 3.4s ease-in-out infinite}
+ .reader .rain-scene.rain-sneeze.sneezing .rain-cloud[data-model]>.story-model{animation:cloud-sneeze 5.61s both,cloud-bob 3.4s 5.61s ease-in-out infinite}
+ .reader .pa .petals[data-model]>.story-model{animation:flower-nod 2s ease-in-out infinite}
+}
+@keyframes town-view{from{scale:1}to{scale:1.13}}
+@keyframes drift-over{0%{scale:1.17;translate:-45% -50%}100%{scale:1.17;translate:-55% -50%}}
+@keyframes show-way{0%,100%{transform:translate(-13%,6%) rotate(-9deg)}35%{transform:translate(28%,-27%) rotate(16deg)}70%{transform:translate(8%,21%) rotate(-14deg)}}
+@keyframes shine-trail{0%,70%,100%{opacity:.22;scale:.45}45%{opacity:1;scale:1.25}}
+@keyframes glisten{0%,100%{transform:translate(-.7cqw,1cqh);opacity:.06}50%{transform:translate(1cqw,-3cqh);opacity:.95}}
+@keyframes star-sway{0%,100%{translate:0 0}40%{translate:6% -17%}70%{translate:-4% -8%}}
+@keyframes cloud-bob{50%{translate:-50% -56%}}
+@keyframes cloud-sneeze{0%,42%,68%,100%{translate:-50% -50%}49%{translate:-50% -59%}55%{translate:-50% -38%}59%{translate:-50% -54%}}
+@keyframes flower-nod{50%{rotate:11deg}}

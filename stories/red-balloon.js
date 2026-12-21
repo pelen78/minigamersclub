@@ -1,5 +1,11 @@
 'use strict';
-const flightSpeech={"string": "02789cfdfddf7852100000007eb9422116fbb6fdcfcb11bc69ffdaaaa97554430000000000", "peaks": "007fffffffffb81000", "dunes": "003badff5ff00cbab7110005cffffecffffc8516a9dfffff9755211210000", "landing": "00011fbd842fd8851eceffcddfc7af8c5cfbffa8ac100000"};
+const flightSpeech={
+ town:'0029fee9dfffe994ceeeee9000000000002aedcacf74feffefedca2000000',
+ woods:'000cffeffdbbbbabdcb300000009ddddedef6107fff7437fdd8300000',
+ ocean:'0023efaefbfa9a970021049affcb96752bb886ffeabbcffbbcc821000000000',
+ dusk:'00000006abcefe8dfeffffdbfd2eb5fed83eccba5004210000000',
+ guide:'0079bffffd39ff7057dffdddccc700000000008bdcc60ce8ccbdeefdf30000000',
+ "string": "02789cfdfddf7852100000007eb9422116fbb6fdcfcb11bc69ffdaaaa97554430000000000", "peaks": "007fffffffffb81000", "dunes": "003badff5ff00cbab7110005cffffecffffc8516a9dfffff9755211210000", "landing": "00011fbd842fd8851eceffcddfc7af8c5cfbffa8ac100000"};
 const flightTimes=[
 [[0.0, 0.12], [0.12, 0.34], [0.34, 0.62], [0.62, 1.38], [1.38, 1.42], [1.42, 1.84], [1.84, 2.08], [2.6, 2.78], [2.78, 3.06], [3.06, 3.36], [3.36, 3.78], [3.78, 4.08], [4.08, 4.3], [4.3, 4.52]],
 [[0.0, 0.26], [0.26, 0.42], [0.42, 1.02], [1.16, 1.2], [1.2, 1.46], [2.02, 2.12], [2.12, 2.38], [2.38, 2.72], [2.72, 3.04], [3.04, 3.34], [3.34, 3.56], [3.56, 3.66], [3.66, 3.96], [3.96, 4.38]],

@@ -203,7 +203,8 @@ function createGlupVolume(canvas){
        +min(1,max(0,(depth[top+step]-z-step*1.35)/28));
     }
     const grainLight=grain[i]-shadow*4.1;
-    let r=193+91*shade+grainLight,g=122+112*shade+grainLight,b=30+114*shade*shade+grainLight*.7;
+    const rim=(1-nz)**3*(.65+dy*nz*.35);
+    let r=188+100*shade+grainLight+51*rim,g=106+123*shade+grainLight+70*rim,b=14+99*shade*shade+grainLight*.7+91*rim;
     if(skin[i]===z){
      // Inverse rotation maps each visible point back into the face material.
      const u=ca*(x-cx)-sa*z, v=cb*(y-cy)+sb*(sa*(x-cx)+ca*z);
@@ -224,7 +225,33 @@ function createGlupVolume(canvas){
   }
   buffer.putImageData(frame,0,0);
  }
- return function render(p){
+ // Separate ankle and rounded foot. Compensate for body lean at the
+ // ankle so the planted foot stays level during a step.
+ function foot(x,y,angle,scale){
+  const c=cos(angle),s=sin(angle);
+  for(let py=Math.floor(y-48);py<=y+48;py++)for(let px=Math.floor(x-48);px<=x+48;px++){
+   const u=((px-x)*c+(py-y)*s)/(39*scale);
+   const v=(-(px-x)*s+(py-y)*c)/(27*scale);
+   const h=1-u*u-v*v;
+   if(h<=0)continue;
+   const i=py*size+px;
+   depth[i]=max(depth[i],12+36*sqrt(h));
+   coverage[i]=max(coverage[i],h*3900);
+  }
+ }
+ function contact(lift){
+  if(lift>=1)return;
+  screen.save();
+  screen.translate(cx,cy+161);
+  screen.scale(1,.136);
+  const shade=screen.createRadialGradient(0,0,0,0,0,134);
+  shade.addColorStop(0,'rgba(31,15,20,.64)');
+  shade.addColorStop(.52,'rgba(38,24,22,.45)');
+  shade.addColorStop(1,'rgba(40,27,25,0)');
+  screen.globalAlpha=1-lift;screen.fillStyle=shade;
+  screen.fillRect(-134,-134,268,268);screen.restore();
+ }
+ return function render(p,star){
   depth.fill(-1000);
   coverage.fill(0);
   const breath=sin(p.clock*2.72),f=p.flight;
@@ -234,11 +261,14 @@ function createGlupVolume(canvas){
    const raised=max(0,side*(p.step||0));
    const level=p.step===undefined?0:side*61*sin(tilt)*(1-(f?.lift||0));
    const lift=raised*19+kick*15+level;
-   const swing=p.jump*18+raised*14+kick*22;
-   bone([cx+side*45,cy+88,-20,20],[cx+side*53,cy+113-lift*.5,-4,20],8);
-   bone([cx+side*54,cy+122-lift*.6,-4,27],[cx+side*(71+swing),cy+137-p.jump*12-lift,8,33],10);
+   const stride=star?(p.step||0)*side*27:0;
+   const toe=cx+side*(56+p.jump*12+kick*24)+stride;
+   const sole=cy+134-p.jump*11-lift;
+   bone([cx+side*42,cy+84,-18,21],[cx+side*49+stride*.4,sole-13,-4,21],8);
+   bone([cx+side*49+stride*.4,sole-13,-4,21],[toe,sole,1,20],6);
+   foot(toe,sole,-tilt-side*(kick*.66+raised*.47),1+.09*raised);
    const x=cx+side*71+6*sin(p.clock*2.5+side)+p.spring*side;
-   const y=cy-148+side*4+3*breath+p.spring*.55;
+   const y=cy-144+side*4+3*breath+p.spring*.55;
    bone([cx+side*44,cy-87,-11,10],[x,y,-10,9]);
    ball(x,y,-10,26);
   }
@@ -255,10 +285,18 @@ function createGlupVolume(canvas){
   arm(1,p.right,-breath);
   light(p);
   screen.clearRect(0,0,size,size);screen.save();
+  contact(f?.lift??max(0,p.jump||0));
   if(f)looseCord(f,p.clock);
   screen.translate(f?.x??cx,f?.y??cy+5+breath*1.8+dip);
   screen.rotate(tilt);
-  screen.scale(.97,f?.scaleY??1+breath*.011-dip/175);
+  // A step lifts the whole body without stretching it through the top
+  // of the canvas. A crouch still shortens the body at the knees.
+  screen.scale(.97,f?.scaleY??1+breath*.011-max(0,dip)/175);
+  if(star){
+   const palm=screen.getTransform().transformPoint({x:77,y:67});
+   star.style.left=palm.x/size*100+'%';
+   star.style.top=palm.y/size*100+'%';
+  }
   screen.drawImage(surface,-cx,-cy);
   screen.restore();
  };

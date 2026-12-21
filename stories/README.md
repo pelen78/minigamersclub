@@ -10,7 +10,26 @@ Load each new story before `stories/player.js` and add it to `books` in display 
 
 `reader.js` supplies the shared toolbar, live reading panel and page controls. `reader.css` reserves a separate row for the text so it never covers the Play-Along targets. Read-Along also accepts a one-based page number in the address, for example `#story/glup-moonlight-wish/4`. Play-Along advances only after the activity. Press Repeat if the browser blocks audio on a direct visit.
 
-Page 4 of Moonlight Wish uses the supplied illustration in `assets/stories/moonlight-firefly.png`. The CSS in `firefly.css` frames the forest and omits the reference controls. The words, timing, star dialogue, replay and navigation are rendered by the player. This page animates the lights on an illustrated pose. The other pages still use their original character animation. When replacing this image, check the canopy, glow positions and the star's touch target at both portrait and landscape sizes.
+## Animated stages
+
+All six books mount a stage for each page. `stage.js` lists the environments in page order. Each square WebP in `assets/stories/lands/` contains two illustrated panoramas. A plain name selects the upper half and `/1` selects the lower half. The same landscape can appear in several scenes. Check the framing in `stage.css` on a phone and a wide screen, especially the bus on page 2 of Red Balloon.
+
+`glup-volume.js` draws Glup as a continuous 3D surface. On the forest walk, the firefly page and the hill, the same body transform positions the star between his hands. For adjustments to the pose, check both extremes of a stride and the ends of his antennae. The firefly and the star have their own movement and light.
+
+`cast.js` loads when a story opens. The other characters and objects are meshes with individual joints, eyes and expressions. One WebGL 2 canvas renders them into cells. The player copies each cell into its original HTML control, so touch targets, keyboard navigation and accessible names stay in the player. Keep each new model inside its 2 by 2 cell through the full movement. Keep the vector art for devices without WebGL 2. Characters use a resting pose when reduced motion is on. The Play-Along observer updates the cast after a hatch, a bloom or the arrival of a new friend. Abort the previous page before attaching the next one.
+
+For a replacement dialogue, update the matching entry in `storySpeech`, `rainSpeech` or `flightSpeech`. Each hexadecimal digit is one 40 ms frame of normalized voice level. Follow playback time on the existing audio element, including when the child taps the speaker. Keep story names, MP3 paths and word timings together.
+
+The renderer ships locally in `assets/stories/vendor/three-182.js` with the upstream MIT license. To reproduce it, install `three@0.182.0` and `esbuild@0.25.12` in a scratch directory. Use the following entry as `bundle.js` and copy the resulting module and Three.js license to the vendor directory.
+
+```js
+export {Scene, OrthographicCamera, WebGLRenderer, Mesh, SphereGeometry, CylinderGeometry, TubeGeometry, CatmullRomCurve3, Vector3, Group, ExtrudeGeometry, Shape, Color, ShaderMaterial, TorusGeometry} from 'three'
+```
+
+```sh
+./node_modules/.bin/esbuild bundle.js --bundle --format=esm --minify --legal-comments=inline --supported:template-literal=false --outfile=three-182.js
+cp node_modules/three/LICENSE THREE-LICENSE.txt
+```
 
 ## Play-Along stories
 
@@ -51,7 +70,7 @@ When changing a recording, check the corresponding poses against the words. For 
 
 ## Glup and the Moonlight Wish
 
-`moonlight.js` defines nine narrated scenes. Pages 1–8 have lines for Glup, the little star and the moon. Page 9 ends with narration alone. `voiceFile` is the existing MP3 stem in `audio/read aloud moonlight wish/`, including `gluo6` on page 6. Glup's mouth timings are in `storySpeech` in `moonlight.js`.
+`moonlight.js` defines nine narrated scenes. Pages 1–8 have lines for Glup, the little star and the moon. Page 9 ends with narration alone. `voiceFile` is the existing MP3 stem in `audio/read aloud moonlight wish/`, including `gluo6` on page 6. The mouth timings for all three characters are in `storySpeech` in `moonlight.js`.
 
 The moon in Across the Lake uses Candy - Young and Sweet (ElevenLabs, Eleven v4) in `audio/read aloud moonlight wish/moon5.mp3`.
 
@@ -65,7 +84,7 @@ In `audio/sad-cloud/`, Glup uses ElevenLabs Little Dude II - Cartoon Character (
 
 ## Glup and the Red Balloon
 
-This is a nine-page read-along. `red-balloon.js` contains the script, word timings, Glup’s lip movement data, the scene renderer and SVG art. `red-balloon.css` positions the speech bubbles and animates the landscapes, bus, bird, whale and echo.
+This is a nine-page read-along. `red-balloon.js` contains the script, word timings, the characters’ lip movement data, the scene renderer and SVG art. `red-balloon.css` positions the speech bubbles and animates the flight, spray and echo.
 
 `balloon-flight.js` supplies `art.flight` to the shared pose renderer. The renderer inverts the pose transform so the closed left hand stays on the cord. The tether endpoint and the rider pivot share `--grip-x` and `--grip-y`. The right hand follows the dialogue. The launch and landing use the narration clock reset on Start and Repeat. Check the grip, leg motion and bubble placement on portrait and landscape screens after changing the pose.
 

@@ -60,6 +60,18 @@ window.PlayAlongPlayer=(()=>{
    let a=joy?'high':sleepy?'hug':care?'cheek':watch?'hug':x<0?pointing:'hip';
    let b=joy?'high':sleepy?'cheek':watch?'offer':x<0?'hip':pointing;
    const pose=state.perform?.(still?0:voice.score.beat,joy,still);
+   // Children may take their time on a target. Keep inviting them with
+   // a hand gesture, a glance or a small step while they decide.
+   const waiting=!still&&!joy&&!watch&&!sleepy&&!care&&!pose;
+   const sway=waiting?Math.sin(t*3.16):0;
+   if(waiting){
+    const phase=(t+state.page*.61)%4.8;
+    if(phase<.9)a='offer';
+    if(phase>2.95&&phase<3.8)b='offer';
+    if(state.task==='sun'||state.task==='rain')b='sky';
+    if(state.task==='reveal'&&phase>2.6)a='cheek';
+    if(phase>2&&phase<2.7){x*=.55;y*=.55}
+   }
    if(pose){
     a=pose.left??a;b=pose.right??b;
     x=pose.x??x;y=pose.y??y;
@@ -74,10 +86,10 @@ window.PlayAlongPlayer=(()=>{
    const volume=voice.mouth();
    open+=((volume!==null?.075+.91*volume:joy?.8:watch?.55:care||sleepy?.05:.29)-open)*.71;
    const jump=pose?.jump??(still||since>490?0:Math.max(0,Math.sin(since/490*Math.PI)));
-   const lean=pose?.lean??0;
-   canvas.style.transform='translate('+(pose?.slide||0)+'%,'+(-jump*8)+'%)';
+   const lean=pose?.lean??sway*.065;
+   canvas.style.transform='translate('+(pose?.slide??2.15*sway)+'%,'+(-jump*10-Math.abs(sway)*1.25)+'%)';
    draw({clock:t,left,right,lookX:x,lookY:y,tilt:lean+.095*x*y+.022*Math.sin(t*2.6),
-    pitch:-y*.15,yaw:x*.215,spring:2*Math.sin(t*3),jump,step:pose?.step||0,open,
+    pitch:-y*.15,yaw:x*.215,spring:2*Math.sin(t*3),jump,step:pose?.step??sway*.58,open,
     blink:sleepy&&volume===null?.92:still?0:Math.max(0,1-Math.abs((t%3.84)-1.7)*7),
     wow:watch?.68:0,care:care?.84:0,dip:pose?.dip??(sleepy?10:0)});
   }
@@ -119,6 +131,7 @@ window.PlayAlongPlayer=(()=>{
    scene?.abort();audio.stop();
    scene=new AbortController();page=index;
    const sc=book.scenes[index];
+   state.page=index;state.task=sc.task;
    field.replaceChildren();actions.replaceChildren();
    action('restart').hidden=true;action('previous').disabled=page===0;
    reader.querySelector('.reader-tools small').textContent=(page+1)+' / '+book.scenes.length;
@@ -129,6 +142,7 @@ window.PlayAlongPlayer=(()=>{
    stage.classList.toggle('sunny',sc.task==='sun');
    Object.assign(state,{watch:false,sleepy:false,care:sc.task==='leaf',done:false,cheer:-Infinity,x:1,y:.2,perform:null});
    playScene(sc,scene.signal);
+   StoryStage.mount(stage,book,page,scene.signal);
   }
   function playScene(sc,cancel){
    const {task,items}=sc;
@@ -158,7 +172,7 @@ window.PlayAlongPlayer=(()=>{
    function point(button){
     if(!button)return;
     const [x,y]=center(button.querySelector('.petals')||button);
-    const [gx,gy]=center(get('canvas'));
+    const [gx,gy]=center(get(':scope > canvas'));
     state.x=Math.max(-1,Math.min(1,(x-gx)/(stage.clientWidth*.22)));
     state.y=Math.max(-1,Math.min(1,(y-gy)/(stage.clientHeight*.23)));
    }
@@ -279,7 +293,8 @@ window.PlayAlongPlayer=(()=>{
      later(()=>bug()?.classList.remove('bite'),420);
      await wait(180);
      if(task==='leaf'){
-      bug().innerHTML=StoryArt.bug();state.care=false;burst(bug());await wait(290);
+      bug().classList.add('relieved');bug().innerHTML=StoryArt.bug();
+      state.care=false;burst(bug());await wait(290);
      }else{
       number(n);state.watch=false;
       const word=counts[n-1];
@@ -325,7 +340,7 @@ window.PlayAlongPlayer=(()=>{
      audio.effect(name==='ladybug'?'bell':name);
      const [x,y]=center(get('#pa-bloom'));
      const i=items.indexOf(name);
-     const friend=make(field,'pa-visitor',SeedArt.item(name));friend.hidden=true;
+     const friend=make(field,'pa-visitor',SeedArt.item(name));friend.dataset.friend=name;friend.hidden=true;
      const area=stage.getBoundingClientRect();
      const dest=[x+[-.15,.16,.13][i]*area.width,y+[-.07,-.03,.13][i]*area.height];
      friend.style.left=((dest[0]-area.left)/area.width*100-6)+'%';
@@ -410,7 +425,7 @@ window.PlayAlongPlayer=(()=>{
    if(page>0)root.focus({preventScroll:true});
   }
   controls();
-  perform(get('canvas'),audio,state,signal);
+  perform(get(':scope > canvas'),audio,state,signal);
   signal.addEventListener('abort',()=>{
    scene?.abort();document.body.classList.remove('playing-story');
   },{once:true});

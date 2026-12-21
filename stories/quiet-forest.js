@@ -147,7 +147,7 @@ window.QuietForestStory=(()=>{
    for(const [name,i,coords] of band){
     const friend=make(actions,'qf-pos qf-friend qf-'+name+' qf-playing',
      '<span class="qf-actor">'+art.actor(name,i)+'</span>','button');
-    place(friend,coords);
+    place(friend,coords);friend.dataset.item=i;
     friend.disabled=true;
     friend.setAttribute('aria-label','Play '+scenes.find(s=>s.id===name).items[i].toLowerCase());
     friend.style.setProperty('--lag',(-.13*actions.childElementCount)+'s');

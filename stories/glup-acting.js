@@ -288,6 +288,8 @@ const animateStoryGlup=(()=>{
   const {id}=scene;
   const render=createGlupVolume(button.querySelector('canvas'));
   const fly=flight?.(button,id,ease);
+  const walk=button.closest('.wish-walk');
+  const star=walk?.querySelector('.moon-little-star');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const levels=Array.from(scene.who==='glup'&&scene.speech||'',v=>parseInt(v,16)/15);
   const loud=j=>((levels[j-1]||0)+2*(levels[j]||0)+(levels[j+1]||0))*.25;
@@ -323,7 +325,40 @@ const animateStoryGlup=(()=>{
     if(u===1)transition=null;
    }
    if(fly)pose.flight=fly(t,still?0:(now-started)/1000,still,pose);
-   render(pose);
+   if(walk){
+    // The whole walk follows the sound track. The star is carried at a
+    // fixed point between Glup's palms in body space, including on hills.
+    const travel=still?1:ease(t,0,3.95);
+    const walking=still?0:sin(t*7.38)*pulse(t,0,.32,3.52,4.2);
+    const glance=still?0:.2*sin(2.6*clock);
+    const checkStar=still?0:pulse(clock%5.6,.15,.65,1.04,1.48);
+    const lookY=id==='firefly'?-.66+glance:pose.lookY;
+    Object.assign(pose,{
+     left:[96,78,98,-12,82,119,-2.95,.2,0],
+     right:[129,67,58,114,88,98,-2.77,.13,0],
+     yaw:.357+glance*.34-.09*checkStar,pitch:mix(id==='firefly'?.16:.025,-.14,checkStar),
+     lookX:.75+glance,lookY:mix(lookY,.96,checkStar),
+     step:walking,tilt:-.058+.069*walking+.027*sin(clock*2.8),
+     dip:-5*Math.abs(walking)+2*sin(3*clock),spring:6*walking
+    });
+    walk.style.setProperty('--walk',travel-.5);
+    if(id==='hill')walk.style.setProperty('--climb',((1-travel)*8-6)+'%');
+   }else if(!still&&!fly&&id!=='sneeze'){
+    pose.tilt+=.031*sin(clock*3.3);
+    pose.yaw+=.055*sin(clock*2.54);
+    if(!speaking){
+     const glance=pulse(clock%5.7,4.1,4.49,4.83,5.21);
+     pose.lookX*=1-.84*glance;
+     pose.lookY*=1-.77*glance;
+     pose.yaw*=1-.71*glance;
+    }
+    pose.spring+=3.5*sin(clock*3.63);
+    if(id==='dance'||id==='splash'){
+     pose.jump=Math.max(0,sin(clock*5.3));
+     button.style.translate=(3*sin(clock*3.49))+'% '+(-10*pose.jump)+'%';
+    }
+   }
+   render(pose,star);
    previous=pose;
    if(id==='sneeze'){
     button.style.translate='0 '+(-13*pose.jump)+'%';

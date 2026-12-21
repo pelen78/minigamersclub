@@ -139,7 +139,7 @@
   max-width:min(47cqw,330px);font-size:clamp(15px,5.7cqh,18px);
   padding:8px 12px;gap:9px;
  }
- .reader .moon-scene:not(.wish-trail) .talk-bubble{top:var(--dialogue-gap);bottom:auto}
+ .reader.readalong-book .moon-scene .talk-bubble{top:var(--dialogue-gap);bottom:auto}
  .reader .rain-scene :is(.from-glup,.from-cloud),.reader .wish-scene .from-glup{left:4%;right:auto}
  .reader .moon-scene :is(.from-balloon,.from-whale,.from-bird,.from-flower),.reader .sky-scene .from-glup{left:auto;right:5%}
  .reader .wish-scene .from-star{left:auto;right:5%}
