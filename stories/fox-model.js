@@ -4,6 +4,12 @@ const {PI,sin,cos,hypot,min,max}=Math;
 const ivory=0xffebc9,chestnut=0x59283a,nose=0x321d2a;
 const smooth=(x,a,b)=>{const u=max(0,min(1,(x-a)/(b-a)));return u*u*(3-2*u)};
 const ease=(a,b,u)=>a+(b-a)*u;
+// In the last recording the two replies (including Pip's laugh) follow
+// Glup. Each track starts at a 40 ms frame in the full mix.
+const greetings={
+ fox:{start:18,levels:'0762111fe1a440025565112efec9ffffffebbf610000'},
+ mama:{start:62,levels:'0017f9bdffffffffffffff81000000'}
+};
 let pinna,smile,resting,curling;
 function shapes(T){
  if(pinna)return;
@@ -94,7 +100,7 @@ export function makeFox(p,kind,parts){
   return (t,state)=>{
    const {time,voiceTime,still}=state,v=voiceTime??0;
    const show=still?1:smooth(time,2.6,3.28);
-   const wag=still?0:smooth(v,.48,.99)*(1-smooth(v,1.65,1.93));
+   const wag=still?0:smooth(v,.8,1.34)*(1-smooth(v,2.01,2.36));
    root.visible=show>0;
    root.position.y=-.27-(1-show)*.78;
    root.rotation.z=.49+(still?0:.28*sin(t*3.8)*(1-wag)+.5*wag*sin(v*13.8));
@@ -147,41 +153,46 @@ export function makeFox(p,kind,parts){
  ball(head,nose,0,-.076,.468,.063,.045,.054,.24);
  ball(head,0xffefe1,-.021,-.055,.507,.014,.008,.009);
  for(const s of [-1,1])ball(head,light,s*.054,.385,-.008,.075,.089,.085).rotation.z=-s*.73;
+ const hello=greetings[kind];
  let opened=.32;
  return (t,state)=>{
   const {id,time,voiceTime,still,talk}=state;
   const v=voiceTime??0,beat=sin(t*3.21);
   const finale=id==='echo-finale',hug=id==='echo-hug',sing=id==='echo-song',found=id==='echo-answer';
   const wait=id==='echo-listen',meet=id==='echo-pip';
-  const sadFace=wait?(1-.48*smooth(time,1.52,2.51)):meet?(still?1:smooth(v,1.69,2.32)):0;
-  const leaf=meet&&!still?smooth(v,.56,1.18)*(1-smooth(v,1.53,2.14)):0;
+  const sadFace=wait?(1-.48*smooth(time,1.52,2.51)):meet?(still?1:smooth(v,2.43,3.26)):0;
+  const leaf=meet&&!still?smooth(v,.93,1.58)*(1-smooth(v,2.21,2.79)):0;
   const idea=sing&&!still?1-smooth(time,.48,1.04):0;
-  const introduce=hug&&!still?smooth(v,.42,.93)*(1-smooth(v,1.73,2.37)):0;
+  const introduce=hug&&!still?smooth(v,1.08,1.7)*(1-smooth(v,2.71,3.56)):0;
   const always=still?0:1;
   const run=hug&&!mama?sin(smooth(time,0,1.44)*PI)*always:0;
   const stride=sin(time*13.1)*run;
   const nestle=hug?(still?1:smooth(time,1.31,2.88)):0;
   // The call begins after Pip explains her plan. Her echo needs no lip motion.
-  const breath=sing&&!still?smooth(v,1.14,1.56)*(1-smooth(v,1.6,1.87)):0;
-  const call=still?0:sing?smooth(v,1.24,1.67)*(1-smooth(v,3.02,3.47)):
-   found&&mama?smooth(time,3.04,3.7)*(1-smooth(v,1.28,1.86)):0;
-  const reply=finale&&!still?Math.max(0,sin((v-(mama?1.46:.72))*5.09))*
-    (v>(mama?1.46:.72)&&v<(mama?2.08:1.34)?1:0):0;
+  const breath=sing&&!still?smooth(v,1.46,1.88)*(1-smooth(v,1.94,2.19)):0;
+  const call=still?0:sing?smooth(v,1.63,2.04)*(1-smooth(v,3.94,4.39)):
+   found&&mama?smooth(time,3.04,3.7)*(1-smooth(v,2.09,2.71)):0;
+  const relief=found&&!still?smooth(v,2.58,3.04)*(1-smooth(v,3.89,4.49)):0;
+  const frame=Math.floor(v*25)-hello.start;
+  const replying=finale&&!still&&frame>=0&&frame<hello.levels.length;
+  const reply=replying?parseInt(hello.levels[frame],16)/15:0;
+  const giggle=finale&&!still&&!mama&&v>.73&&v<1.38?sin((v-.73)*PI/.65):0;
   const facing=mama||!(found||sing||hug)?1:-1;
   p.scale.x=facing;
   back.visible=!(hug&&mama);
   swish(t,state);
-  trunk.position.y=-.025+.024*beat+.027*breath+.036*reply;
+  trunk.position.y=-.025+.024*beat+.027*breath+.026*reply+.034*leaf+.053*relief+.021*giggle*Math.abs(sin(v*18));
   trunk.rotation.z=.033*beat+run*.096-.078*nestle;
   belly.scale.y=1+.057*breath+.019*sin(3*t);
   head.position.x=(mama?-.092:-.032)*nestle;
   head.position.y=.198+.018*sin(t*3.35)+.042*breath-.047*sadFace+.039*leaf-(mama?.109:.004)*nestle;
-  head.rotation.x=-.066+.051*sin(2.43*t)+.16*sadFace-.223*breath-.197*leaf+(mama?.18:-.117)*nestle;
+  head.rotation.x=-.066+.051*sin(2.43*t)+.16*sadFace-.223*breath-.197*leaf+.1*giggle+.082*relief+(mama?.18:-.117)*nestle;
   head.rotation.y=-.223+.139*sin(t*1.77)-.216*run-.17*nestle+.085*reply-.21*leaf+(mama?-.17:.81)*introduce;
   head.rotation.z=.069*sin(t*1.88)+.039*beat-.111*sadFace-.084*nestle+.087*reply;
-  blink(t,!still&&hug&&time>2.15&&time<3.35,null);
-  const speaking=talk!==false&&state.mouth!=null&&(!sing||v<3.19);
-  opened+=((speaking?.103+state.mouth*.95:.49+.17*beat+reply*.42)-opened)*.64;
+  blink(t,giggle>.34||(!still&&hug&&time>2.15&&time<3.35),null);
+  const speaking=replying||(talk!==false&&state.mouth!=null&&(!sing||v<4.21));
+  const volume=replying?reply:state.mouth;
+  opened+=((speaking?.103+volume*.95:.49+.17*beat+.1*relief)-opened)*.64;
   mouth.visible=speaking||sadFace<.5; sad.visible=!mouth.visible;
   mouth.scale.set(1,max(.17,opened),1);
   for(const {s,arm,leg,ear,brow} of joints){
@@ -193,7 +204,7 @@ export function makeFox(p,kind,parts){
    leg.position.y=-.636+.085*max(0,s*stride);
    const wave=finale&&s===-1?.5+.5*sin(5*t):0;
    const point=(!mama&&s===1&&hug?introduce:0)+(s===-1?leaf:0);
-   arm.rotation.z=s*(.05+.071*beat+wave*1.84+.7*nestle+call*1.06+point*1.12)+s*.32*run;
+   arm.rotation.z=s*(.05+.071*beat+wave*1.84+.7*nestle+call*1.06+point*1.12+relief*(mama?1.19:1.79))+s*.32*run;
    arm.rotation.x=-.127+.068*sin(4.1*t+s)+s*stride*.79+.24*breath+.086*reply;
   }
  };

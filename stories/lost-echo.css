@@ -174,9 +174,11 @@
  .echo-question .echo-trail i{animation-direction:reverse}
  .echo-song:has(.talk-speaking) .echo-trail i,.echo-answer:has(.talk-speaking) .echo-trail i,
  .echo-finale:has(.talk-speaking) .echo-trail i{animation:echo-notes 1.18s ease-out calc(var(--i)*.41s) both}
- .echo-song:has(.talk-speaking) .echo-trail i{animation-delay:calc(1.64s + var(--i)*.41s)}
- .echo-answer:has(.talk-speaking) .echo-trail i{left:75%;top:36%;--flow:-1;animation-duration:.85s}
- .echo-finale:has(.talk-speaking) .echo-trail i{left:calc(26% + var(--i)*23%);animation-delay:calc(var(--i)*.68s)}
+ .echo-song:has(.talk-speaking) .echo-trail i{animation-delay:calc(1.96s + var(--i)*.42s)}
+ .echo-answer:has(.talk-speaking) .echo-trail i{left:75%;top:36%;--flow:-1;animation-duration:1s;animation-delay:calc(var(--i)*.61s)}
+ .echo-finale:has(.talk-speaking) .echo-trail i{left:calc(26% + var(--i)*23%);animation-delay:var(--hello-at,0s)}
+ .echo-finale .echo-trail i:nth-child(2){--hello-at:1.55s}
+ .echo-finale .echo-trail i:nth-child(3){--hello-at:2.49s}
  .echo-hearts i{animation:echo-love 1.87s ease-out calc(2.45s + var(--i)*.47s) both}
 }
 @keyframes echo-wag{from{rotate:-25deg}to{rotate:17deg}}

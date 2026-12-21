@@ -1,7 +1,7 @@
 // All puppets share the same orthographic stage and soft studio light.
 // Positive Y points up. A complete puppet fits in a 2 x 2 square.
 import * as T from '../assets/stories/vendor/three-182.js';
-import {makeFox} from './fox-model.js?v=2';
+import {makeFox} from './fox-model.js?v=3';
 import {makeDragon,makeSpeckledEgg} from './dragon-model.js?v=1';
 const {sin,cos,PI,abs,max,min}=Math;
 const clamp=x=>max(0,min(x,1));

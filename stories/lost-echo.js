@@ -7,11 +7,11 @@ window.LostEchoStory=(()=>{
   ["call","The Mountain","High in the mountains, Glup tried out his biggest hello.","glup","Hello!"],
   ["question","An Echo with a Question","His hello bounced back. Then his echo asked a question.","fox","Hello? Are you lost, too?"],
   ["search","A Wiggly Clue","Had his echo gotten lost? Glup peeked behind a fern.","fox","Down here! See my tail wiggle?"],
-  ["pip","Meet Pip","Two ears popped up. Then a nose. Then a little fox!","fox","I’m Pip. I chased a leaf. Now I can’t find Mama."],
+  ["pip","Meet Pip","Two ears popped up. Then a nose. Then a little fox!","fox","I’m Pip. I chased a leaf! Now I can’t find Mama."],
   ["listen","A Little Help","Pip’s ears drooped. Glup sat down beside her.","glup","I’ll stay right here with you."],
   ["song","The Secret Song","Pip’s ears perked up. She had an idea!","fox","I’ll sing our secret song! Yip, yip, yoo‑hoo!"],
   ["answer","Across the Lake","The call echoed back. Then a voice answered from across the lake.","mama","Yip, yip, yoo‑hoo! I hear you, Pip!"],
-  ["hug","A Fluffy Hug","Pip raced to Mama. One fluffy tail wrapped around them both.","fox","Mama! This is Glup. He stayed with me!"],
+  ["hug","A Fluffy Hug","Pip raced to Mama. One fluffy tail wrapped around them both.","fox","Mama! This is Glup! He stayed with me!"],
   ["finale","One Last Hello","Glup tried one last hello. Now his echo had friends!","glup","Hello!"]
  ];
  const times=[
@@ -27,14 +27,14 @@ window.LostEchoStory=(()=>{
  ];
  const speech={
    "call": "006dcecfedff96100",
-   "question": "0053afffdbb53220000008fcffa988553052874322200000",
-   "search": "00bfffffb3b523100000046effeb263b99859b36322100000",
-   "pip": "006ffffa117730100000004ff267ec74a858a931111000000affffeb22ed411989a9b88a85323100000",
+   "question": "0113accefffffffe322100000000001258ab967afceffedca99931a84cfedfea3210000",
+   "search": "00559ffee95acbdfffda720000002546867eea7439fced759a47feff200000",
+   "pip": "00136cddeb4145aca610022110000000afff84bffff835fffdffffff82111110000000453467879b823544875423188878789989acda8ac822100000",
    "listen": "007fba773ffca7657ffe9664cfddbbf67ac853200000",
-   "song": "00fffa32efe9534b1184132a98432220000000000009beff4010009ff500001017ffa37323100000",
-   "answer": "002abcff80285ffb1234bdc53affca86421100000000000027fffa49ffdd8bb9123deb2022321000000",
-   "hug": "00ffffdef9543002eb49730467753010000000f944fdf657146432200000",
-   "finale": "006dceceedff9610"
+   "song": "00134cfe8337e77bb623dc13e8134fbffda7433000000000000222397620000159762002228fffffd428ffedffedeffdeec6200000",
+   "answer": "001237ec910038fdffffdc20110000002347ffffea46fffffeeffeefffc2100000000000378cbd3226cdfefda9ca52127cdffc401100000000",
+   "hug": "00023455fffffe4affffffe81111111232ef547743039bcdecc51110000000249633301779cd54861145654443100000",
+   "finale": "007ddedffeffa71000"
  };
  // A second set of gestures begins with the spoken line, including on replay.
  const gestures=b=>({
@@ -46,18 +46,19 @@ window.LostEchoStory=(()=>{
   question:[
    [b(0,'ear','rest','sky',-9,'smile'),b(1.04,'hip','ear','far',7,'oh'),
     b(1.94,'rest','shade','left',-7,'soft'),b(3.35,'hip','ear','friend',14,'soft',12)],
-   [b(.38,'ear','rest','far',-7,'oh'),b(.84,'hip','ear','star',9,'soft'),
-    b(1.57,'cheek','offer','friend',11,'concern',8)]],
+   [b(.48,'ear','rest','far',-7,'oh'),b(1.16,'hip','ear','star',9,'soft'),
+    b(1.86,'cheek','offer','friend',11,'concern',8),b(2.55,'rest','ear','star',4,'soft',11)]],
   search:[
    [b(0,'ear','rest','left',-12,'concern'),b(1.14,'rest','shade','friend',8,'soft'),
     b(2,'hip','point','star',5,'smile'),b(3.25,'rest','reach','star',13,'soft',20)],
-   [b(.36,'hip','down','flower',9,'soft',20),b(.88,'rest','point','far',-8,'oh'),
-    b(1.31,'hip','follow','sky',4,'smile'),b(1.85,'wide','offer','friend',-6,'happy')]],
+   [b(.36,'hip','down','flower',9,'soft',20),b(1.17,'rest','point','far',-8,'oh'),
+    b(1.68,'hip','follow','sky',4,'smile'),b(2.25,'wide','offer','friend',-6,'happy')]],
   pip:[
    [b(0,'rest','down','star',8,'soft',13),b(.87,'wide','point','friend',-10,'oh'),
     b(1.72,'cheek','follow','friend',11,'smile'),b(2.82,'wide','high','far',-6,'happy')],
-   [b(.54,'hip','wave','friend',6,'smile'),b(1.27,'hip','follow','sky',-5,'oh'),
-    b(1.95,'rest','ear','friend',3,'soft'),b(2.94,'hug','cheek','friend',10,'concern')]],
+   [b(.66,'hip','wave','friend',6,'smile'),b(1.62,'hip','follow','sky',-5,'oh'),
+    b(2.29,'rest','point','far',3,'smile'),b(2.81,'rest','ear','friend',5,'soft'),
+    b(3.65,'hug','cheek','friend',10,'concern'),b(4.46,'hug','reach','friend',8,'concern',10)]],
   listen:[
    [b(0,'cheek','rest','star',7,'concern'),b(.9,'rest','reach','star',13,'concern',6),
     b(2.38,'hug','rest','friend',6,'soft',17)],
@@ -66,23 +67,27 @@ window.LostEchoStory=(()=>{
    [b(0,'rest','ear','friend',6,'soft'),b(1.03,'hip','point','far',-8,'oh'),
     b(1.57,'hip','ear','friend',8,'soft'),b(2.48,'wide','offer','friend',-6,'smile')],
    [b(.46,'rest','ear','friend',8,'soft'),b(1.23,'cheek','ear','friend',-5,'smile'),
-    b(1.86,'wide','wide','far',-8,'oh'),b(2.64,'hip','sky','sky',6,'smile'),
-    b(3.68,'hip','ear','left',9,'oh'),b(4.38,'ear','hip','far',-7,'smile')]],
+    b(2.16,'wide','wide','far',-8,'oh'),b(2.66,'hip','sky','sky',6,'smile'),
+    b(3.72,'wide','offer','sky',-5,'happy'),b(4.64,'hip','ear','left',9,'oh'),
+    b(5.46,'ear','hip','sky',-7,'smile'),b(6.38,'hip','shade','far',6,'soft')]],
   answer:[
    [b(0,'hip','ear','up',-11,'soft'),b(1.2,'ear','hip','left',8,'oh'),
     b(2.39,'rest','shade','far',9,'soft'),b(3.55,'wide','sky','sky',-4,'oh')],
    [b(.55,'ear','point','far',9,'smile'),b(1.41,'high','wide','far',-5,'happy'),
-    b(2.15,'hip','wave','sky',-7,'smile'),b(2.88,'wide','offer','friend',8,'smile')]],
+    b(2.25,'hip','wave','sky',-7,'smile'),b(2.9,'hip','ear','sky',5,'soft'),
+    b(3.55,'wide','offer','friend',8,'smile'),b(4.18,'high','high','sky',-6,'happy')]],
   hug:[
    [b(0,'hip','offer','friend',6,'smile'),b(1.04,'wide','high','friend',-11,'happy'),
     b(2.2,'hug','cheek','friend',7,'soft'),b(3.52,'hug','hug','friend',-6,'smile')],
-   [b(.42,'offer','wide','friend',5,'smile'),b(1.08,'hip','wave','far',-8,'happy'),
-    b(1.62,'hug','offer','friend',8,'smile'),b(2.19,'clasp','clasp','friend',-6,'soft')]],
+   [b(.42,'offer','wide','friend',5,'smile'),b(1.31,'hip','offer','friend',4,'smile'),
+    b(2.01,'hip','wave','far',-8,'happy'),b(2.85,'hug','offer','friend',8,'smile'),
+    b(3.57,'clasp','clasp','friend',-6,'soft')]],
   finale:[
    [b(0,'hip','wave','friend',-7,'smile'),b(1.1,'high','wide','far',6,'happy'),
     b(2.37,'ear','hip','friend',-6,'soft'),b(3.34,'call','call','far',3,'smile')],
    [b(.37,'call','call','far',-6,'oh'),b(.88,'ear','rest','star',8,'smile'),
-    b(1.76,'hip','ear','far',-6,'oh'),b(2.55,'high','high','front',3,'happy'),b(2.96,'hip','wave','front',-6,'smile')]]
+    b(1.26,'cheek','cheek','friend',-6,'happy'),b(1.98,'hip','ear','star',8,'smile'),
+    b(2.87,'ear','wide','far',-6,'oh'),b(3.58,'high','high','front',3,'happy'),b(4.35,'hip','wave','front',-6,'smile')]]
  });
  const ease=(v,a,b)=>{const u=Math.min(1,Math.max(0,(v-a)/(b-a)));return u*u*(3-2*u)};
  function move(button,pose,t,voice,clock,still){
@@ -94,7 +99,7 @@ window.LostEchoStory=(()=>{
    set('peek',still?1:.3*ears+.39*nose+.31*fox);
    set('part',still?1:fox);
    // One bright leaf drifts past as Pip tells Glup what she chased.
-   const gust=still?0:ease(voice,.43,2.85);
+   const gust=still?0:ease(voice,.82,3.51);
    set('leaf',gust);
    set('drift',Math.sin(gust*Math.PI*2.3));
   }
@@ -117,7 +122,7 @@ window.LostEchoStory=(()=>{
    set('walk',u);pose.dip-=Math.abs(foot)*5;
   }
   if(shot==='echo-question'||shot==='echo-search'){
-   const calling=ease(voice,0,.21)*(1-ease(voice,1.52,1.92));
+   const calling=ease(voice,0,.21)*(1-ease(voice,2.07,2.51));
    set('rustle',Math.sin(clock*4)*.48+Math.sin(voice*12)*calling*1.26);
    if(shot==='echo-search')set('signal',ease(t,2.6,3.28));
   }
@@ -125,7 +130,7 @@ window.LostEchoStory=(()=>{
   if((shot==='echo-call'||shot==='echo-finale')&&voice>.64){
    pose.open=.42+.1*Math.sin(clock*3.1);
   }
-  if(shot==='echo-finale'&&voice>2.3){
+  if(shot==='echo-finale'&&voice>3.27){
    pose.step=Math.sin(clock*6.6);pose.tilt+=.072*pose.step;
    pose.right=[...pose.right];pose.right[6]+=.37*Math.sin(clock*9.7);
   }

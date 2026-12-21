@@ -14,7 +14,7 @@ window.StoryStage=(()=>{
  const path=name=>'assets/stories/lands/'+name.split('/')[0]+'.webp';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let engine;
- function load(){return engine??=import('./cast.js?v=5')}
+ function load(){return engine??=import('./cast.js?v=6')}
  function readCast(stage,add){
   for(const [selector,kind] of [
    ['.moon-little-star','star'],['.moon-disc','moon'],['.guide-fly','firefly'],
