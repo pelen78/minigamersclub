@@ -312,6 +312,31 @@ window.Playroom = (() => {
       }
     }
   });
+  // Picture clues let a child solve a spelling round even with sound off.
+  const picturePaths = {
+    sun:'<path stroke="#f99716" stroke-width="5" d="M32 4v6m0 44v6M4 32h6m44 0h6M12 12l5 5m30 30 5 5M12 52l5-5m30-30 5-5"/><circle cx="32" cy="32" r="16" fill="#ffd632" stroke="#ffac12"/>',
+    cup:'<path d="M44 21h5c15 0 10 22-5 22" stroke="#05798b" fill="none" stroke-width="6"/><path d="M9 15h38l-3 28q-1 10-16 10T12 43Z" fill="#10b7ca"/><ellipse cx="28" cy="15" rx="19" ry="5" fill="#056781" stroke="#86e6e9"/><path d="M16 25l1 12" stroke="#95f9ef" stroke-width="4"/>',
+    hat:'<ellipse cx="32" cy="43" rx="29" ry="9" fill="#953258"/><path fill="#ff7061" d="M11 42l6-23q2-7 9-4l6 2 6-2q7-3 9 4l6 23q-21 8-42 0Z"/><path fill="#ffcd42" d="M14 31q18 7 36 0l2 8q-20 7-40 0Z"/>',
+    bed:'<path fill="#b26535" d="M3 14h6v21h46V25h6v28h-6v-7H9v7H3Z"/><rect x="9" y="25" width="20" height="11" rx="5" fill="#fff" stroke="#9ac8dd"/><path fill="#17acbf" d="M24 24h22q9 0 9 9v8H20V28q0-4 4-4Z"/>',
+    map:'<path fill="#94d561" stroke="#398868" d="M5 16l18-6 18 6 18-6v38l-18 6-18-6-18 6Z"/><path fill="#fff0af" d="M23 10l18 6v38l-18-6Z"/><path stroke="#18a1cf" stroke-width="4" fill="none" d="M5 37q11-10 19 0t18 0 17-1"/><path stroke="#d12e48" stroke-width="4" d="M40 20l9 9m0-9-9 9"/>'
+  };
+  function wordPicture(word) {
+    const path=picturePaths[word];
+    if(path)return `<svg class="spell-picture" role="img" aria-label="${word}" viewBox="0 0 64 64" stroke-linecap="round">${path}</svg>`;
+    return `<span class="spell-picture" role="img" aria-label="${word}">${MiniCatalog.animalChoice(word[0].toUpperCase()+word.slice(1)).visual}</span>`;
+  }
+  function sizeGuide(order) {
+    return `<div class="size-guide" role="group" aria-label="Size order">${order.map((units,i)=>
+      `<span class="size-step" style="--scale:${units/10}" ${i===0?'aria-current="step"':''}>${i+1}</span>`
+    ).join('')}</div>`;
+  }
+  function markSize(button,step) {
+    const marker=document.querySelectorAll('.size-step')[step];
+    marker.removeAttribute('aria-current');
+    marker.classList.add('filled');
+    marker.nextElementSibling?.setAttribute('aria-current','step');
+    button.querySelector('.size-base').textContent=step+1;
+  }
   function question(q, color, escape) {
     const prompt=document.getElementById('question');
     const copy=document.createElement('span');
@@ -324,6 +349,8 @@ window.Playroom = (() => {
     prompt.style.setProperty('--type', (length<13?5.7:length<26?3.72:length<35?3.28:length<47?2.81:length<64?2.27:length<81?2.05:1.83)+'cqw');
     const clue=document.getElementById('question-visual');
     clue.innerHTML=color||q.visual?.includes('sound-cue')?'':q.visual||'';
+    if(q.picture)clue.insertAdjacentHTML('afterbegin',wordPicture(q.picture));
+    if(q.order)clue.innerHTML=sizeGuide(q.order);
     const answers=document.getElementById('answers');
     answers.style.setProperty('--count',q.options?.length||0);
     if(!q.options)return;
@@ -331,7 +358,7 @@ window.Playroom = (() => {
     answers.innerHTML=color?paintPots(q.options):q.options.map((o,i)=>
       `<button type="button" class="room-answer" data-action="answer" data-option="${i}" aria-label="${escape(o.label)}">
         ${o.visual?`<span class="room-object">${o.visual}</span>`:''}
-        <span class="room-answer-text">${escape(o.label)}</span>
+        ${q.figure?'<span class="size-base" aria-hidden="true"></span>':`<span class="room-answer-text">${escape(o.label)}</span>`}
       </button>`).join('');
     document.getElementById('feedback').textContent='';
   }
@@ -346,6 +373,6 @@ window.Playroom = (() => {
       </div>
     </section>`;
   }
-  return {home,levels,shelf,gallery,stories,activity,question,finish,image};
+  return {home,levels,shelf,gallery,stories,activity,question,markSize,finish,image};
 })();
 

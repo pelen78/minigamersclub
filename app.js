@@ -90,7 +90,7 @@ function play(id){
  $('#main').innerHTML=Playroom.activity(state.grade,state.game);
  if(id==='memory')startMemory();
  else{
-  state.deck=[];
+  state.deck=C.lessonDeck(state.grade,id);
   if(isColorMatch()&&!openedColors){
    // Open on the pictured challenge, then resume the normal shuffled questions.
    openedColors=true;
@@ -161,36 +161,72 @@ function sayPrompt(){
  if(isColorMatch()&&colorClips.has(q.answer))return recording(encodeURI(`prek_color match/find ${q.answer.toLowerCase()}`),q.prompt);
  if(isShapeFinder())return recording(shapeClip(q),q.prompt);
  if(isCountIt())return recording(encodeURI('prek how many/how many buttons'),q.prompt);
- const clip=sharedPromptClip(state.game.kind,q)||promptClips[state.grade](state.game.kind,q);
+ const clip=q.recording||sharedPromptClip(state.game.kind,q)||promptClips[state.grade](state.game.kind,q);
  if(clip)return recording(encodeURI(clip),q.prompt);
  speak(q.prompt);
 }
 function nextQuestion(){
  state.locked=false;
+ state.orderStep=0;
  state.question=state.deck[state.round]??freshQuestion(state.grade,state.game.kind);
  progress(state.round);
  Playroom.question(state.question,isColorMatch(),escapeHtml);
  sayPrompt();
 }
-function answer(index,button){if(state.locked)return;const option=state.question.options[index];if(!option)return;
- const slot=state.grade==='kinder'&&state.game.kind==='patterns'&& $('#question-visual .pattern-slot');
+function answer(index,button){
+ if(state.locked||button.disabled)return;
+ const question=state.question,option=question.options[index];
+ if(!option)return;
+ const expected=question.order?.[state.orderStep]??question.answer;
+ const correct=option.key===expected;
+ const slot=$('#question-visual .pattern-slot');
  const letter=$('#question-visual .letter-slot');
  if(letter){
   letter.textContent=option.key;
-  letter.classList.add(option.key===state.question.answer?'correct':'wrong');
+  letter.classList.add(correct?'correct':'wrong');
  }
- if(slot)slot.innerHTML=option.visual;
- if(option.key===state.question.answer){
+ if(slot){
+  slot.innerHTML=option.visual;
+  slot.classList.add(correct?'correct':'wrong');
+ }
+ if(!correct){
   state.locked=true;
-  $('#answers').querySelectorAll('button').forEach(b=>b.disabled=true);
-  button.classList.add('correct');
-  if(state.question.completedVisual)$('#question-visual').innerHTML=state.question.completedVisual;
-  $('#feedback').textContent='You found it!';
-  glup('You found it! Nice thinking.','cheer');
-  chime();state.round++;progress(state.round);
-  later(()=>{if(state.round===total)win();else{glup('Ready for the next one?');nextQuestion();}},slot||letter?1900:1250);
+  button.classList.add('wrong');
+  $('#feedback').textContent='Let’s try another one. You can do it!';
+  glup('Take another look. You can do it!','think');
+  recording(encodeURI('prek feedback/try another one'),'Try another one. You can do it!');
+  later(()=>{
+   if(letter){letter.textContent='_';letter.classList.remove('wrong');}
+   if(slot){slot.textContent='?';slot.classList.remove('wrong');}
+   button.classList.remove('wrong');
+   $('#feedback').textContent='';
+   state.locked=false;
+  },slot||letter?1100:700);
+  return;
  }
- else{state.locked=true;button.classList.add('wrong');$('#feedback').textContent='Let’s try another one. You can do it!';glup('Take another look. You can do it!','think');recording(encodeURI('prek feedback/try another one'),'Try another one. You can do it!');later(()=>{if(letter){letter.textContent='_';letter.classList.remove('wrong');}if(slot)slot.textContent='?';button.classList.remove('wrong');$('#feedback').textContent='';state.locked=false;},slot||letter?1100:700);}}
+ button.classList.add('correct');
+ chime();
+ if(question.order){
+  // A turn is one complete ordering. Correct taps survive retries and replay.
+  const hadFocus=button.matches(':focus-visible');
+  button.disabled=true;
+  Playroom.markSize(button,state.orderStep++);
+  if(state.orderStep<question.order.length){
+   if(hadFocus)$('#answers button:enabled').focus({preventScroll:true});
+   return;
+  }
+ }
+ state.locked=true;
+ $('#answers').querySelectorAll('button').forEach(b=>b.disabled=true);
+ $('#feedback').textContent='You found it!';
+ glup('You found it! Nice thinking.','cheer');
+ state.round++;
+ progress(state.round);
+ later(()=>{
+  if(state.round===total)win();
+  else{glup('Ready for the next one?');nextQuestion();}
+ },slot||letter?1900:1250);
+}
 function startMemory(){
  state.pairs=C.generate(state.grade,'memory').pairs;
  state.question={prompt:'Turn over two cards. Can you find the matching pictures?'};
