@@ -85,7 +85,22 @@ function tail(p,front,fur,{T,group,mesh}){
 }
 export function makeFox(p,kind,parts){
  const {T,group,mesh,ball,rod,eyes}=parts;
- const mama=kind!=='fox',fur=mama?0xdc5423:0xff8129,light=mama?0xec6626:0xff9737;
+ const mama=kind==='mama'||kind==='wrap',fur=mama?0xdc5423:0xff8129,light=mama?0xec6626:0xff9737;
+ if(kind==='wag'){
+  // Turn the same tail Pip wears around its root, just behind the leaves.
+  const root=group(p,.09,-.27,0),brush=group(root,-.16,.51,0);
+  const swish=tail(brush,false,fur,parts);
+  root.scale.setScalar(1.23);
+  return (t,state)=>{
+   const {time,voiceTime,still}=state,v=voiceTime??0;
+   const show=still?1:smooth(time,2.6,3.28);
+   const wag=still?0:smooth(v,.48,.99)*(1-smooth(v,1.65,1.93));
+   root.visible=show>0;
+   root.position.y=-.27-(1-show)*.78;
+   root.rotation.z=.49+(still?0:.28*sin(t*3.8)*(1-wag)+.5*wag*sin(v*13.8));
+   swish(still?0:t,state);
+  };
+ }
  if(kind==='wrap'){
   p.scale.setScalar(1/1.22);p.position.x=.26/1.22;
   return tail(p,true,fur,parts);
@@ -137,14 +152,19 @@ export function makeFox(p,kind,parts){
   const {id,time,voiceTime,still,talk}=state;
   const v=voiceTime??0,beat=sin(t*3.21);
   const finale=id==='echo-finale',hug=id==='echo-hug',sing=id==='echo-song',found=id==='echo-answer';
-  const wait=id==='echo-listen',meet=id==='echo-pip',hidden=id==='echo-achoo';
-  const sadFace=wait?(1-.48*smooth(time,1.52,2.51)):meet?smooth(time,2.83,3.32):0;
+  const wait=id==='echo-listen',meet=id==='echo-pip';
+  const sadFace=wait?(1-.48*smooth(time,1.52,2.51)):meet?(still?1:smooth(v,1.69,2.32)):0;
+  const leaf=meet&&!still?smooth(v,.56,1.18)*(1-smooth(v,1.53,2.14)):0;
+  const idea=sing&&!still?1-smooth(time,.48,1.04):0;
+  const introduce=hug&&!still?smooth(v,.42,.93)*(1-smooth(v,1.73,2.37)):0;
   const always=still?0:1;
   const run=hug&&!mama?sin(smooth(time,0,1.44)*PI)*always:0;
   const stride=sin(time*13.1)*run;
   const nestle=hug?(still?1:smooth(time,1.31,2.88)):0;
-  const sneeze=hidden&&talk?Math.exp(-(((v-.48)/.093)**2)):0;
-  const breath=sing&&!still?smooth(time,2.33,2.91)*(1-smooth(v,0,.26)):0;
+  // The call begins after Pip explains her plan. Her echo needs no lip motion.
+  const breath=sing&&!still?smooth(v,1.14,1.56)*(1-smooth(v,1.6,1.87)):0;
+  const call=still?0:sing?smooth(v,1.24,1.67)*(1-smooth(v,3.02,3.47)):
+   found&&mama?smooth(time,3.04,3.7)*(1-smooth(v,1.28,1.86)):0;
   const reply=finale&&!still?Math.max(0,sin((v-(mama?1.46:.72))*5.09))*
     (v>(mama?1.46:.72)&&v<(mama?2.08:1.34)?1:0):0;
   const facing=mama||!(found||sing||hug)?1:-1;
@@ -155,25 +175,25 @@ export function makeFox(p,kind,parts){
   trunk.rotation.z=.033*beat+run*.096-.078*nestle;
   belly.scale.y=1+.057*breath+.019*sin(3*t);
   head.position.x=(mama?-.092:-.032)*nestle;
-  head.position.y=.198+.018*sin(t*3.35)+.042*breath-.047*sadFace-.068*sneeze-(mama?.109:.004)*nestle;
-  head.rotation.x=-.066+.051*sin(2.43*t)+.16*sadFace-.223*breath+.37*sneeze+(mama?.18:-.117)*nestle;
-  head.rotation.y=-.223+.139*sin(t*1.77)-.216*run-.17*nestle+.085*reply;
+  head.position.y=.198+.018*sin(t*3.35)+.042*breath-.047*sadFace+.039*leaf-(mama?.109:.004)*nestle;
+  head.rotation.x=-.066+.051*sin(2.43*t)+.16*sadFace-.223*breath-.197*leaf+(mama?.18:-.117)*nestle;
+  head.rotation.y=-.223+.139*sin(t*1.77)-.216*run-.17*nestle+.085*reply-.21*leaf+(mama?-.17:.81)*introduce;
   head.rotation.z=.069*sin(t*1.88)+.039*beat-.111*sadFace-.084*nestle+.087*reply;
-  blink(t,sneeze>.42||(!still&&hug&&time>2.15&&time<3.35),null);
-  const speaking=talk&&state.mouth!=null&&(!sing||v<1.54);
-  opened+=((speaking?.103+state.mouth*.95:.49+.17*beat+reply*.42+sneeze*.65)-opened)*.64;
+  blink(t,!still&&hug&&time>2.15&&time<3.35,null);
+  const speaking=talk!==false&&state.mouth!=null&&(!sing||v<3.19);
+  opened+=((speaking?.103+state.mouth*.95:.49+.17*beat+reply*.42)-opened)*.64;
   mouth.visible=speaking||sadFace<.5; sad.visible=!mouth.visible;
-  mouth.scale.set(1-.28*sneeze,max(.17,opened),1);
+  mouth.scale.set(1,max(.17,opened),1);
   for(const {s,arm,leg,ear,brow} of joints){
-   ear.rotation.z=-s*(.43+.071*sin(t*3.2+s)+sadFace*.81+.15*sneeze+.14*stride+.16*reply);
+   ear.rotation.z=-s*(.43+.071*sin(t*3.2+s)+sadFace*.81+.64*idea-.11*leaf+.14*stride+.16*reply);
    ear.rotation.x=.118*sin(t*3.6+s)+.137*run;
    brow.rotation.z=-s*.49*sadFace;
    brow.position.y=.236+.021*beat-.018*sadFace+.031*reply;
    leg.rotation.x=s*stride*.92;
    leg.position.y=-.636+.085*max(0,s*stride);
    const wave=finale&&s===-1?.5+.5*sin(5*t):0;
-   const call=(sing&&!mama||found&&mama)&&talk?1:0;
-   arm.rotation.z=s*(.05+.071*beat+wave*1.84+.7*nestle+call*.64)+s*.32*run;
+   const point=(!mama&&s===1&&hug?introduce:0)+(s===-1?leaf:0);
+   arm.rotation.z=s*(.05+.071*beat+wave*1.84+.7*nestle+call*1.06+point*1.12)+s*.32*run;
    arm.rotation.x=-.127+.068*sin(4.1*t+s)+s*stride*.79+.24*breath+.086*reply;
   }
  };

@@ -1,7 +1,7 @@
 // All puppets share the same orthographic stage and soft studio light.
 // Positive Y points up. A complete puppet fits in a 2 x 2 square.
 import * as T from '../assets/stories/vendor/three-182.js';
-import {makeFox} from './fox-model.js?v=1';
+import {makeFox} from './fox-model.js?v=2';
 import {makeDragon,makeSpeckledEgg} from './dragon-model.js?v=1';
 const {sin,cos,PI,abs,max,min}=Math;
 const clamp=x=>max(0,min(x,1));
@@ -472,7 +472,7 @@ function prop(p,k,i){
 const partColors={green:0x51c449,yellow:0xffd62c,blue:0x3a9aff,red:0xff3438,pink:0xff6696};
 function model(p,k,i,tone,node){
  switch(k){
-  case 'fox':case 'mama':case 'wrap':return makeFox(p,k,{T,group,mesh,ball,rod,eyes});
+  case 'fox':case 'mama':case 'wag':case 'wrap':return makeFox(p,k,{T,group,mesh,ball,rod,eyes});
   case 'dragon':return makeDragon(p,node,{T,group,mesh,ball,rod,eyes});
   case 'speckled-egg':return makeSpeckledEgg(p,{T,mesh,ball});
   case 'star':return star(p);

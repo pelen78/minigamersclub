@@ -3,7 +3,7 @@
 .reader .moon-scene.echo-scene{
  --base:8cqh;--gx:26%;--fx:70%;--mx:75%;
  --g:min(46cqw,77cqh);--fox:min(43cqw,70cqh);--mom:min(48cqw,80cqh);
- --peek:1;--part:1;--sit:0;--walk:1;--run:1;--hop:0;--arrival:1;--bounce:0;
+ --peek:1;--part:1;--sit:0;--walk:1;--run:1;--signal:1;--arrival:1;--bounce:0;
  background:linear-gradient(#72caf1,#fff6e0 65%,#bdbf51 68%,#6c863a);
 }
 .reader .moon-scene.echo-scene:before{
@@ -38,16 +38,24 @@
 }
 .echo-scene :is(.echo-fox,.echo-mama,.echo-tail)>svg{display:block;width:100%;height:auto;position:relative}
 .reader .echo-scene.echo-call{--gx:calc(22% + var(--walk)*12%);--g:min(55cqw,83cqh)}
-.reader .echo-scene.echo-achoo{--peek:0;--part:0}
+.reader .echo-scene.echo-question{--peek:0;--part:0}
 .reader .echo-scene.echo-pip{--fox:min(43cqw,62cqh);--base:6cqh}
-.reader .echo-scene:is(.echo-achoo,.echo-search) .echo-fox>*,
-.reader .echo-scene:is(.echo-achoo,.echo-search) .echo-fox:before{opacity:0}
+.reader .echo-scene :is(.echo-hidden,.echo-wag):before{display:none}
+.echo-wag>svg{opacity:var(--signal);transform-origin:50% 73%}
+.reader .echo-scene.echo-search .echo-wag{bottom:calc(var(--base) + var(--fox)*.08)}
 .reader .echo-scene.echo-search{--peek:0;--part:0;--gx:calc(22% + var(--walk)*13%)}
-.reader .echo-scene.echo-achoo .moon-glup{transform:translateY(calc(-13% * var(--hop)))}
 .reader .echo-scene.echo-pip .echo-fox{
  transform:translateY(calc(36% - var(--peek)*36%));
  opacity:clamp(0,calc(var(--peek)*5),1);
  clip-path:inset(0 0 calc(44% - var(--peek)*44%) 0);
+}
+.echo-pip .echo-weather:after{
+ content:"";position:absolute;left:calc(46% + var(--drift,0)*5%);top:calc(12% + var(--leaf,0)*72%);
+ width:min(6cqw,10cqh);aspect-ratio:1.62;border-radius:94% 6% 94% 6%;
+ background:linear-gradient(155deg,#ffdf3c 14%,#f87604 43%,#ffe58b 47%,#db3a0c 51%,#ffad10);
+ box-shadow:inset 0 0 0 1px #ffdf8a;filter:drop-shadow(0 1px 4px #7d390c66);
+ opacity:clamp(0,calc(var(--leaf,0)*9),1);
+ transform:translate(-50%,-50%) rotate(calc(30deg + var(--drift,0)*38deg + var(--leaf,0)*185deg));
 }
 .echo-fern{
  position:absolute;z-index:4;width:var(--fox);
@@ -61,12 +69,6 @@
 .echo-fern:before{
  content:"";position:absolute;left:3%;bottom:-6%;width:94%;height:16%;z-index:-1;
  background:radial-gradient(ellipse,#41310daa,transparent 68%);
-}
-.echo-fern:after{
- content:"";display:block;position:absolute;left:48%;top:38%;
- width:4.5%;aspect-ratio:1;border-radius:50%;background:#fff8d9;
- box-shadow:3cqw -2cqh #fff0ab,-4cqw -3cqh #fff7ba,6cqw 1cqh #ffce25,-3cqw 2cqh #fff;
- opacity:0;
 }
 .echo-scene svg{stroke:none}
 .echo-scene .echo-trail svg{overflow:visible}
@@ -103,7 +105,7 @@
  width:clamp(3px,.56cqw,9px);border-radius:100%;aspect-ratio:1;
  background:#fffbd4;box-shadow:0 0 .86cqh .28cqh #ffcf46;opacity:.8;
 }
-.echo-scene:is(.echo-call,.echo-achoo,.echo-search,.echo-pip) .echo-weather i{
+.echo-scene:is(.echo-call,.echo-question,.echo-search,.echo-pip) .echo-weather i{
  width:clamp(7px,1.5cqw,32px);opacity:.92;aspect-ratio:1.83;border-radius:90% 13% 93% 18%;
  background:linear-gradient(165deg,#ffe97f,#fe6c0c 45%,#ffae1a 48%,#ce390f);box-shadow:none;
 }
@@ -113,7 +115,7 @@
  opacity:0;filter:drop-shadow(0 0 .9cqh #ffa71e) drop-shadow(0 0 .56cqh #fffec4);
 }
 .echo-trail i svg{display:block;width:100%;height:auto}
-.echo-call .echo-trail i,.echo-achoo .echo-trail i{
+.echo-call .echo-trail i,.echo-question .echo-trail i{
  left:45%;top:34%;aspect-ratio:1;width:min(19cqw,30cqh);border-right:max(5px,.56cqh) solid #fff8ac;
  border-radius:50%;rotate:-22deg;
 }
@@ -125,7 +127,7 @@
 @container (aspect-ratio < 1.26){
  .reader .moon-scene.echo-scene .moon-glup{--g:55cqw;--gx:25%}
  .reader .echo-scene.echo-call .moon-glup{--g:min(84cqw,72cqh);--gx:calc(36% + var(--walk)*9%)}
- .reader .echo-scene:is(.echo-pip,.echo-listen,.echo-song,.echo-search,.echo-achoo) :is(.echo-fox,.echo-fern){
+ .reader .echo-scene:is(.echo-pip,.echo-listen,.echo-song,.echo-search,.echo-question) :is(.echo-fox,.echo-fern){
   --fox:52cqw;--fx:73%;
  }
  .reader .echo-scene.echo-search .moon-glup{--gx:calc(22% + var(--walk)*8%)}
@@ -140,11 +142,15 @@
  .reader .echo-scene.echo-finale .moon-glup{--gx:19%;--g:42cqw}
  .reader .echo-scene.echo-finale :is(.echo-fox,.echo-mama){--fx:47%;--mx:77%;--fox:35cqw;--mom:45cqw}
  .echo-call .echo-trail i{top:46%;left:52%}
+ .echo-pip .echo-weather:after{
+  left:calc(28% + var(--leaf,0)*21% + var(--drift,0)*9%);top:calc(16% + var(--leaf,0)*51%);
+  width:9cqw;opacity:clamp(0,min(var(--leaf,0),1 - var(--leaf,0))*6,1);
+ }
 }
 @container (aspect-ratio < .78){
  .reader .moon-scene.echo-scene .moon-glup{--g:62cqw;--base:14cqh}
  .reader .echo-scene.echo-call .moon-glup{--g:93cqw}
- .reader .echo-scene:is(.echo-pip,.echo-listen,.echo-song,.echo-search,.echo-achoo) :is(.echo-fox,.echo-fern){
+ .reader .echo-scene:is(.echo-pip,.echo-listen,.echo-song,.echo-search,.echo-question) :is(.echo-fox,.echo-fern){
   --fox:59cqw;--fx:72%;--base:12cqh;
  }
  .reader .echo-scene.echo-hug .moon-glup{--g:46cqw;--gx:22%;bottom:19%}
@@ -156,22 +162,24 @@
 }
 @media (prefers-reduced-motion:no-preference){
  .echo-weather i{animation:echo-drift calc(5s + var(--alt)*1s) calc(var(--i)*-2.33s) ease-in-out infinite alternate}
- .echo-scene:is(.echo-call,.echo-achoo,.echo-pip,.echo-search) .echo-weather i{
+ .echo-scene:is(.echo-call,.echo-question,.echo-pip,.echo-search) .echo-weather i{
   animation:echo-leaf calc(8.3s + var(--alt)*2s) calc(var(--i)*-3.005s) linear infinite;
  }
- .echo-achoo:has(.talk-speaking) .echo-fern:after{animation:echo-sneeze .47s .3s ease-out both}
+ .echo-wag:not([data-model])>svg{animation:echo-wag 1.2s ease-in-out infinite alternate}
+ .echo-wag.talk-speaking:not([data-model])>svg{animation-duration:.3s}
  .echo-fern img{transform-origin:50% 90%;animation:echo-wind 2.2s ease-in-out infinite alternate}
- .echo-call:has(.talk-speaking) .echo-trail i,.echo-achoo .echo-trail i{
+ .echo-call:has(.talk-speaking) .echo-trail i,.echo-question .echo-trail i{
   animation:echo-halo .98s calc(var(--i)*.33s) ease-out both;
  }
- .echo-achoo .echo-trail i{animation-direction:reverse}
+ .echo-question .echo-trail i{animation-direction:reverse}
  .echo-song:has(.talk-speaking) .echo-trail i,.echo-answer:has(.talk-speaking) .echo-trail i,
  .echo-finale:has(.talk-speaking) .echo-trail i{animation:echo-notes 1.18s ease-out calc(var(--i)*.41s) both}
+ .echo-song:has(.talk-speaking) .echo-trail i{animation-delay:calc(1.64s + var(--i)*.41s)}
  .echo-answer:has(.talk-speaking) .echo-trail i{left:75%;top:36%;--flow:-1;animation-duration:.85s}
  .echo-finale:has(.talk-speaking) .echo-trail i{left:calc(26% + var(--i)*23%);animation-delay:calc(var(--i)*.68s)}
  .echo-hearts i{animation:echo-love 1.87s ease-out calc(2.45s + var(--i)*.47s) both}
 }
-@keyframes echo-sneeze{0%{scale:.24;opacity:0}34%{opacity:1}100%{opacity:0;scale:1.9;translate:-5cqw -21cqh}}
+@keyframes echo-wag{from{rotate:-25deg}to{rotate:17deg}}
 @keyframes echo-leaf{
  0%{transform:translate(-14cqw,-76cqh) rotate(-55deg)}
  28%{transform:translate(4cqw,-34cqh) rotate(120deg)}

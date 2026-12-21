@@ -14,12 +14,12 @@ window.StoryStage=(()=>{
  const path=name=>'assets/stories/lands/'+name.split('/')[0]+'.webp';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let engine;
- function load(){return engine??=import('./cast.js?v=4')}
+ function load(){return engine??=import('./cast.js?v=5')}
  function readCast(stage,add){
   for(const [selector,kind] of [
    ['.moon-little-star','star'],['.moon-disc','moon'],['.guide-fly','firefly'],
    ['.sky-balloon','balloon'],['.sky-whale','whale'],['.sky-bird','bird'],
-   ['.echo-fox','fox'],['.echo-mama','mama'],['.echo-tail','wrap'],
+   ['.echo-pup','fox'],['.echo-wag','wag'],['.echo-mama','mama'],['.echo-tail','wrap'],
    ['.rain-cloud','cloud'],['.rain-flower','flower']
   ])stage.querySelectorAll(selector).forEach((node,i)=>add(node,kind,i));
  }
