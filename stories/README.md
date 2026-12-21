@@ -1,8 +1,10 @@
 # Glup stories
 
-The library in `player.js` opens on Play-Along. Switching to Read-Along shows only the narrated stories. Each format keeps its position while the page is open. Entering a story pauses the home audio. Leaving restores the selected format and focuses the cover.
+The Stories button and `#stories-title` open two independent shelves. Play-Along occupies the top row and Read-Along the bottom row. Each shelf keeps its position during the visit. Entering a story pauses the home audio. Returning focuses the book that was opened.
 
-Add new books to `books` in display order, using a unique ID and `format:'read-along'` for narrated stories. Play-Along is the default. The shelf in `home-dashboard.css` fits up to three covers in one row. `MiniStory.mount()` measures the available width after the home screen renders. It shows two covers on narrow screens and adds navigation arrows when more books are available. The same row supports swipes, arrow keys, Home and End. Individual story stylesheets only need to style their own cover artwork.
+Load each new story before `stories/player.js` and add it to `books` in display order. Supply a unique ID, title and a square cover with its title using `shelfCover` (a path relative to `index.html`). Set `format:'read-along'` for narrated stories. Play-Along is the default. The six original covers use the `covers` coordinates in `assets/playroom/stories.png`. Books without cover art fall back to a title.
+
+`playroom.js` draws the cabinet and `playroom.css` sets the number of visible books per row. The library in `player.js` shows three books in landscape and two on portrait phones. The arrows and swipe gestures cycle within each row. Keyboard users can use Left, Right, Home or End on a cover. Test returning to a book after a swipe and after rotating the screen.
 
 ## Play-Along stories
 

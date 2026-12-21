@@ -12,37 +12,20 @@ body[data-room] .layout, body[data-room] #main {
   background:none; border:0; outline:0; box-shadow:none;
 }
 body[data-room] .layout { overflow:clip }
+body[data-room] #main { background:linear-gradient(#cbe5d5 46%,#f9c994 50%) }
 body[data-room] #celebration { position:fixed; inset:0; pointer-events:none; z-index:8 }
 .room {
   --navy:#141559; --aqua:#007382;
   --wood:linear-gradient(100deg,#ffe4bb77,transparent 57%,#d3823326),
     url('assets/playroom/activity.png') right bottom / 3070% 234% no-repeat,#ffcd97;
   container-type:inline-size; position:relative; isolation:isolate;
-  width:min(100%,159.82143dvh); aspect-ratio:1790/1120; margin:auto;
+  width:100%; height:min(100dvh,62.57vw); overflow:hidden; margin:auto;
   background:#cce6d4; color:var(--navy);
   font:700 18px/1.06 var(--display);
   user-select:none; -webkit-user-select:none;
 }
-.room:is(.room-color,.room-activity) { aspect-ratio:1586/992; width:min(100%,159.87903dvh) }
-.room-stories.room { aspect-ratio:1585/992; width:min(100%,159.77823dvh) }
-.room-edge {
-  position:absolute; top:0; height:100%; width:calc(50vw - 50% + 1px);
-  background:var(--art); transform:scaleX(-1); pointer-events:none;
-}
-.edge-left { right:calc(100% - 1px) }
-.edge-right { left:calc(100% - 1px) }
-.room:is(.room-home,.room-levels,.room-shelf,.room-finish) .room-edge::before,
-.room:is(.room-home,.room-levels,.room-shelf,.room-finish) .room-edge::after {
-  content:''; position:absolute; z-index:1; top:0; width:calc(100% + 1.8cqw); height:2.86%;
-  background:var(--cap); mask-image:linear-gradient(#000, #000 64%, transparent);
-}
-.room:is(.room-home,.room-levels,.room-shelf,.room-finish) .room-edge::after {
-  top:auto; bottom:0; background:var(--base); mask-image:linear-gradient(transparent,#000 36%);
-}
-.room-edge { z-index:3 }
-.edge-left::before,.edge-left::after { right:0 }
-.edge-right::before,.edge-right::after { left:0 }
 .room-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0 }
+.room:is(.room-home,.room-levels,.room-shelf,.room-finish) { border-radius:min(1.8vw,2.88dvh) }
 .room button { appearance:none; border:0; padding:0; margin:0; line-height:1; background:transparent; touch-action:manipulation }
 .room button:focus-visible { outline:max(3px,.32cqw) solid #0679ac; outline-offset:-.25cqw; z-index:6 }
 .room button:focus:not(:focus-visible) { outline:none }
@@ -60,7 +43,7 @@ body[data-room] #celebration { position:fixed; inset:0; pointer-events:none; z-i
 .room .room-logo { border-radius:1cqw }
 .room .room-friend,.room .shelf-glup { background:none; border-radius:38%; z-index:1 }
 .room .room-brand-fix {
-  mask-image:linear-gradient(90deg,transparent,black 10% 86%,transparent),linear-gradient(transparent,black 11% 90%,transparent);
+  mask-image:linear-gradient(90deg,transparent,black 7% 89%,transparent),linear-gradient(transparent,black 9% 90%,transparent);
   mask-composite:intersect;
 }
 .room-control[data-muted=true]::after {
@@ -348,9 +331,9 @@ body[data-room] #celebration { position:fixed; inset:0; pointer-events:none; z-i
 @media (max-aspect-ratio:1/1) and (max-width:1024px) {
   body[data-room] .room {
     --light:linear-gradient(115deg,#e3efda,#c7e7dc 56%,#b4d7c0);
-    width:100%; aspect-ratio:auto; background:var(--light);
+    width:100%; height:auto; background:var(--light); border-radius:0;
   }
-  .room-edge { display:none }
+
   .room .room-tools {
     height:max(15cqw,54px); padding:0 1.7cqw; position:relative; display:flex;
     justify-content:end; align-items:center; gap:1.4cqw;
@@ -473,11 +456,10 @@ body[data-room] #celebration { position:fixed; inset:0; pointer-events:none; z-i
   .room .color-heading { mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent); width:84%; height:12.15cqw }
   .room-activity .room-title { background:none }
   .room-activity .activity-hero {
-    position:relative; width:100%; margin-top:13cqw; height:34.33cqw; left:auto; top:auto;
+    position:relative; width:100%; margin-top:26cqw; height:34.33cqw; left:auto; top:auto;
     background:var(--portrait); mask-image:linear-gradient(transparent,#000 5% 100%);
   }
-  .room-activity .activity-hero+.room-title,.room-activity .color-heading { position:absolute; left:50%; top:max(15cqw,54px); transform:translateX(-50%) }
-  .room-activity .activity-hero { margin-top:26cqw }
+  .room-activity .room-lesson .room-title,.room-activity .color-heading { position:absolute; left:50%; top:max(15cqw,54px); transform:translateX(-50%) }
   .room-progress,.room-progress.original-progress {
     opacity:1; position:absolute; left:22.5%; top:calc(max(15cqw,54px) + 14cqw); width:55%; height:9.3cqw;
     padding:0 2.5cqw; font-size:4.5cqw; box-shadow:0 .5cqw 1cqw #86551b4a;
@@ -534,3 +516,86 @@ body[data-room] #celebration { position:fixed; inset:0; pointer-events:none; z-i
   .room-prize button { font-size:5.8cqw; padding:4cqw; min-width:42cqw }
 }
 
+
+.room-lesson { display:contents }
+.panorama { display:none }
+@media (min-aspect-ratio:8/5) {
+  .room {
+    --unit:calc(100dvh / 1120);
+    --spare:calc(100vw - 1790 * var(--unit));
+  }
+  .room-color,.room-stories,.room-activity {
+    --unit:calc(100dvh / 992);
+    --spare:calc(100vw - 1586 * var(--unit));
+  }
+  .room-stories { --spare:calc(100vw - 1585 * var(--unit)) }
+  .panorama { position:absolute; display:block; inset:0; pointer-events:none }
+  .panorama div { display:flex }
+  .panorama span {
+    position:relative; height:calc(100% + var(--overlap)); top:calc(-1 * var(--overlap));
+    background:var(--art); mask-image:linear-gradient(transparent,#000 var(--overlap));
+  }
+  /* Keep the toys' cast shadows close to their bases as the table widens. */
+  :is(.room-home,.room-levels) .panorama div:last-child span:nth-child(even)::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(#ffc89470,#ffd5a67d 65%,#ffd39ea6),var(--wood);
+    mask-image:linear-gradient(90deg,transparent,#000 24% 76%,transparent),linear-gradient(transparent,#000 12%);
+    mask-composite:intersect;
+  }
+  .room .room-hero,.room .activity-hero { display:none }
+  .room .room-choice,.room .cubby { background:none }
+  .room-tools .room-piece,.room .book-row .room-piece,.room .cubby,.room .room-pill,
+  .room .room-friend,.room .shelf-glup,.room .shelf-heading,.room .color-books-heading,.room .book-heading {
+    left:calc(var(--x0)*var(--unit) + var(--shift,0)*var(--spare));
+    width:calc(var(--width)*var(--unit));
+  }
+  .room-audio,.room-music,.book-next { --shift:1 }
+  .room-friend,.book-sign,.book-heading,.shelf-heading,.color-books-heading { --shift:.5 }
+  .room .room-choice { flex:1 0 calc(var(--share) * var(--unit)) }
+  .room-choice:nth-child(2) { --shift:.16666667 }
+  .room-choice:nth-child(3) { --shift:.33333333 }
+  .room-shelf .room-title { width:calc(970 * var(--unit)); left:calc(515 * var(--unit) + var(--spare)*.5); font-size:min(var(--type),7dvh); padding-bottom:1.6dvh }
+  .room .cubby:nth-child(3n+1) { --shift:.16666667 }
+  .room .cubby:nth-child(3n+2) { --shift:.5 }
+  .room .cubby:nth-child(3n) { --shift:.83333333 }
+  .room .cubby { container-type:inline-size }
+  .cubby .cubby-label { font-size:min(9.25cqw,calc(127cqw / var(--letters))) }
+  .math-toys {
+    inset:0 calc(-1 * var(--spare) / 12) 22%;
+    mask-image:linear-gradient(90deg,transparent,black 15% 85%,transparent);
+  }
+  .math-toys b { width:26cqw }
+  .math-toys b { font-size:21cqw }
+  .played-tick { font-size:10cqw }
+  .room .book-rail { left:calc(466 * var(--unit)); right:calc(141 * var(--unit)); width:auto }
+  .book-row:last-child .book-rail::before {
+    content:''; position:absolute; inset:-3% 8% auto 8%; height:10%;
+    background:linear-gradient(#aa97bd,#c4aed6);
+    mask-image:linear-gradient(transparent,black 35% 60%,transparent);
+  }
+  .room .shelf-book { flex:0 0 calc(310 * var(--unit)) }
+  .room .book-with-title { font-size:3.5dvh }
+  .room-color .room-choices,.room-activity,.room-finish { background:var(--wood) }
+  .room-color .room-choice {
+    flex:0 0 calc(var(--share) * var(--unit)); background:var(--art);
+    mask-image:linear-gradient(90deg,transparent,#000 3% 97%,transparent);
+  }
+  .room-color .room-pill { --shift:0 }
+  .room-color .room-choices { justify-content:space-around }
+  .room-lesson {
+    position:absolute; display:block; width:calc(1586*var(--unit)); height:100%;
+    left:50%; transform:translateX(-50%); container-type:inline-size; pointer-events:none;
+  }
+  .room .listen-again { pointer-events:auto }
+  .room-activity .room-table:not(:has(.paint-pots)) {
+    width:calc(1586*var(--unit)); left:50%; transform:translateX(-50%); container-type:inline-size;
+    padding-block:1.5dvh 2.6dvh; gap:2.2dvh;
+  }
+  .room-activity[data-game-kind=colors] .room-table { background:var(--wood) }
+  .room .pot {
+    width:calc(354 * var(--unit)); left:50%; translate:-50% 0;
+    mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent),linear-gradient(transparent,#000 4% 93%,transparent);
+  }
+  .room-finish .panorama div:last-child { display:none }
+  .room-finish .room-prize { top:41%; background:var(--wood); container-type:inline-size; width:calc(1790*var(--unit)); margin:auto }
+}

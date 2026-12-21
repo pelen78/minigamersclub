@@ -18,7 +18,7 @@ window.Playroom = (() => {
     return `${property}:url("assets/playroom/${sheet}.png") ${pos}/${percent(width,w)} ${percent(height,h)} no-repeat;`;
   }
   function place([x,y,w,h], width=1790, height=1120) {
-    return `--left:${percent(x,width)};--top:${percent(y,height)};--w:${percent(w,width)};--h:${percent(h,height)};`;
+    return `--x0:${x};--width:${w};--left:${percent(x,width)};--top:${percent(y,height)};--w:${percent(w,width)};--h:${percent(h,height)};`;
   }
   function piece(name, sheet, source, target=source, width, height) {
     return `<span class="room-piece ${name}" aria-hidden="true" style='${place(target,width,height)}${image(sheet,source)}'></span>`;
@@ -26,21 +26,66 @@ window.Playroom = (() => {
   function control(cls, action, label, sheet, rect, width, height) {
     return `<button type="button" class="room-piece room-control ${cls}" data-action="${action}" aria-label="${label}" style='${place(rect,width,height)}${image(sheet,rect)}'></button>`;
   }
-  // Continue the window, wall and tabletop to the edges of wide screens.
-  // Use only scenery at the outer edges, never a character, book or button.
-  function scenery(sheet,w,h) {
-    const [left,right]={
-      home:[43,39],levels:[43,39],shelf:[36,16],
-      color:[18,12],stories:[16,15],activity:[37,20]
-    }[sheet];
-    return ['left','right'].map((side,i)=>{
-      const width=i?right:left;
-      const x=i?w-width-1:1;
-      const corner=i?w-38:30;
-      return `<span class="room-edge edge-${side}" aria-hidden="true"
-        style='${image(sheet,[x,0,width,h])}${image(sheet,[corner,0,7,32],'--cap')}${image(sheet,[corner,h-32,7,32],'--base')}'></span>`;
-    }).join('');
+  // Stretch only the clear wall and wood between objects on a wide display.
+  // A band ends at the given y. Each [start,end] range is free of artwork.
+  const shelfGaps=[[460,466],[852,856],[889,896],[1283,1287],[1320,1326],[1732,1737]];
+  const toyGaps=[[479,485],[848,854],[902,911],[1260,1272],[1326,1331],[1733,1736]];
+  const expanses = {
+    home:[
+      [92,[500,633],[1500,1542]],
+      [405,[305,373],[1495,1530]],
+      [452,[424,430],[1460,1535]],
+      [1120,[584,604],[1140,1156]]
+    ],
+    levels:[
+      [92,[500,633],[1500,1542]],
+      [403,[305,350],[1495,1530]],
+      [455,[338,353],[1366,1416]],
+      [1120,[581,595],[1174,1192]]
+    ],
+    shelf:[
+      [121,[480,622],[1399,1540]],
+      [383,...toyGaps],
+      [474,...shelfGaps],
+      [692,...toyGaps],
+      [756,...shelfGaps],
+      [839,[500,506],...toyGaps.slice(1)],
+      [986,...toyGaps],
+      [1120,...shelfGaps]
+    ],
+    stories:[
+      [105,[431,608],[1112,1338]],
+      [203,[519,681],[1160,1424]],
+      [518,[778,794],[1113,1128]],
+      [610,[519,681],[1160,1424]],
+      [992,[778,794],[1113,1128]]
+    ],
+    activity:[
+      [173,[441,477],[1160,1371]],
+      [573,[258,306],[1384,1393]]
+    ],
+    color:[
+      [110,[394,426],[1232,1374]],
+      [418,[316,404],[1363,1367]]
+    ]
+  };
+  function panorama(sheet,w,h) {
+    if(!expanses[sheet])return '';
+    let top=0;
+    const bands=expanses[sheet].map(([bottom,...gaps],index)=>{
+      const stops=[0,...gaps.flat(),w];
+      const height=bottom-top;
+      const featherAbove=(sheet==='activity'||sheet==='color')&&index===1?12:0;
+      const pieces=stops.slice(1).map((end,i)=>{
+        const x=stops[i],width=end-x;
+        return `<span style='flex:${i%2} 0 calc(${width} * var(--unit));${image(sheet,[x,top-featherAbove,width,height+featherAbove])}'></span>`;
+      }).join('');
+      top=bottom;
+      return `<div style="height:${percent(height,h)};--overlap:calc(${featherAbove} * var(--unit))">${pieces}</div>`;
+    });
+    return `<div aria-hidden="true" class="panorama">${bands.join('')}</div>`;
   }
+
   function toolbar(sheet, back) {
     const compact = ['color','stories','activity'].includes(sheet);
     const w = compact?(sheet==='stories'?1585:1586):1790, h = compact?992:1120;
@@ -50,12 +95,12 @@ window.Playroom = (() => {
     // Use the unobstructed logo from the same set, including its window light.
     const cleanLogo = sheet==='levels' || shelf;
     const brand = cleanLogo
-      ? piece('room-brand-fix','home',[0,0,150,115],shelf?[7,6,136,104]:[0,0,150,115])
+      ? piece('room-brand-fix','home',[0,0,150,115],shelf?[4,5,138,106]:[0,0,150,115])
       : '';
     const backRects = {levels:[42,128,222,76],shelf:[41,126,243,77],color:[36,106,200,69],activity:[36,111,212,69],stories:[36,111,212,69]};
     const sound = compact ? [1381,11,89,89] : [1559,14,100,100];
     const music = compact ? [1478,11,89,89] : [1668,14,100,100];
-    return `${scenery(sheet,w,h)}<div class="room-tools">
+    return `${panorama(sheet,w,h)}<div class="room-tools">
       ${brand}
       <button type="button" class="room-piece room-control room-logo" data-action="home" aria-label="Glup Games home"
         style='${place(logo,w,h)}${image('home',[33,14,468,101])}'></button>
@@ -200,7 +245,7 @@ window.Playroom = (() => {
         ${math ? `<span class="math-toys" aria-hidden="true">${signs.map(s=>`<b>${s}</b>`).join('')}</span>`:''}
         ${i===5?'<span class="clear-badge"></span>':''}
         <span class="room-piece cubby-pill" style='${labelPos}${image('shelf',label)}'>
-          ${grade!=='prek'?`<span class="cubby-label" style="--type:${Math.min(2.17,29/name.length)}cqw">${name}</span>`:''}
+          ${grade!=='prek'?`<span class="cubby-label" style="--type:${Math.min(2.17,29/name.length)}cqw;--letters:${name.length}">${name}</span>`:''}
         </span>
         ${done?'<span class="played-tick" aria-hidden="true">✓</span>':''}
       </${tag}>`;
@@ -250,12 +295,14 @@ window.Playroom = (() => {
     return `<section class="room room-activity" data-game-kind="${game.kind}" data-level="${grade}" aria-label="${game.name}">
       ${toolbar('activity',['games','Back to games'])}
       <div class="activity-hero" style='${image('activity',[0,0,1586,573])}${image('activity',[270,173,1165,400],'--portrait')}'></div>
+      <div class="room-lesson">
       ${original?`<h1 class="room-sr">Color Match</h1>${piece('color-heading','activity',[480,2,679,98],undefined,1586,992)}`:title(game.name, Math.min(5.5,77/game.name.length))}
       <div class="room-progress" aria-label="Activity progress">
         <span id="round-label"></span><div id="progress"></div>
       </div>
       <div class="room-prompt" id="question" aria-live="polite"></div>
       ${control('listen-again','listen','Listen again','activity',[829,391,421,89],1586,992)}
+      </div>
       <div class="room-table">
         <div class="room-clue" id="question-visual"></div>
         <div id="answers"></div>
