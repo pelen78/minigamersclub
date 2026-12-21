@@ -123,7 +123,7 @@ window.PlayAlongPlayer=(()=>{
   }
   function line(key,text){
    reader.querySelector('.pa-line').textContent=text;
-   swatch.hidden=!colors.includes(key);
+   swatch.hidden=!art.toneColors[key];
    if(!swatch.hidden)swatch.style.background=art.toneColors[key][0];
    return audio.play(key);
   }
@@ -142,7 +142,8 @@ window.PlayAlongPlayer=(()=>{
    stage.classList.toggle('sunny',sc.task==='sun');
    Object.assign(state,{watch:false,sleepy:false,care:sc.task==='leaf',done:false,cheer:-Infinity,x:1,y:.2,perform:null});
    playScene(sc,scene.signal);
-   StoryStage.mount(stage,book,page,scene.signal);
+   const playhead=book.theme==='bubbles'?()=>motion.matches?{beat:0}:{dragonVoice:audio.mouth('dragon'),beat:audio.score.beat}:null;
+   StoryStage.mount(stage,book,page,scene.signal,playhead);
   }
   function playScene(sc,cancel){
    const {task,items}=sc;

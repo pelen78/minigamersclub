@@ -1,6 +1,7 @@
 // All puppets share the same orthographic stage and soft studio light.
 // Positive Y points up. A complete puppet fits in a 2 x 2 square.
 import * as T from '../assets/stories/vendor/three-182.js';
+import {makeDragon,makeSpeckledEgg} from './dragon-model.js?v=1';
 const {sin,cos,PI,abs,max,min}=Math;
 const clamp=x=>max(0,min(x,1));
 const cream=0xffefc9, honey=0xffaf1d, gold=0xffdb31, ink=0x301832, pink=0xff797d;
@@ -468,8 +469,10 @@ function prop(p,k,i){
  return t=>{p.rotation.z=tilt+.102*sin(3.3*t);p.rotation.y=.23*sin(t*2.3);p.position.y=.032*sin(4.7*t)};
 }
 const partColors={green:0x51c449,yellow:0xffd62c,blue:0x3a9aff,red:0xff3438,pink:0xff6696};
-function model(p,k,i,tone){
+function model(p,k,i,tone,node){
  switch(k){
+  case 'dragon':return makeDragon(p,node,{T,group,mesh,ball,rod,eyes});
+  case 'speckled-egg':return makeSpeckledEgg(p,{T,mesh,ball});
   case 'star':return star(p);
   case 'moon':return moon(p);
   case 'balloon':return balloon(p);
@@ -511,7 +514,7 @@ export function cast(stage,list,state,signal){
   const col=i%cols,row=Math.floor(i/cols);
   const cell=group(scene,1-cols+col*2,rows-1-row*2);
   const body=group(cell);
-  const act=model(body,kind,index,tone);
+  const act=model(body,kind,index,tone,node);
   const view=document.createElement('canvas');
   view.className='story-model';view.width=view.height=side;
   view.setAttribute('aria-hidden','true');

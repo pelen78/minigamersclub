@@ -12,7 +12,7 @@ Load each new story before `stories/player.js` and add it to `books` in display 
 
 ## Animated stages
 
-All six books mount a stage for each page. `stage.js` lists the environments in page order. Each square WebP in `assets/stories/lands/` contains two illustrated panoramas. A plain name selects the upper half and `/1` selects the lower half. The same landscape can appear in several scenes. Check the framing in `stage.css` on a phone and a wide screen, especially the bus on page 2 of Red Balloon.
+All books mount a stage for each page. `stage.js` lists the environments in page order. Each square WebP in `assets/stories/lands/` contains two illustrated panoramas. A plain name selects the upper half and `/1` selects the lower half. The same landscape can appear in several scenes. Check the framing in `stage.css` on a phone and a wide screen, especially the bus on page 2 of Red Balloon.
 
 `glup-volume.js` draws Glup as a continuous 3D surface. On the forest walk, the firefly page and the hill, Glup swings his arms as he steps. The star floats alongside him as a sibling of `.wish-walk`. Both follow `--walk` and `--climb` on the scene. For adjustments to the pose, check both extremes of a stride and the ends of his antennae. The firefly and the star have their own movement and light.
 
@@ -53,6 +53,18 @@ Munchy Bug accepts food taps in any order and queues each bite and count. The la
 Test out-of-order taps, quick taps during the drum demonstration, a wrong drum, the splash at each drop's landing, the three groups of lights and solos during the concert. Check that replaying or leaving an activity cancels its timers and audio.
 
 When testing, check quick repeated taps, missed drops, speaker replay, audio toggles, reduced motion, keyboard activation, previous page, restart, and leaving during a sound or animation. Check the mouth, watering can and flower positions in portrait and landscape.
+
+### Glup and the Bubble Dragon
+
+Open the first Play-Along cover or visit `#story/glup-bubble-dragon`. The other three Play-Along stories are reachable with the shelf arrows. The book has a separate square cover in `assets/stories/covers/bubble-dragon.webp`. The first five scenes use the spring valley in the upper half of `assets/stories/lands/bubbles.webp`. The last four use the sunset below it.
+
+`bubble-dragon.js` defines the nine activities and its music. Hatch the egg, tickle the dragon, pop three bubbles, follow the colors, free the butterfly, play three notes, rescue Glup, make the rainbow and join the dance. Only the colors require an order. A missed color cues the right bubble. After the closing exchange, bubbles reappear until the child chooses Play again or Stories.
+
+`dragon-model.js` supplies the egg and the articulated dragon for `cast.js`. The face moves with the head. The dragon reacts to `data-mood` and `data-event`. Both characters dance to the Web Audio clock. The illustration and hit areas in `bubble-dragon.css` switch positions for narrow screens. The egg and dragon also have SVG versions for browsers without WebGL 2.
+
+The 23 local ElevenLabs recordings in `audio/bubble-dragon/` use Little Dude II for Glup (15 files) and Chutki for the dragon (eight with a `d-` prefix, including the hiccup and double sneeze). Keep this prefix when replacing a take. It selects whose mouth follows the voice signal in `play-sound.js`. The melody quiets during speech and leaves room for the child's notes on page 6.
+
+Test a fast sequence of taps, the blue, yellow and pink prompts, Repeat, going back during the hiccup, and switching music and sound independently. Verify that the newly hatched dragon appears with reduced motion, that Glup stays inside the bubble on page 7 and that the rainbow stays behind both characters.
 
 ## Read-Along Stories
 

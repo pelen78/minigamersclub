@@ -2,6 +2,7 @@
 
 window.StoryStage=(()=>{
  const lands={
+  bubbles:['bubbles','bubbles','bubbles','bubbles','bubbles','bubbles/1','bubbles/1','bubbles/1','bubbles/1'],
   moonlight:['stars','stars','wish','wish','wish/1','stars','stars','stars','stars'],
   rain:Array(9).fill('garden'),
   flight:['garden/1','valley','valley/1','peaks','peaks/1','dunes','dunes/1','stars/1','garden/1'],
@@ -12,7 +13,7 @@ window.StoryStage=(()=>{
  const path=name=>'assets/stories/lands/'+name.split('/')[0]+'.webp';
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let engine;
- function load(){return engine??=import('./cast.js?v=2')}
+ function load(){return engine??=import('./cast.js?v=3')}
  function readCast(stage,add){
   for(const [selector,kind] of [
    ['.moon-little-star','star'],['.moon-disc','moon'],['.guide-fly','firefly'],
@@ -21,6 +22,10 @@ window.StoryStage=(()=>{
   ])stage.querySelectorAll(selector).forEach((node,i)=>add(node,kind,i));
  }
  function playCast(stage,sc,add){
+  if(stage.classList.contains('pa-bubbles')){
+   for(const el of stage.querySelectorAll('[data-puppet]'))add(el,el.dataset.puppet);
+   return;
+  }
   const kinds={birds:'birds',frogs:'frogs',leaves:'leaves',rain:'rain',owl:'owl',
    woodpecker:'woodpecker',rhythm:'rhythm',fireflies:'firefly',star:'star'};
   for(const el of stage.querySelectorAll('.qf-actor')){
@@ -86,13 +91,13 @@ window.StoryStage=(()=>{
    const levels=Array.from(sc.speech||'',v=>parseInt(v,16)/15);
    const level=i=>((levels[i-1]||0)+2*(levels[i]||0)+(levels[i+1]||0))*.25;
    const state=()=>{
-    const {time,voiceTime}=playhead?.()||{time:(performance.now()-start)/1000};
+    const {time=(performance.now()-start)/1000,voiceTime,dragonVoice,beat}=playhead?.()||{};
     let mouth=null;
     if(voiceTime!=null&&levels.length){
      const sample=voiceTime*25,i=Math.floor(sample);
      mouth=level(i)*(1-sample+i)+level(i+1)*(sample-i);
     }
-    return {time,mouth,id:sc.id,concert:stage.classList.contains('qf-concert')};
+    return {time,mouth,dragonVoice,beat,id:sc.id,concert:stage.classList.contains('qf-concert')};
    };
    refresh=cast(stage,list,state,controller.signal);
   }
@@ -111,7 +116,10 @@ window.StoryStage=(()=>{
     if(added){queued=true;queueMicrotask(()=>rebuild(cast))}
     else if(reduced.matches)refresh?.();
    });
-   observer.observe(stage,{childList:true,subtree:true});
+   const options={childList:true,subtree:true};
+   // A hatching dragon is revealed in place. Redraw it even when motion is reduced.
+   if(book.theme==='bubbles')options.attributeFilter=['hidden','data-mood'];
+   observer.observe(stage,options);
   }).catch(error=>{
    end();
    console.warn('Using illustrated characters on this device.',error);

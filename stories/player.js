@@ -1,6 +1,6 @@
 'use strict';
 window.MiniStory=(()=>{
- const books=[window.MunchyBugStory,window.LittleSeedStory,window.QuietForestStory,window.MoonlightStory,window.SadCloudStory,window.RedBalloonStory];
+ const books=[window.BubbleDragonStory,window.MunchyBugStory,window.LittleSeedStory,window.QuietForestStory,window.MoonlightStory,window.SadCloudStory,window.RedBalloonStory];
  const formatOf=entry=>entry.format||'play-along';
  const formats=['play-along','read-along'];
  const positions=new Map();
