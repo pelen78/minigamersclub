@@ -251,7 +251,7 @@ function createGlupVolume(canvas){
   screen.globalAlpha=1-lift;screen.fillStyle=shade;
   screen.fillRect(-134,-134,268,268);screen.restore();
  }
- return function render(p,star){
+ return function render(p){
   depth.fill(-1000);
   coverage.fill(0);
   const breath=sin(p.clock*2.72),f=p.flight;
@@ -261,7 +261,7 @@ function createGlupVolume(canvas){
    const raised=max(0,side*(p.step||0));
    const level=p.step===undefined?0:side*61*sin(tilt)*(1-(f?.lift||0));
    const lift=raised*19+kick*15+level;
-   const stride=star?(p.step||0)*side*27:0;
+   const stride=side*(p.stride||0);
    const toe=cx+side*(56+p.jump*12+kick*24)+stride;
    const sole=cy+134-p.jump*11-lift;
    bone([cx+side*42,cy+84,-18,21],[cx+side*49+stride*.4,sole-13,-4,21],8);
@@ -292,11 +292,6 @@ function createGlupVolume(canvas){
   // A step lifts the whole body without stretching it through the top
   // of the canvas. A crouch still shortens the body at the knees.
   screen.scale(.97,f?.scaleY??1+breath*.011-max(0,dip)/175);
-  if(star){
-   const palm=screen.getTransform().transformPoint({x:77,y:67});
-   star.style.left=palm.x/size*100+'%';
-   star.style.top=palm.y/size*100+'%';
-  }
   screen.drawImage(surface,-cx,-cy);
   screen.restore();
  };

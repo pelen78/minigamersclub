@@ -156,35 +156,8 @@
  .rain-drop .bud-head,.rain-drop .bud-petals{transform:none}
 }
 
-/* Keep Glup and the cloud on opposite sides of the speech bubble. */
-.rain-scene .from-glup{right:62%;top:9%;max-width:min(34cqw,340px)}
-.rain-scene .from-glup::after{left:63%;transform:scaleX(-1)}
-.rain-scene .from-cloud{right:59%;top:11%}
-.rain-scene .from-cloud::after{left:auto;right:-21px;top:50%;transform:scaleX(-1) rotate(30deg)}
-.rain-scene .from-flower{left:62%;top:19%;max-width:min(33cqw,320px)}
-.rain-scene .rain-cloud{transition:left .55s ease,width .55s ease}
-.rain-scene:has(.from-flower:not([hidden])) .rain-cloud{left:43%;width:min(30cqw,59cqh)}
-@container (aspect-ratio < .82/1){
- .rain-scene .from-glup{left:5%;right:auto;top:40%;max-width:46cqw}
- .rain-scene .from-glup::after{left:36%}
- .rain-scene .from-cloud{left:7%;right:auto;top:42%;max-width:52cqw}
- .rain-scene .from-cloud::after{left:72%;top:-19px;transform:rotate(180deg)}
- .rain-splash .from-cloud{left:24%}
- .rain-scene .from-flower{left:auto;top:auto;right:6%;bottom:43%;max-width:48cqw}
- .rain-scene .from-flower::after{left:31%}
- .rain-bloom .from-flower::after{left:11%}
- .rain-scene:has(.talk-bubble:not([hidden])) .rain-cloud{width:50cqw;left:63%}
-}
 @container (aspect-ratio >= .82/1) and ((aspect-ratio < 1.5/1) or (width < 720px)){
- .rain-scene .talk-bubble{top:6%;left:5%;right:auto;max-width:46cqw}
- .rain-scene .from-glup::after{left:45%}
- .rain-scene .from-flower{left:auto;right:5%}
  .rain-scene .rain-cloud{left:74%;width:min(44cqw,63cqh)}
  .rain-scene.rain-drop .rain-cloud{left:65%}
- .rain-scene:has(.from-flower:not([hidden])) .rain-cloud{left:28%;width:min(40cqw,50cqh)}
  .readalong-book .rain-scene .moon-glup{width:min(49cqw,53cqh)}
-}
-@container (width < 720px) and (aspect-ratio >= .82/1){
- .rain-scene .talk-bubble{padding:9px 12px;font-size:clamp(17px,4.5cqw,20px)}
- .rain-scene :is(.from-glup,.from-cloud) .talk-listen{left:-8px;right:auto}
 }

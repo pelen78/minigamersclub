@@ -14,7 +14,7 @@ Load each new story before `stories/player.js` and add it to `books` in display 
 
 All six books mount a stage for each page. `stage.js` lists the environments in page order. Each square WebP in `assets/stories/lands/` contains two illustrated panoramas. A plain name selects the upper half and `/1` selects the lower half. The same landscape can appear in several scenes. Check the framing in `stage.css` on a phone and a wide screen, especially the bus on page 2 of Red Balloon.
 
-`glup-volume.js` draws Glup as a continuous 3D surface. On the forest walk, the firefly page and the hill, the same body transform positions the star between his hands. For adjustments to the pose, check both extremes of a stride and the ends of his antennae. The firefly and the star have their own movement and light.
+`glup-volume.js` draws Glup as a continuous 3D surface. On the forest walk, the firefly page and the hill, Glup swings his arms as he steps. The star floats alongside him as a sibling of `.wish-walk`. Both follow `--walk` and `--climb` on the scene. For adjustments to the pose, check both extremes of a stride and the ends of his antennae. The firefly and the star have their own movement and light.
 
 `cast.js` loads when a story opens. The other characters and objects are meshes with individual joints, eyes and expressions. One WebGL 2 canvas renders them into cells. The player copies each cell into its original HTML control, so touch targets, keyboard navigation and accessible names stay in the player. Keep each new model inside its 2 by 2 cell through the full movement. Keep the vector art for devices without WebGL 2. Characters use a resting pose when reduced motion is on. The Play-Along observer updates the cast after a hatch, a bloom or the arrival of a new friend. Abort the previous page before attaching the next one.
 
@@ -56,7 +56,7 @@ When testing, check quick repeated taps, missed drops, speaker replay, audio tog
 
 ## Read-Along Stories
 
-The three narrated books use the same reader and speech bubbles in `moonlight.js` and `moonlight.css`. Each scene with a character line supplies `who`, `line` and `talkAudio`. The illustration calls `actor(who, classes, art)` to put a replay button on the speaker. Each book positions the bubble in its own stylesheet.
+The three narrated books use the same reader and speech bubbles in `moonlight.js` and `moonlight.css`. Each scene with a character line supplies `who`, `line` and `talkAudio`. The illustration calls `actor(who, classes, art)` to put a replay button on the speaker. `StoryReader.followSpeaker` in `reader.js` measures the dialogue, toolbar and characters when the bubble opens or the viewport changes. Its `characters` table stores each head centre and the outer and inner radii relative to the actor. Add new speakers there and check the replay button and tail with the character in motion. The SVG tail follows the speaker while the paper stays in place unless a face needs the space.
 
 Start plays the first narration. When the current page finishes playing `audioNarration`, the reader shows the text and plays the character recording on the same audio element. The bubble stays visible. Tapping the speaker icon or character replays just that line. Repeat restarts the full page, including its dialogue. With sound off, the bubble is visible and playback requires a tap. Changing pages or leaving stops the current voice. The book music continues between pages and stops when leaving.
 
@@ -84,7 +84,7 @@ In `audio/sad-cloud/`, Glup uses ElevenLabs Little Dude II - Cartoon Character (
 
 ## Glup and the Red Balloon
 
-This is a nine-page read-along. `red-balloon.js` contains the script, word timings, the characters’ lip movement data, the scene renderer and SVG art. `red-balloon.css` positions the speech bubbles and animates the flight, spray and echo.
+This is a nine-page read-along. `red-balloon.js` contains the script, word timings, the characters’ lip movement data, the scene renderer and SVG art. `red-balloon.css` animates the flight, spray and echo. In the ocean scene, `whale` in `cast.js` keeps both pupils centred on the face through blinks while the flipper, tail and mouth move independently.
 
 `balloon-flight.js` supplies `art.flight` to the shared pose renderer. The renderer inverts the pose transform so the closed left hand stays on the cord. The tether endpoint and the rider pivot share `--grip-x` and `--grip-y`. The right hand follows the dialogue. The launch and landing use the narration clock reset on Start and Repeat. Check the grip, leg motion and bubble placement on portrait and landscape screens after changing the pose.
 

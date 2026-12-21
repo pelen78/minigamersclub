@@ -17,10 +17,10 @@ window.MoonlightStory={
  scenes:[
   {id:'light',title:'A Little Light',text:'One quiet night, Glup saw a tiny light shining in the grass.',description:'Glup discovers a tiny glowing star on the grass beneath a quiet night sky.',who:'glup',voiceFile:'glup1',line:'Hello, little light! Are you okay?'},
   {id:'lost',title:'A Lost Star',text:'Oh! It was a little star. And it was very far from home.',description:'Glup looks gently at a sad little star that has fallen from the sky.',who:'star',voiceFile:'star2',line:'Hi. I think I’m lost.'},
-  {id:'forest',title:'Into the Forest',text:'Glup promised to help. Together, they walked through the moonlit forest.',description:'Glup carries the little star along a winding path between soft moonlit trees.',who:'glup',voiceFile:'glup3',line:'Stay close. We’ll find your way home.'},
+  {id:'forest',title:'Into the Forest',text:'Glup promised to help. Together, they walked through the moonlit forest.',description:'Glup walks through the moonlit trees with the little star floating beside him.',who:'glup',voiceFile:'glup3',line:'Stay close. We’ll find your way home.'},
   {id:'firefly',lineBreak:5,title:'The Firefly',text:'A tiny firefly joined them and showed them the brightest path.',description:'A friendly glowing firefly lights the forest path for Glup and the star.',who:'star',voiceFile:'star4',line:'Look, Glup! A firefly! Maybe it can help us find the way!'},
   {id:'lake',title:'Across the Lake',text:'The moon sparkled on the water like a silver road.',description:'Glup and the little star stand at a calm lake with a silver reflection of the moon.',who:'moon',voiceFile:'moon5',line:'Follow my light, little friends. I’ll help you find the way.'},
-  {id:'hill',title:'Up the Hill',text:'Up, up, up they climbed until the stars seemed very close.',description:'Glup carries the little star up a gentle grassy hill toward the night sky.',who:'glup',voiceFile:'gluo6',line:'We’re getting closer, little star. I can feel it!'},
+  {id:'hill',title:'Up the Hill',text:'Up, up, up they climbed until the stars seemed very close.',description:'The little star floats ahead of Glup as he climbs a grassy hill.',who:'glup',voiceFile:'gluo6',line:'We’re getting closer, little star. I can feel it!'},
   {id:'moon',title:'The Moon Helps',text:'The moon smiled down, and the little star began to shine brighter than ever.',description:'A smiling moon shines on Glup and the little star, which glows with warm golden light.',who:'star',voiceFile:'star7',line:'I feel brighter now! Thank you, Moon!'},
   {id:'home',title:'Back Home',text:'Then, with one bright sparkle, the little star floated back home.',description:'Glup watches the little star float up from the hill into the sky.',who:'glup',voiceFile:'glup8',line:'You made it, little star! You found your way home!'},
   {id:'goodnight',title:'Goodnight, Little Star',text:'Glup waved goodbye. And every night after that, one little star seemed to shine just for him.',description:'Glup rests on the hill looking up at his little star shining beside the moon.'}
@@ -40,7 +40,7 @@ window.MoonlightArt=(()=>{
   return `<div class="moon-scene wish-scene moon-${id==='firefly'?'guide':id}" role="group" aria-label="${scene.description}">
    <div class="wish-dust" aria-hidden="true">${lights}</div>
    ${['forest','firefly'].includes(id)?'':actor('moon','moon-disc',moon)}
-   ${walking?`<div class="wish-walk">${hero}${friend}</div>`:hero+friend}
+   ${walking?`<div class="wish-walk">${hero}</div>`:hero}${friend}
    ${id==='firefly'?`<span class="guide-fly" aria-hidden="true"><i></i></span>
     <div class="guiding-path" aria-hidden="true">${Array.from({length:18},(_,i)=>
      `<i style="--pos:${i};--delay:${-i*.12}s"></i>`).join('')}</div>`:''}
@@ -66,6 +66,7 @@ window.ReadAlongPlayer=(()=>{
  function speechBubble(scene){
   return `
    <div class="talk-bubble from-${scene.who}" data-dialogue hidden>
+    <svg class="talk-tail" aria-hidden="true"><path/></svg>
     <span id="talk-line" lang="en">${scene.line}</span>
     <button type="button" class="talk-listen" data-read-action="talk" aria-label="Hear ${speakerName(scene.who)} again" aria-describedby="talk-line">
      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 10H8L14 5V23L8 18H3Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
@@ -182,7 +183,11 @@ window.ReadAlongPlayer=(()=>{
    if(talkVoice)return {time:12,voiceTime:talkVoice.currentTime};
    return {time:narration?.currentTime??(performance.now()-born)/1000};
   });
-  if(scene.talkAudio)root.querySelector('.moon-scene').insertAdjacentHTML('beforeend',speechBubble(scene));
+  if(scene.talkAudio){
+   const stage=root.querySelector('.moon-scene');
+   stage.insertAdjacentHTML('beforeend',speechBubble(scene));
+   StoryReader.followSpeaker(stage,performanceScene.signal);
+  }
   glupMotion?.stop();
   glupMotion=null;
   const glup=root.querySelector('.moon-glup');

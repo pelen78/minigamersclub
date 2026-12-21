@@ -7,7 +7,6 @@
  --switch-size:clamp(44px,min(4.9vw,7.85dvh),100px);
  --text-size:clamp(19px,min(3.67vw,6dvh),84px);
  --gutter:max(.8vw,env(safe-area-inset-right),env(safe-area-inset-left));
- --dialogue-gap:calc(max(1.6dvh,env(safe-area-inset-top)) + var(--switch-size) + 7px);
  --edge-bottom:max(1.5dvh,env(safe-area-inset-bottom));
  --paper-fill:radial-gradient(ellipse at 48% 20%,#fffdf5 0%,#fff4de 68%,#ffe7c5);
  width:100%;height:100%;min-height:0;max-width:none;margin:0;padding:0;
@@ -124,30 +123,25 @@
 .reader-play .reader-panel{min-height:22dvh}
 .reader .talk-bubble{font:700 clamp(17px,min(2.3cqw,5cqh),32px)/1.14 var(--display);color:var(--ink-book)}
 .reader .moon-scene .talk-listen{color:#055568}
-/* Keep the speaker, title and back button clear as the scene changes.
-   Dialogue anchored to the bottom stays with the character. */
-.reader .sky-scene .from-bird{top:max(6%,var(--dialogue-gap))}
 .reader .rain-scene .rain-cloud{top:30%}
 .reader .rain-scene.rain-drop .rain-cloud{top:27%}
-@container (aspect-ratio >= 1.45){
- .reader .wish-scene :is(.from-glup,.from-moon),
- .reader .rain-scene :is(.from-cloud,.from-glup),
- .reader .sky-scene :is(.from-bird,.from-balloon){top:max(14%,var(--dialogue-gap))}
+.reader .moon-scene .moon-disc{top:12%}
+.reader .moon-scene .talk-bubble{
+ max-width:min(39cqw,19em);padding:.53em .63em .53em .83em;gap:.65em;
+}
+@container (aspect-ratio < 1.45){
+ .reader .moon-scene .talk-bubble{max-width:min(57cqw,18em)}
+}
+@container (aspect-ratio < .9){
+ .reader .moon-scene .talk-bubble{max-width:min(85cqw,18em)}
 }
 @container (height < 380px) and (aspect-ratio > 1){
  .reader .moon-scene .talk-bubble{
-  max-width:min(47cqw,330px);font-size:clamp(15px,5.7cqh,18px);
+  max-width:min(43cqw,330px);font-size:clamp(15px,5.7cqh,18px);
   padding:8px 12px;gap:9px;
  }
- .reader.readalong-book .moon-scene .talk-bubble{top:var(--dialogue-gap);bottom:auto}
- .reader .rain-scene :is(.from-glup,.from-cloud),.reader .wish-scene .from-glup{left:4%;right:auto}
- .reader .moon-scene :is(.from-balloon,.from-whale,.from-bird,.from-flower),.reader .sky-scene .from-glup{left:auto;right:5%}
- .reader .wish-scene .from-star{left:auto;right:5%}
  .reader .moon-scene .talk-listen{height:40px;width:40px;padding:9px}
- .reader .sky-scene .from-whale .talk-listen{top:calc(100% - 6px)}
 }
-.reader .moon-scene .moon-disc{top:12%}
-.reader .moon-lake .from-moon{top:max(15%,var(--dialogue-gap))}
 
 @media(max-width:740px),(max-aspect-ratio:1/1){
  .reader{

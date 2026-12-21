@@ -92,8 +92,11 @@ function eyes(p,x,y,z,r,white=true){
   for(const {eye,pupil,closed} of pair){
    eye.visible=blink<.78;closed.visible=!eye.visible;
    eye.scale.y=1-blink*.94;
-   pupil.position.x=r*(look+.17*sin(2.2*t));
-   pupil.position.y=.12*r*sin(t*3.15);
+   // A fixed gaze keeps both pupils centered while the lids blink.
+   if(look!==null){
+    pupil.position.x=r*(look+.17*sin(2.2*t));
+    pupil.position.y=.12*r*sin(t*3.15);
+   }
    closed.rotation.z=shut?PI:0;
   }
  };
@@ -288,12 +291,20 @@ function frog(p,index){
 function whale(p){
  ball(p,0x258ec8,-.145,-.037,0,.692,.543,.472);
  ball(p,0xbaf2f3,-.193,-.155,.052,.595,.41,.449);
- const act=face(p,.204,.057,.486,.098);
+ const head=group(p,-.135,.035,0);
+ const blink=eyes(head,.19,.07,.412,.089,false);
+ const act=face(head,.19,.07,.445,.089,1,true);
  const tail=group(p,.376,.01,0);
  ball(tail,0x2186bd,.177,.034,-.037,.294,.21,.185).rotation.z=.7;
  both(s=>ball(tail,0x249dde,.278+s*.15,.236,0,.115,.209,.087).rotation.z=-s*.88);
- const fin=ball(p,0x2175bb,.214,-.127,.418,.109,.214,.089);
- return (t,s)=>{act(t,s.talk);tail.rotation.z=.49+.55*sin(t*4.4);fin.rotation.z=.56+.62*cos(t*5);p.rotation.z=.1*sin(t*3);p.rotation.y=-.27};
+ const fin=group(p,.284,-.127,.352);
+ ball(fin,0x2175bb,0,-.106,0,.098,.204,.079);
+ p.rotation.y=-.24;
+ return (t,s)=>{
+  blink(t,false,null);act(t,s.talk);
+  tail.rotation.z=.49+.55*sin(t*4.4);
+  fin.rotation.z=.57+.51*cos(t*5);
+ };
 }
 function insect(p,k){
  const fly=k==='firefly',butterfly=k==='butterfly',lady=k==='ladybug';
