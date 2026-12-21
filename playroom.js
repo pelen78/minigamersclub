@@ -26,9 +26,24 @@ window.Playroom = (() => {
   function control(cls, action, label, sheet, rect, width, height) {
     return `<button type="button" class="room-piece room-control ${cls}" data-action="${action}" aria-label="${label}" style='${place(rect,width,height)}${image(sheet,rect)}'></button>`;
   }
+  // Continue the window, wall and tabletop to the edges of wide screens.
+  // Use only scenery at the outer edges, never a character, book or button.
+  function scenery(sheet,w,h) {
+    const [left,right]={
+      home:[43,39],levels:[43,39],shelf:[36,16],
+      color:[18,12],stories:[16,15],activity:[37,20]
+    }[sheet];
+    return ['left','right'].map((side,i)=>{
+      const width=i?right:left;
+      const x=i?w-width-1:1;
+      const corner=i?w-38:30;
+      return `<span class="room-edge edge-${side}" aria-hidden="true"
+        style='${image(sheet,[x,0,width,h])}${image(sheet,[corner,0,7,32],'--cap')}${image(sheet,[corner,h-32,7,32],'--base')}'></span>`;
+    }).join('');
+  }
   function toolbar(sheet, back) {
     const compact = ['color','stories','activity'].includes(sheet);
-    const w = compact?1586:1790, h = compact?992:1120;
+    const w = compact?(sheet==='stories'?1585:1586):1790, h = compact?992:1120;
     const shelf = sheet==='shelf';
     const logo = compact ? [34,10,sheet==='activity'?411:354,90] : [33,14,shelf?409:468,101];
     // The star in two source captures was obscured by a browser Save badge.
@@ -40,7 +55,7 @@ window.Playroom = (() => {
     const backRects = {levels:[42,128,222,76],shelf:[41,126,243,77],color:[36,106,200,69],activity:[36,111,212,69],stories:[36,111,212,69]};
     const sound = compact ? [1381,11,89,89] : [1559,14,100,100];
     const music = compact ? [1478,11,89,89] : [1668,14,100,100];
-    return `<div class="room-tools">
+    return `${scenery(sheet,w,h)}<div class="room-tools">
       ${brand}
       <button type="button" class="room-piece room-control room-logo" data-action="home" aria-label="Glup Games home"
         style='${place(logo,w,h)}${image('home',[33,14,468,101])}'></button>
@@ -100,12 +115,56 @@ window.Playroom = (() => {
   function gallery(drawings) {
     return choices('color',drawings.map(d=>({name:d.title,action:'coloring',attrs:`data-drawing="${d.id}" id="coloring-page-${d.id}"`})));
   }
+  // On a narrow screen the character and bubble sit above the bookcase.
+  // Clip in source coordinates so the edges stay smooth at any pixel density.
+  const portraits = {
+    shelf:{
+      figure:[95,563,468,560],
+      outline:`M158 671 C121 658 127 600 168 595 C214 588 231 635 201 661
+        L217 688 Q241 676 272 673 C252 656 231 620 269 609 C267 626 300 623 315 648
+        Q322 654 320 671 L330 671 L342 642 C311 619 335 564 375 575
+        C419 588 415 650 361 647 L351 676 Q449 710 457 839
+        Q467 840 487 821 Q509 804 514 826 L509 841
+        C546 831 581 875 523 888 Q493 890 469 908 L438 917 Q409 974 363 996
+        L365 1023 C421 1041 427 1101 367 1097 Q310 1099 289 1082
+        Q277 1122 207 1113 C163 1110 166 1043 228 1036 L235 1001 Q207 993 174 969
+        C126 1042 73 985 149 921 Q114 815 164 741 Q175 724 202 703 L182 670 Q174 673 158 671 Z`,
+      bubble:[96,305,368,298],
+      rim:'M242 555 C63 530 58 356 229 318 C455 265 575 525 276 555 Q266 584 240 599 Q248 574 242 555Z'
+    },
+    stories:{
+      figure:[13,446,366,539],
+      outline:`M89 545 C52 527 70 478 108 481 C146 484 151 520 129 540
+        L143 561 Q167 549 192 549 C171 534 177 493 200 486 C195 506 229 493 239 531
+        L246 510 C217 480 258 434 291 459 C319 483 292 525 265 518 L252 554
+        Q311 578 322 610 C339 601 345 625 331 624 Q334 658 324 663 Q342 690 331 715
+        L340 713 L356 724 L353 756 C377 766 371 809 346 817
+        Q362 838 352 857 C411 940 329 980 195 979 C47 981 -23 912 58 850
+        Q61 821 85 809 Q61 774 109 745 Q75 728 68 675 L63 680 L60 672 L67 665
+        Q59 612 125 569 L112 545 Q100 548 89 545 Z`,
+      bubble:[31,216,325,263],
+      rim:'M159 437 C-8 423 -4 260 141 228 C359 183 453 415 202 437 Q185 463 158 475 Q166 451 159 437 Z'
+    }
+  };
+  function portrait(sheet) {
+    const {figure,outline,bubble,rim}=portraits[sheet];
+    const [,,dx,dy]=sheets[sheet];
+    const crop=([x,y,w,h])=>image(sheet,[x-dx,y-dy,w,h]);
+    function mask(name,[x,y,w,h],path){
+      return `<clipPath id="${name}" clipPathUnits="objectBoundingBox"><path transform="scale(${1/w} ${1/h}) translate(-${x} -${y})" d="${path}"/></clipPath>`;
+    }
+    return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${mask('portrait-glup',figure,outline)}${mask('portrait-bubble',bubble,rim)}</defs></svg>
+      <span class="portrait-glup" style='${crop(figure)};aspect-ratio:${figure[2]}/${figure[3]}'></span>
+      <span class="portrait-bubble" style='${crop(bubble)};aspect-ratio:${bubble[2]}/${bubble[3]}'></span>`;
+  }
+
+
   function stories() {
     return `<section class="room room-stories" id="stories-library" aria-labelledby="stories-title" style='${image('stories',[0,0,1585,992])}'>
       <h1 id="stories-title" class="room-sr">Stories</h1>
       ${toolbar('stories',['home','Back to home'])}
       ${piece('book-heading','stories',[639,0,460,102],undefined,1585,992)}
-      ${piece('book-friend','stories',[0,193,375,799],undefined,1585,992)}
+      <div class="book-friend" aria-hidden="true">${portrait('stories')}</div>
       ${['Play-Along','Read-Along'].map((name,i)=>`<section class="book-row" aria-label="${name}" style="--shelf:${i}">
         ${piece('book-sign','stories',i?[693,532,465,85]:[698,115,447,86],undefined,1585,992)}
         ${control('book-prev','prev-books','Previous '+name+' stories','stories',[383,i?719:316,84,91],1585,992)}
@@ -152,7 +211,7 @@ window.Playroom = (() => {
     return `<section class="room room-shelf" aria-label="${name}" style='${image('shelf',[0,0,1790,1120])}'>
       ${toolbar('shelf',['levels','Back to Levels'])}
       ${grade.id==='prek'?`<h1 class="room-sr">${name}</h1>${piece('shelf-heading','shelf',[630,0,760,121])}`:title(name,grade.id==='kinder'?4.17:4.7)}
-      <button type="button" class="room-piece shelf-glup" aria-label="Hear Glup say pick a game" data-action="pick-game" style='${place([28,212,384,845])}${image('shelf',[28,212,384,845])}'></button>
+      <button type="button" class="room-piece shelf-glup" aria-label="Hear Glup say pick a game" data-action="pick-game" style='${place([28,212,384,845])}'>${portrait('shelf')}</button>
       <nav class="cubbies" aria-label="Pick a game">
         ${slots[grade.id].map((id,i)=>cubby(games.find(g=>g.id===id),i,grade.id,completed,score)).join('')}
       </nav>

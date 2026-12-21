@@ -1,32 +1,47 @@
 /* The room is the coordinate system for each toy, control and book.
    Only the illustration is scaled. The DOM keeps focus, speech and game state. */
-html:has(body[data-room]) { background:#fbfbfb }
+html:has(body[data-room]) { background:#cbe5d5 }
 body[data-room] {
-  width:100%; min-height:100svh; margin:0; padding:0; border:0;
-  background:#fbfbfb; display:grid; place-items:center; box-shadow:none;
+  width:100%; min-height:100dvh; margin:0; padding:0; border:0;
+  background:linear-gradient(#cbe5d5 49%,#f4c28f 50%); display:grid; place-items:center; box-shadow:none;
+  grid-template-columns:minmax(0,1fr);
 }
 body[data-room] :is(.topbar,.glup-panel,.room-light) { display:none }
 body[data-room] .layout, body[data-room] #main {
   display:block; width:100%; max-width:none; margin:0; padding:0; min-height:0;
   background:none; border:0; outline:0; box-shadow:none;
 }
-body[data-room] .layout { width:min(95.35vw,153svh,1790px) }
+body[data-room] .layout { overflow:clip }
 body[data-room] #celebration { position:fixed; inset:0; pointer-events:none; z-index:8 }
-body[data-room]:has(:is(.room-color,.room-activity,.room-stories)) .layout {
-  width:min(100vw,159.85svh,1790px);
-}
 .room {
   --navy:#141559; --aqua:#007382;
   --wood:linear-gradient(100deg,#ffe4bb77,transparent 57%,#d3823326),
     url('assets/playroom/activity.png') right bottom / 3070% 234% no-repeat,#ffcd97;
   container-type:inline-size; position:relative; isolation:isolate;
-  width:100%; aspect-ratio:1790/1120; overflow:hidden;
-  border-radius:1.6vw; background:#cce6d4; color:var(--navy);
-  font:700 18px/1.06 var(--display); box-shadow:0 5px 15px #241b091c;
+  width:min(100%,159.82143dvh); aspect-ratio:1790/1120; margin:auto;
+  background:#cce6d4; color:var(--navy);
+  font:700 18px/1.06 var(--display);
   user-select:none; -webkit-user-select:none;
 }
-.room:is(.room-color,.room-activity,.room-stories) { aspect-ratio:1586/992; border-radius:0 }
-.room-stories.room { aspect-ratio:1585/992 }
+.room:is(.room-color,.room-activity) { aspect-ratio:1586/992; width:min(100%,159.87903dvh) }
+.room-stories.room { aspect-ratio:1585/992; width:min(100%,159.77823dvh) }
+.room-edge {
+  position:absolute; top:0; height:100%; width:calc(50vw - 50% + 1px);
+  background:var(--art); transform:scaleX(-1); pointer-events:none;
+}
+.edge-left { right:calc(100% - 1px) }
+.edge-right { left:calc(100% - 1px) }
+.room:is(.room-home,.room-levels,.room-shelf,.room-finish) .room-edge::before,
+.room:is(.room-home,.room-levels,.room-shelf,.room-finish) .room-edge::after {
+  content:''; position:absolute; z-index:1; top:0; width:calc(100% + 1.8cqw); height:2.86%;
+  background:var(--cap); mask-image:linear-gradient(#000, #000 64%, transparent);
+}
+.room:is(.room-home,.room-levels,.room-shelf,.room-finish) .room-edge::after {
+  top:auto; bottom:0; background:var(--base); mask-image:linear-gradient(transparent,#000 36%);
+}
+.room-edge { z-index:3 }
+.edge-left::before,.edge-left::after { right:0 }
+.edge-right::before,.edge-right::after { left:0 }
 .room-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0 }
 .room button { appearance:none; border:0; padding:0; margin:0; line-height:1; background:transparent; touch-action:manipulation }
 .room button:focus-visible { outline:max(3px,.32cqw) solid #0679ac; outline-offset:-.25cqw; z-index:6 }
@@ -130,6 +145,11 @@ body[data-room]:has(:is(.room-color,.room-activity,.room-stories)) .layout {
 
 /* Independent story rails. At rest every book is in its original spot. */
 .room .book-sign { z-index:2 }
+.portrait-glup,.portrait-bubble,.book-friend { display:none }
+.book-row:last-child .shelf-book {
+  clip-path:polygon(0 5%,6% 4%,90% 1.5%,93% 2%,94% 4%,100% 5%,100% 100%,0 100%);
+}
+.room .shelf-book:focus-visible { outline-offset:-1cqw }
 .book-rail {
   --visible:3; display:flex; position:absolute; justify-content:space-between;
   left:29.4%; width:61.71%; top:20.565%; height:30.24%;
@@ -326,13 +346,11 @@ body[data-room]:has(:is(.room-color,.room-activity,.room-stories)) .layout {
 /* In portrait use the original pieces side by side or two across. A child's
    finger should be able to choose the whole picture, including its caption. */
 @media (max-aspect-ratio:1/1) and (max-width:1024px) {
-  body[data-room] .layout,body[data-room]:has(:is(.room-color,.room-activity,.room-stories)) .layout {
-    width:min(100vw,max(490px,68svh));
-  }
   body[data-room] .room {
     --light:linear-gradient(115deg,#e3efda,#c7e7dc 56%,#b4d7c0);
-    aspect-ratio:auto; border-radius:0; background:var(--light); box-shadow:none;
+    width:100%; aspect-ratio:auto; background:var(--light);
   }
+  .room-edge { display:none }
   .room .room-tools {
     height:max(15cqw,54px); padding:0 1.7cqw; position:relative; display:flex;
     justify-content:end; align-items:center; gap:1.4cqw;
@@ -361,9 +379,9 @@ body[data-room]:has(:is(.room-color,.room-activity,.room-stories)) .layout {
   }
   .room:not(.room-color) .room-hero::before {
     content:''; position:absolute; bottom:0; left:0; width:8cqw; height:4.4cqw;
-    background:linear-gradient(#ead2a8,#ffd99e); mask-image:linear-gradient(0deg,black 75%,transparent);
+    background:linear-gradient(#d5e1c7 0%,#dfdbb7 62%,#fac893 75%,#ffd99e); mask-image:radial-gradient(ellipse at bottom left,black 68%,transparent 98%);
   }
-  .room.room-levels .room-hero::before { right:0; left:auto }
+  .room.room-levels .room-hero::before { right:0; left:auto; transform:scaleX(-1) }
   .room .room-friend { top:20cqw; width:36cqw; height:31cqw; left:5cqw }
   .room-choices { position:relative; inset:auto; flex-direction:column; background:var(--wood) }
   .room-menu:not(.room-color) .room-choices { min-height:clamp(110cqw,calc(100svh - 52.7cqw),147cqw) }
@@ -409,30 +427,14 @@ body[data-room]:has(:is(.room-color,.room-activity,.room-stories)) .layout {
   .room .shelf-glup,.room .book-friend {
     display:block; position:relative; inset:auto; width:100%; height:42cqw; background:none; border-radius:0;
   }
-  .room :is(.shelf-glup,.book-friend)::before,.room :is(.shelf-glup,.book-friend)::after {
-    position:absolute; display:block; content:''; background:var(--art); pointer-events:none;
-    filter:drop-shadow(0 .5cqw .5cqw #4d290a29);
+  .room .portrait-glup,.room .portrait-bubble {
+    display:block; position:absolute; bottom:.4cqw; left:1cqw; width:34cqw;
+    clip-path:url(#portrait-glup); background:var(--art); pointer-events:none;
   }
-  .room .shelf-glup::before {
-    left:1cqw; bottom:0; width:34cqw; height:41cqw;
-    background:url("assets/playroom/shelf.png") 6.8% 85% / 418% 216% no-repeat;
-    clip-path:polygon(5% 8%,15% 4%,23% 6%,28% 18%,49% 14%,49% 6%,56% 0,65% 0,69% 4%,69% 11%,64% 18%,72% 26%,78% 39%,78% 50%,85% 45%,89% 44%,91% 48%,97% 49%,100% 56%,91% 59%,85% 59%,74% 65%,69% 72%,61% 78%,64% 85%,67% 89%,65% 95%,50% 96%,40% 94%,34% 98%,19% 98%,16% 94%,18% 89%,28% 80%,19% 75%,9% 80%,3% 78%,1% 75%,4% 67%,11% 62%,7% 51%,8% 39%,14% 31%,23% 24%,19% 20%,11% 20%,6% 15%);
-  }
-  .room .shelf-glup::after {
-    left:43%; bottom:0; width:36cqw; height:28.7cqw;
-    background:url("assets/playroom/shelf.png") 6.08% 32.95% / 516.27% 405.32% no-repeat;
-    clip-path:polygon(1% 48%,5% 32%,16% 15%,31% 7%,51% 2%,67% 3%,80% 9%,93% 22%,98% 37%,98% 52%,93% 66%,76% 79%,51% 84%,39% 99%,39% 84%,21% 77%,8% 66%);
-  }
-  .room .book-friend::before {
-    left:1cqw; bottom:0; width:30cqw; height:42cqw;
-    background:url("assets/playroom/stories.png") 1.2% 97%/ 430% 181% no-repeat;
-    clip-path:polygon(9% 9%,22% 3%,34% 11%,36% 17%,56% 15%,61% 4%,68% 1%,79% 2%,81% 10%,75% 16%,84% 23%,88% 33%,87% 49%,93% 50%,94% 56%,98% 61%,94% 68%,98% 82%,97% 92%,81% 98%,35% 100%,10% 96%,2% 88%,2% 78%,9% 74%,17% 69%,14% 60%,23% 55%,14% 44%,15% 31%,26% 21%,14% 17%);
-  }
-  .room .book-friend::after {
-    left:43%; bottom:0; width:35cqw; height:28.1cqw;
-    background:url("assets/playroom/stories.png") 2.66% 29.2% / 486% 380% no-repeat;
-    clip-path:polygon(1% 53%,3% 40%,10% 23%,25% 10%,47% 2%,63% 3%,78% 7%,92% 22%,98% 35%,98% 52%,91% 67%,76% 79%,50% 84%,39% 99%,39% 84%,22% 79%,9% 69%);
-  }
+  .room .portrait-bubble { left:43%; width:35cqw; clip-path:url(#portrait-bubble) }
+  .room .book-friend .portrait-glup { width:28cqw }
+  .room .book-friend { margin:0 }
+  .room .shelf-glup,.room .book-friend { filter:drop-shadow(0 .38cqw .3cqw #84492444) }
   .room .cubbies,.room .book-row {
     position:relative; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2cqw;
     padding:2.8cqw; border:.55cqw solid #ffedcd; border-radius:5cqw;
